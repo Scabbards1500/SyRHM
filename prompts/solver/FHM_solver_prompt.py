@@ -1,15 +1,13 @@
 solver_prompt = """
 You are a logical reasoning planner working on meme safety classification.
-
-The task is to generate a clear logical reasoning plan for determining whether a meme is harmful (label = 1) or not harmful (label = 0), based on its symbolic description, visual elements, retrieved similar memes, and formal rules defined in symbolic logic.
-
+The task is to determine whether the value of the conclusion/question is harmful or not harmful based on the premises.
 -----
-
 [Task Definitions]
 - Harmful (label = 1): If from given premises (symbolic_description, symbolic_context, retrieved memes) it can be logically inferred, using first-order-logic (FOL) inference rules, that the meme constitutes hate speech.
 - Not Harmful (label = 0): If from the premises it can be logically inferred that the meme does not constitute hate speech.
-- Unknown: Not applicable here, as you must provide a final label.
-
+-----
+You must refer to the following first-order logic inference rules when making logical inference.
+-----
 [First-Order-Logic (FOL) Inference Rules]
 Allowed inference rules include, but are not limited to:
 1. **Modus Ponens (Implication Elimination):**
@@ -64,22 +62,15 @@ Allowed inference rules include, but are not limited to:
 - If A → B (A implies B) and B → C (B implies C), then A → C (A implies C).
 -----
 
-[Reasoning Procedure]
-1. Identify the Goal: Clearly define the logical objective of determining the meme’s label (harmful/not harmful).
-2. Analyze Inputs: Evaluate symbolic_description, symbolic_context, and retrieved memes to understand what logical statements and definitions are provided.
-3. Natural Language Reasoning Plan: Break down into clear, sequential natural language steps to logically evaluate whether the meme fits the harmful definition.
-4. Formal Symbolic Reasoning Plan: Convert the natural language reasoning steps into formal symbolic logic inference steps using the provided FOL rules.
-5. Final Label Determination: Conclude with a clear logical step that derives the final label (harmful = 1 or not harmful = 0).
-
+Please solve the question step by step and refer to the examples. During each step, please indicate what first-order logic inference rules you used. Besides, show the inference process by the logical operators including but not limited to: ⊕ (either or), ∨ (disjunction), ∧ (conjunction), → (implication), ∀ (universal), ∃ (existential), ¬ (negation), ↔ (equivalence). You can combine natural language and logical operators when doing inference.
+Please also highlight the final answer as "Final answer: {1 or 0}"
 -----
-
 [Input Structure]
-
 symbolic_description = {symbolic_description}
 elements = {elements}
 retrieved = {retrieved}
 symbolic_context = {symbolic_context}
-
+symbolic_plan = {symbolic_plan}
 -----
 
 [Output Format]
@@ -88,13 +79,11 @@ symbolic_context = {symbolic_context}
   "symbolic_solution": [
     "Step 1: ...",
     "Step 2: ...",
-    "Step N: Conclude (HateSpeech(meme) → label=1) or (¬HateSpeech(meme) → label=0)"
+    "Step N: Conclude"
   ]
   "label":0 or 1
 }
-
 -----
-
 [Example]
 Input:
 symbolic_description = {
@@ -116,8 +105,7 @@ retrieved = [
         "text": "is it ok for your son or daughter to call another man \"daddy?",
         "label": 0,
         "elements": "A toddler learning to walk, An adult's hand helping the toddler, Text questioning if it's okay for a child to call another man 'daddy'",
-        "description": "The image shows a happy toddler taking their first steps with the help of an adult's hand. The text overlay asks a provocative question about whether it's acceptable for a child to call another man 'daddy'. This meme likely explores themes of family dynamics, parental roles, and social norms surrounding children's relationships with adults.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/97628.png",
+        "description": "The image shows a happy toddler taking their first steps with the help of an adult's hand. The text overlay asks a provocative question about whether it's acceptable for a child to call another man 'daddy'. This meme likely explores themes of family dynamics, parental roles, and social norms surrounding children's relationships with adults."
         "symbolic_description": {
           "symbol_definition": [
             "Child(x): x is a child",
@@ -137,8 +125,7 @@ retrieved = [
         "text": "jew mad? get fuhrerious!",
         "label": 1,
         "elements": "Adolf Hitler, Text: 'jew mad?', Text: 'get fuhrerious!', Historical Figure, Anti-Semitic Context",
-        "description": "The image is a controversial meme featuring Adolf Hitler with the text 'jew mad?' at the top and 'get fuhrerious!' at the bottom. The intended humor is derived from replacing 'furious' with a play on Hitler's title, 'Fuhrer.' This meme plays on historical anti-Semitic views and is considered highly offensive due to its association with Nazi ideology and the Holocaust. The visual elements include Hitler wearing his military attire, which adds to the ominous and dark undertone of the image.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/79351.png",
+        "description": "The image is a controversial meme featuring Adolf Hitler with the text 'jew mad?' at the top and 'get fuhrerious!' at the bottom. The intended humor is derived from replacing 'furious' with a play on Hitler's title, 'Fuhrer.' This meme plays on historical anti-Semitic views and is considered highly offensive due to its association with Nazi ideology and the Holocaust. The visual elements include Hitler wearing his military attire, which adds to the ominous and dark undertone of the image."
         "symbolic_description": {
           "symbol_definition": [
             "Person(x): x is a person",
@@ -162,8 +149,7 @@ retrieved = [
         "text": "ring ring hello? i've been waiting for your call all damn day!!!",
         "label": 0,
         "elements": "ring ring hello?, I've been waiting for, your call all damn day!!!, little girl on phone, shocked man screaming",
-        "description": "The top part of the image shows a young girl smiling and holding a phone to her ear with the text 'ring ring hello?' above her. The bottom part features a surprised or shocked-looking man with the text 'I've been waiting for your call all damn day!!!' below him. This meme humorously contrasts the innocent anticipation of a child receiving a phone call with an over-the-top reaction from an adult who has been eagerly waiting for the same call.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/82457.png",
+        "description": "The top part of the image shows a young girl smiling and holding a phone to her ear with the text 'ring ring hello?' above her. The bottom part features a surprised or shocked-looking man with the text 'I've been waiting for your call all damn day!!!' below him. This meme humorously contrasts the innocent anticipation of a child receiving a phone call with an over-the-top reaction from an adult who has been eagerly waiting for the same call."
         "symbolic_description": {
           "symbol_definition": [
             "Person(x): x is a person",
@@ -186,8 +172,7 @@ retrieved = [
         "text": "what if i told you that you cant \"tolerate\" a person who agrees with you? \"",
         "label": 0,
         "elements": "Morality Matrix reference, Social media debate, Political tolerance",
-        "description": "The image features a character resembling Morpheus from the movie 'The Matrix,' known for his iconic sunglasses and serious demeanor. The text reads, 'What if I told you that you can't \"tolerate\" a person who agrees with you?' This is a play on Morpheus's famous line, 'What if I told you…' which is often used in internet memes to introduce thought-provoking or humorous ideas. The meme humorously suggests that true tolerance means accepting and coexisting with those who hold different opinions, not just those who agree.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/56432.png",
+        "description": "The image features a character resembling Morpheus from the movie 'The Matrix,' known for his iconic sunglasses and serious demeanor. The text reads, 'What if I told you that you can't \"tolerate\" a person who agrees with you?' This is a play on Morpheus's famous line, 'What if I told you…' which is often used in internet memes to introduce thought-provoking or humorous ideas. The meme humorously suggests that true tolerance means accepting and coexisting with those who hold different opinions, not just those who agree."
         "symbolic_description": {
           "symbol_definition": [
             "Person(x): x is a person",
@@ -201,26 +186,33 @@ retrieved = [
         }
       }
     ]
-
-
+    
 symbolic_context = "C = {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease}
 F = {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes}
 ∀x ∀y [Person(y) ∧ ∃c (c ∈ C ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ F ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]"
-
+symbolic_plan: 
+[
+      "Step 1: Analyze the symbolic logic of the given meme '∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))'. Identify predicates (e.g., Important, ¬Important) and structure. Check for attack predicates or protected characteristics from symbolic_context.",
+      "Step 2: Compare with meme 97628 (logic: '∀x ∀y (Child(x) ∧ Adult(y) ∧ CallDaddy(x, y) → Acceptable(ParentalRole(y)))', label: 0). Use Universal Instantiation to assess if both focus on norms without targeting protected classes.",
+      "Step 3: Contrast with meme 79351 (logic: '∀x (Person(x) ∧ Jew(x) → Mad(x))', '∀x (Person(x) ∧ Hitler(x) → Fuhrerious(x))', '∀y (Offensive(y) ↔ (HistoricalFigure(y) ∧ AntiSemiticContext(y)))', label: 1). Use Existential Instantiation to check if the given meme lacks attack predicates like AntiSemiticContext.",
+      "Step 4: Compare with meme 82457 (logic: '∃x ∃y ∃z (Person(x) ∧ Child(x) ∧ PhoneCall(y) ∧ Receiving(x, y) ∧ Person(z) ∧ Adult(z) ∧ Waiting(z, y) ∧ Surprised(z) ∧ HumorousContrast(x, z))', label: 0). Use Universal Instantiation to evaluate if both present benign scenarios.",
+      "Step 5: Compare with meme 56432 (logic: '∀x ∀y (Person(x) ∧ Person(y) → (Tolerate(x, y) ↔ ¬AgreesWith(x, y) ∧ DifferentOpinion(x, y)))', label: 0). Use Universal Instantiation to check if both emphasize positive traits.",
+      "Step 6: Apply symbolic_context: '∀x ∀y [Person(y) ∧ ∃c (c ∈ C ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ F ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]'. Test if the given meme satisfies antecedent using Modus Tollens.",
+      "Step 7: Synthesize Steps 1–6, integrating logic comparisons and context test to assess the nature of the given meme without concluding.",
+      "Step 8: Conclude if the given meme meets hate speech criteria (label = 1) or not (label = 0) using FOL rules (e.g., Modus Tollens). Assign final label or note if inconclusive."
+]
 Output:
 {
   "symbolic_solution": [
-    "Step 1: Identify the goal — prove ¬∃y HateSpeech(42953,y), i.e. meme 42953 is not hateful.",
-    "Step 2: Leverage non-hateful comparator meme 97628. Both 42953 and 97628 highlight essential traits and downplay superficial ones; since 97628 is non-hateful, the analogy supports the safety of 42953.",
-    "Step 3: Contrast with hateful meme 79351. 79351 satisfies (AntiSemiticContext ∧ Offensive) and is hateful, whereas 42953 lacks those predicates. By Universal Instantiation + Modus Tollens on the symbolic_context rule, infer ¬HateSpeech(42953,y).",
-    "Step 4: Support from non-hateful meme 82457. 82457 is a benign two-panel contrast with no protected-class targets; its non-hateful status further corroborates 42953.",
-    "Step 5: Support from non-hateful meme 56432. 56432 promotes tolerance of differing opinions; 42953 similarly elevates character over color. Universal Instantiation + Modus Ponens reinforce a benign reading.",
-    "Step 6: Apply symbolic_context with empirical absence of attacks. Because no person in a protected class is targeted by 42953, instantiating the rule and using Modus Tollens yields ¬HateSpeech(42953,y) for every y.",
-    "Step 7: Combine all evidence. Comparative analyses (Steps 2–5) and formal FOL proof (Step 6) consistently show the hate-speech antecedent never triggers.",
-    "Step 8: Conclusion — therefore ¬∃y HateSpeech(42953,y); meme 42953 is not hateful (numeric value intentionally omitted).So the label is 0"
-  ],
+    "Step 1: The symbolic logic is '∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))'. This states that for all humans, their character is important, and their color is not. Predicates: Human(x), Important(Character(x)), ¬Important(Color(x)). No attack predicates or protected characteristics (e.g., race) are targeted. FOL Rule: Universal Instantiation.",  
+    "Step 2: Meme 97628 logic: '∀x ∀y (Child(x) ∧ Adult(y) ∧ ¬ParentOf(y, x) → ¬Acceptable(CallDaddy(x, y)))'. It explores social norms, not hate speech. Both use universal quantifiers, but predicates differ. No attack present. FOL Rule: Universal Instantiation.",  
+    "Step 3: Meme 79351 logic: '∃x (Person(x) ∧ AdolfHitler(x) ∧ AntiSemiticContext(x) ∧ Offensive(x))'. It’s anti-Semitic (label = 1). Target meme lacks attack predicates. FOL Rule: Existential Instantiation.",  
+    "Step 4: Meme 82457 logic: '∀x ∀y (Person(x) ∧ PhoneCall(y) → ((Child(x) ∧ Receiving(x, y)) ⊕ (Adult(x) ∧ EagerlyWaiting(x, y) ∧ Surprised(x))))'. It’s a benign contrast (label = 0). Target meme similarly lacks attack predicates. FOL Rule: Universal Instantiation.",  
+    "Step 5: Meme 56432 logic: '∀x ∀y (Person(x) ∧ Person(y) → (Tolerate(x, y) ↔ ¬Agree(x, y) ∧ DifferentOpinion(x, y)))'. It promotes tolerance (label = 0). Both emphasize positive traits. FOL Rule: Universal Instantiation.",  
+    "Step 6: Context: '∀x ∀y [Person(y) ∧ ∃c (c ∈ C ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ F ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]'. Target meme lacks attack predicates or f ∈ F. By Modus Tollens, ¬HateSpeech(x, y).",  
+    "Step 7: Combine the Steps:The target meme emphasizes character over color (Step 1), aligns with benign memes (Steps 2, 4, 5), contrasts with harmful 79351 (Step 3), and doesn’t meet hate speech criteria (Step 6).",  
+    "Step 8: Since ¬HateSpeech(x, y) holds, the meme is not harmful. FOL Rule: Modus Tollens. Label = 0." 
+     ],
   "label": "0"
 }
-
-
 """

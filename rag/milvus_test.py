@@ -1,7 +1,5 @@
 from pymilvus import model
 import os
-# os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
-# os.environ["TRANSFORMERS_ENDPOINT"] = "https://hf-mirror.com"
 
 embedding_fn = model.DefaultEmbeddingFunction()
 

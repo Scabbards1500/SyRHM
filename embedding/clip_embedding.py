@@ -8,9 +8,9 @@ from PIL import Image
 # ✅ 用这个替代你之前的导入
 
 # 模型路径
-model = CLIPModel.from_pretrained("/AIRvePFS/dair/workspace/models/clip-vit-base-patch32/")
-tokenizer = CLIPTokenizer.from_pretrained("/AIRvePFS/dair/workspace/models/clip-vit-base-patch32/")
-image_processor = CLIPImageProcessor.from_pretrained("/AIRvePFS/dair/workspace/models/clip-vit-base-patch32/")
+model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32")
+tokenizer = CLIPTokenizer.from_pretrained("openai/clip-vit-base-patch32")
+image_processor = CLIPImageProcessor.from_pretrained("openai/clip-vit-base-patch32")
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 model.to(device)

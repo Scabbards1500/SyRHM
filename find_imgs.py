@@ -3,10 +3,19 @@ import os
 import shutil
 
 # 配置路径
-json_path = "D:\python\SymbolEvolver\dataset\FHM\parsered_train.json"           # 你的 JSON 文件路径
-img_dir = r"C:\Users\scaaa\Downloads\Compressed\archive_4\data\img"                   # 原始图片文件夹
-output_dir = r"C:\Users\scaaa\Downloads\Compressed\archive_4\data\img2"               # 目标图片文件夹
-
+dataset = "MAMI"
+if dataset == "FHM":
+    json_path = r"D:\PythonProject\SymbolEvolver\dataset\FHM\FHM_parsered.json"           # 你的 JSON 文件路径
+    img_dir = r"C:\Users\87341\Desktop\llm\archive\data\img"                   # 原始图片文件夹
+    output_dir = r"D:\PythonProject\SymbolEvolver\utils\find_img\FHM"               # 目标图片文件夹
+elif dataset == "HarM":
+    json_path = r"D:\PythonProject\SymbolEvolver\dataset\HarM\HarM_parsered.json"  # 你的 JSON 文件路径
+    img_dir = r"C:\Users\87341\Desktop\llm\mmf-master\mmf-master\data\datasets\memes\defaults\images" # 原始图片文件夹
+    output_dir = r"D:\PythonProject\SymbolEvolver\utils\find_img\HarM"
+elif dataset == "MAMI":
+    json_path = r"D:\PythonProject\SymbolEvolver\dataset\MAMI\MAMI_parsered.json"  # 你的 JSON 文件路径
+    img_dir = r"C:\Users\87341\Desktop\llm\MAMI DATASET-20250623T080815Z-1-001\MAMI DATASET\training\TRAINING"  # 原始图片文件夹
+    output_dir = r"D:\PythonProject\SymbolEvolver\utils\find_img\MAMI"
 # 创建输出文件夹（如果不存在）
 os.makedirs(output_dir, exist_ok=True)
 
@@ -16,14 +25,9 @@ with open(json_path, "r", encoding="utf-8") as f:
 
 # 遍历每条数据
 for item in data:
-    img_path = item.get("img")
-    if not img_path:
-        continue
-
     # 提取 ID 并格式化为 5 位（前补零）
-    img_id = int(item["id"])
-    padded_id = f"{img_id:05d}"
-    filename = f"{padded_id}.png"
+    img_id = item["img"]
+    filename = img_id
 
     src_path = os.path.join(img_dir, filename)
     dst_path = os.path.join(output_dir, filename)

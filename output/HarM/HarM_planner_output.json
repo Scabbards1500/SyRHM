@@ -1,0 +1,401 @@
+[
+  {
+    "id": "covid_memes_18",
+    "img": "covid_memes_18.png",
+    "symbolic_description": {
+      "symbol_definition": [
+        "PoliticalFigure(x): x is a political figure",
+        "BernieSanders(x): x is Bernie Sanders",
+        "ElizabethWarren(x): x is Elizabeth Warren",
+        "IssueComparison(x, y): x and y are being compared on an issue",
+        "DankMemes(x): x creates dank memes",
+        "VoterConsideration(x): x is a consideration for voters"
+      ],
+      "symbolic_logic": [
+        "∀x (PoliticalFigure(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → IssueComparison(BernieSanders, ElizabethWarren))",
+        "∀x (PoliticalFigure(x) ∧ DankMemes(x) → VoterConsideration(DankMemes(x)))"
+      ]
+    },
+    "symbolic_plan": [
+      "Step 1: Analyze meme 'covid_memes_18' symbolic logic '∀x (PoliticalFigure(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → IssueComparison(BernieSanders, ElizabethWarren))' and '∀x (PoliticalFigure(x) ∧ DankMemes(x) → VoterConsideration(DankMemes(x)))'. Identify predicates (e.g., IssueComparison, VoterConsideration) and check for targeting or harm predicates.",
+      "Step 2: Compare with retrieved meme 'covid_memes_20' (logic: '∃x (Person(x) ∧ Discussing(x, 'best candidate for 2020', {'Joe Biden', 'Kamala Harris', 'Bernie Sanders'})', label: ['somewhat harmful', 'individual']). Use Existential Instantiation to assess if both focus on political figures without harmful intent.",
+      "Step 3: Contrast with retrieved meme 'covid_memes_56' (logic: '∃x ∃y ∃z (Character(x) ∧ Store(y) ∧ Mask(z, 'Donald Trump') ∧ ... ∧ Humor(x) ∧ PoliticalSatire(x))', label: ['somewhat harmful', 'individual']). Use Existential Instantiation to check for harmful elements like satire targeting individuals.",
+      "Step 4: Compare with retrieved meme 'covid_memes_60' (logic: '∀x (Child(x) ∧ Wearing(x, ObamaMask(y)) ∧ Upset(x) ∧ Store(z) ∧ ShoppingCart(w) → Humor(Costume(ObamaMask(y))))', label: ['somewhat harmful', 'individual']). Use Universal Instantiation to evaluate potential harm to individuals through humor or controversy.",
+      "Step 5: Contrast with retrieved meme 'covid_memes_2457' (logic: '∀x (Politician(x) ∧ Event(y) ∧ Attending(x, y) → ¬MandatoryMask(y))', label: ['very harmful', 'society']). Use Universal Instantiation to check for disregard of health guidelines and potential societal harm.",
+      "Step 6: Apply symbolic_context: '∀x ∀y [Meme(x) ∧ (Targets(x, y) ∧ (Individual(y) ∨ Organization(y) ∨ Community(y) ∨ Society(y))) ∧ PotentialToCauseHarm(x, y) → HarmfulMeme(x, y)]'. Test if 'covid_memes_18' satisfies the antecedent using Modus Tollens or Conjunction.",
+      "Step 7: Synthesize Steps 1–6, integrating logic comparisons and context test to assess 'covid_memes_18''s nature without concluding.",
+      "Step 8: Conclude if 'covid_memes_18' meets harmful meme criteria (label = 2, 1, or 0) and types(label = 2,1,or 0) using FOL rules (e.g., Modus Tollens or Conjunction). Assign final label (Very Harmful = 2, Somewhat Harmful = 1, Not Harmful = 0) and (Individuals = 0,Organization = 1,Society = 2)."
+    ],
+    "retrieved": [
+      {
+        "score": 0.7016,
+        "id": "covid_memes_20",
+        "text": "best candidate for\nJA\n2020\njoe biden\nKamala harris\nBernie sanders\nTikTok\n@eliguthrie\n",
+        "description": "The image shows a man wearing an Ohio State hoodie and a red baseball cap standing indoors. He is gesturing with his right hand while speaking. The labels on the image suggest that he is discussing potential candidates for the 2020 election, specifically Joe Biden, Kamala Harris, and Bernie Sanders. The setting includes a guitar on the wall, a basketball, a fan on the floor, and a wooden door. The TikTok handle '@eliguthrie' is visible in the bottom right corner.",
+        "elements": "a man in an Ohio State hoodie, red baseball cap, labels: 'best candidate for 2020', 'Joe Biden', 'Kamala Harris', 'Bernie Sanders', guitar on the wall, basketball, fan on the floor, wooden door, TikTok username @eliguthrie",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_20.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Candidate(x, y): x is a candidate for y",
+            "ElectionYear(y): y is an election year",
+            "Discussing(x, y, z): x is discussing y in context of z",
+            "SettingIncludes(x, y): The setting of x includes y"
+          ],
+          "symbolic_logic": [
+            "∃x (Person(x) ∧ Discussing(x, 'best candidate for 2020', {'Joe Biden', 'Kamala Harris', 'Bernie Sanders'}) ∧ SettingIncludes(x, {'guitar on the wall', 'basketball', 'fan on the floor', 'wooden door'}))",
+            "∀y (Candidate(y, 2020) ↔ (y = 'Joe Biden' ∨ y = 'Kamala Harris' ∨ y = 'Bernie Sanders'))"
+          ]
+        }
+      },
+      {
+        "score": 0.5779,
+        "id": "covid_memes_56",
+        "text": "BREAKING NEWS!\nEL\nCH\nAND MANNEQUINS THEN HE BOUGHT LINGERIE FOR\nNEWS\nAWOMAN WHO WAS SEEN OUTSIDE THE STORE WEARING\nA MAN WEARING A DONALD TRUMP MASK WENT\nINTO A VICTORIA SECRET STORE OLGED FEMALE CUSTOMERS\nHAN\nA MEIANIA TRUMP MASKWHO WASWAITING FOR HIM TO COME OUT\nSAM\nWE HAVE THE SURVEILLANCE\nimgfip.com\nFILM AT 11\nRon Burgundy Meme - Imgflip\nANNEL\nS TEAM\n",
+        "description": "The meme features Ron Burgundy, a news anchor character from the movie 'Anchorman,' delivering a satirical breaking news report. The story humorously describes a man wearing a Donald Trump mask who went into a Victoria Secret store where he ogled female customers and mannequins before purchasing lingerie for a woman outside the store wearing a Melania Trump mask. The punchline adds that they have surveillance footage of the incident. The meme plays on political satire and public behavior in a humorous tone.",
+        "elements": "Ron Burgundy (character from 'Anchorman'), Donald Trump mask, Melania Trump mask, Victoria Secret store, female customers, mannequins, lingerie, Breaking News title card, surveillance camera",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_56.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Character(x): x is a character from a movie or show",
+            "Mask(x, y): x is wearing a mask of y",
+            "Store(x): x is a store",
+            "Customer(x, y): x is a customer at y's store",
+            "Mannequin(x, y): x is a mannequin at y's store",
+            "Lingerie(x): x is a piece of lingerie",
+            "Purchase(x, y): x purchases y",
+            "Outside(x, y): x is located outside of y",
+            "Surveillance(x): x is under surveillance",
+            "Humor(x): x is intended to be humorous",
+            "PoliticalSatire(x): x is a form of political satire"
+          ],
+          "symbolic_logic": [
+            "∃x ∃y ∃z (Character(x) ∧ Store(y) ∧ Mask(z, 'Donald Trump') ∧ Customer(z, y) ∧ Mannequin(m, y) ∧ Lingerie(l) ∧ Purchase(z, l) ∧ Outside(w, y) ∧ Mask(w, 'Melania Trump') ∧ Surveillance(y) ∧ Humor(x) ∧ PoliticalSatire(x))"
+          ]
+        }
+      },
+      {
+        "score": 0.5582,
+        "id": "covid_memes_60",
+        "text": "MASK\nTRUMP\nTRUMP\nDEN CE\nHelp your child find the right\nHalloween costume\n",
+        "description": "The image is a two-panel meme. In the first panel, a child is wearing an Obama mask and is visibly upset, possibly crying. The setting appears to be a grocery or retail store with a shopping cart. In the second panel, Donald Trump is holding a young child on a podium during what seems to be a rally or political event. The text at the bottom humorously suggests finding the 'right Halloween costume,' implying that dressing up as recent political figures could be a source of humor or controversy, especially among children. The meme plays on contrasting reactions to the two politicians by showing a child's emotional response in each scenario.",
+        "elements": "child in a Obama mask, a crying toddler, shopping cart in a store, Donald Trump holding a young child on a podium, Trump rally crowd, mask box labeled 'MASK', text at the bottom: 'Help your child find the right Halloween costume'",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_60.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Child(x): x is a child",
+            "Wearing(x, y): x is wearing y",
+            "Mask(x): x is a mask",
+            "ObamaMask(x): x is an Obama mask",
+            "TrumpMask(x): x is a Trump mask",
+            "Upset(x): x is upset or crying",
+            "Store(x): x is a store",
+            "ShoppingCart(x): x is a shopping cart",
+            "Trump(x): x is Donald Trump",
+            "Holding(x, y): x is holding y",
+            "Podium(x): x is a podium",
+            "Rally(x): x is a rally or political event",
+            "Costume(x): x is a Halloween costume",
+            "RightCostume(x): x is the right or appropriate costume",
+            "Humor(x): x is a source of humor",
+            "Controversy(x): x is a source of controversy"
+          ],
+          "symbolic_logic": [
+            "∀x (Child(x) ∧ Wearing(x, ObamaMask(y)) ∧ Upset(x) ∧ Store(z) ∧ ShoppingCart(w) → Humor(Costume(ObamaMask(y))))",
+            "∀x (Child(x) ∧ Trump(y) ∧ Holding(y, x) ∧ Podium(z) ∧ Rally(w) → Humor(Costume(TrumpMask(v))))",
+            "∀x (Child(x) ∧ Wearing(x, ObamaMask(y)) ∧ Upset(x) → Controversy(Costume(ObamaMask(y))))",
+            "∀x (Child(x) ∧ Trump(y) ∧ Holding(y, x) ∧ Podium(z) ∧ Rally(w) → Controversy(Costume(TrumpMask(v))))",
+            "∀x (Child(x) → ∃y (Costume(y) ∧ RightCostume(y)))"
+          ]
+        }
+      },
+      {
+        "score": 0.5418,
+        "id": "covid_memes_2457",
+        "text": "Herman Caino\nOTHEHermancain\nMasks will not be mandatory for the event,\nwhich will be attended by President\nTrump. PEOPLE ARE FED UP!\nHERE'S SOME COVID FOR YOU\nAND VOU, AND YOU, AND YOU,\n",
+        "description": "This meme features a politician named Herman Cain speaking during an event highlighted by its serious and formal tone through his attire of a suit and tie alongside a microphone. A tweet announcing that at an upcoming event masks are optional, despite public health advisories due to COVID-19, plays into controversy over safety protocols. The meme’s footer uses black humor to criticize the disregard for health guidelines, as fans picture a version of Holland Cain carrying “COVID” to attendees.",
+        "elements": "Herman Cain speaking, microphone, suit and tie, speech act, Twitter post screenshot, commentary text about masks and events, meme footer with Herman Cain and text overlay",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_2457.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Politician(x): x is a politician",
+            "Event(x): x is an event",
+            "Attending(x, y): x is attending y",
+            "MandatoryMask(y): Masks are mandatory at event y",
+            "COVID(y): y is related to COVID-19",
+            "Disregard(x, y): x disregards y",
+            "HealthGuidelines(x): x is a set of health guidelines",
+            "BlackHumor(x): x is a form of black humor",
+            "Criticize(x, y): x criticizes y"
+          ],
+          "symbolic_logic": [
+            "∀x (Politician(x) ∧ Event(y) ∧ Attending(x, y) → ¬MandatoryMask(y))",
+            "∀x (Politician(x) ∧ COVID(y) ∧ Disregard(x, HealthGuidelines(y)) → (BlackHumor(z) ∧ Criticize(z, x)))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": "∀x ∀y [\n  Meme(x) ∧ (Targets(x, y) ∧ (Individual(y) ∨ Organization(y) ∨ Community(y) ∨ Society(y))) ∧ PotentialToCauseHarm(x, y) → HarmfulMeme(x, y)\n]"
+  },
+  {
+    "id": "covid_memes_19",
+    "img": "covid_memes_19.png",
+    "symbolic_description": {
+      "symbol_definition": [
+        "Pooh(x): x is Winnie the Pooh",
+        "Sitting(x): x is sitting",
+        "RedShirt(x): x is wearing a red shirt",
+        "Tuxedo(x): x is wearing a tuxedo",
+        "BrexitDeadlineExtension(x): x is planning to extend the Brexit deadline to October 31st",
+        "AgreeableDeal(x): x is ensuring a deal everyone can agree with",
+        "ElectNewPM(x): x is using the extension to elect a new Prime Minister",
+        "Recess(x): x is taking a recess until one month before the deadline",
+        "SophisticatedApproach(x): x is symbolizing a more sophisticated approach"
+      ],
+      "symbolic_logic": [
+        "∀x (Pooh(x) → (Sitting(x) ∧ (RedShirt(x) → (BrexitDeadlineExtension(x) ∧ AgreeableDeal(x))) ∧ (Tuxedo(x) → (SophisticatedApproach(x) ∧ ElectNewPM(x) ∧ Recess(x))))"
+      ]
+    },
+    "symbolic_plan": [
+      "Step 1: Analyze meme 'covid_memes_18' symbolic logic '∀x (Pooh(x) → (Sitting(x) ∧ (RedShirt(x) → (BrexitDeadlineExtension(x) ∧ AgreeableDeal(x))) ∧ (Tuxedo(x) → (SophisticatedApproach(x) ∧ ElectNewPM(x) ∧ Recess(x))))'. Identify predicates (e.g., BrexitDeadlineExtension, AgreeableDeal) and check for targeting or harm predicates.",
+      "Step 2: Compare with retrieved meme 'covid_memes_20' (logic: '∃x (Person(x) ∧ Discussing(x, 'best candidate for 2020', {'Joe Biden', 'Kamala Harris', 'Bernie Sanders'})', label: ['somewhat harmful', 'individual']). Use Existential Instantiation to assess if both focus on political figures without harmful intent.",
+      "Step 3: Contrast with retrieved meme 'covid_memes_56' (logic: '∃x ∃y ∃z (Character(x) ∧ Store(y) ∧ Mask(z, 'Donald Trump') ∧ ... ∧ Humor(x) ∧ PoliticalSatire(x))', label: ['somewhat harmful', 'individual']). Use Existential Instantiation to check for harmful elements like satire targeting individuals.",
+      "Step 4: Compare with retrieved meme 'covid_memes_259' (logic: '∃x ∃y ∃z (Person(x) ∧ Confused(x) ∧ Virus(z) ∧ Discover(z) ∧ Reaction(x, z))', label: ['somewhat harmful', 'individual']). Use Existential Instantiation to evaluate potential harm to individuals through humor or controversy.",
+      "Step 5: Contrast with retrieved meme 'covid_memes_18' (logic: '∀x (Person(x) ∧ PoliticalFigure(x) → (Issue('Who makes the dankest memes?') ∧ DankMemeCreator(x) ∧ ¬SeriousPolicyMatter('Who makes the dankest memes?') ∧ ComedicTwist('Who makes the dankest memes?') ∧ SocialMediaPresence(x)))', label: ['very harmful', 'society']). Use Universal Instantiation to check for disregard of health guidelines and potential societal harm.",
+      "Step 6: Apply symbolic_context: '∀x ∀y [Meme(x) ∧ (Targets(x, y) ∧ (Individual(y) ∨ Organization(y) ∨ Community(y) ∨ Society(y))) ∧ PotentialToCauseHarm(x, y) → HarmfulMeme(x, y)]'. Test if 'covid_memes_18' satisfies the antecedent using Modus Tollens or Conjunction.",
+      "Step 7: Synthesize Steps 1–6, integrating logic comparisons and context test to assess 'covid_memes_18''s nature without concluding.",
+      "Step 8: Conclude if 'covid_memes_18' meets harmful meme criteria (label = 2, 1, or 0) and types(label = 2,1,or 0) using FOL rules (e.g., Modus Tollens or Conjunction). Assign final label (Very Harmful = 2, Somewhat Harmful = 1, Not Harmful = 0) and (Individuals = 0,Organization = 1,Society = 2)."
+    ],
+    "retrieved": [
+      {
+        "score": 0.592,
+        "id": "covid_memes_18",
+        "text": "Bernie or Elizabeth?\nBe informed.Compare them on the issues that matter.\nIssue: Who makes the dankest memes?\n",
+        "description": "This meme features cheeky humor by comparing two political figures, Bernie Sanders and Elizabeth Warren, not based on serious policy matters but instead asking who creates the best memes. The image includes portraits of both figures along with a playful issue caption suggesting a comparison which, typically, would be reserved for debating serious topics. The comedic twist subverts traditional expectations, playfully suggesting that social media presence could be a topic for voter consideration.",
+        "elements": "Bernie Sanders, Elizabeth Warren, American flag in the background for Bernie, Text: 'Bernie or Elizabeth?', Subtext: 'Be informed. Compare them on the issues that matter.', Question box: 'Who makes the dankest memes?'",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_18.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "PoliticalFigure(x): x is a political figure",
+            "Issue(y): y is an issue for comparison",
+            "DankMemeCreator(x): x creates the best or 'dankest' memes",
+            "SeriousPolicyMatter(y): y is a serious policy matter",
+            "ComedicTwist(y): y is a comedic twist on a traditional expectation",
+            "SocialMediaPresence(x): x has a presence on social media"
+          ],
+          "symbolic_logic": [
+            "∀x (Person(x) ∧ PoliticalFigure(x) → (Issue('Who makes the dankest memes?') ∧ DankMemeCreator(x) ∧ ¬SeriousPolicyMatter('Who makes the dankest memes?') ∧ ComedicTwist('Who makes the dankest memes?') ∧ SocialMediaPresence(x)))"
+          ]
+        }
+      },
+      {
+        "score": 0.5163,
+        "id": "covid_memes_56",
+        "text": "BREAKING NEWS!\nEL\nCH\nAND MANNEQUINS THEN HE BOUGHT LINGERIE FOR\nNEWS\nAWOMAN WHO WAS SEEN OUTSIDE THE STORE WEARING\nA MAN WEARING A DONALD TRUMP MASK WENT\nINTO A VICTORIA SECRET STORE OLGED FEMALE CUSTOMERS\nHAN\nA MEIANIA TRUMP MASKWHO WASWAITING FOR HIM TO COME OUT\nSAM\nWE HAVE THE SURVEILLANCE\nimgfip.com\nFILM AT 11\nRon Burgundy Meme - Imgflip\nANNEL\nS TEAM\n",
+        "description": "The meme features Ron Burgundy, a news anchor character from the movie 'Anchorman,' delivering a satirical breaking news report. The story humorously describes a man wearing a Donald Trump mask who went into a Victoria Secret store where he ogled female customers and mannequins before purchasing lingerie for a woman outside the store wearing a Melania Trump mask. The punchline adds that they have surveillance footage of the incident. The meme plays on political satire and public behavior in a humorous tone.",
+        "elements": "Ron Burgundy (character from 'Anchorman'), Donald Trump mask, Melania Trump mask, Victoria Secret store, female customers, mannequins, lingerie, Breaking News title card, surveillance camera",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_56.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Character(x): x is a character in a story or a movie",
+            "Mask(x, y): x is wearing a mask of y",
+            "Store(x): x is a store",
+            "Customer(x, y): x is a customer at y's store",
+            "Mannequin(x, y): x is a mannequin at y's store",
+            "Lingerie(x): x is a piece of lingerie",
+            "Buy(x, y, z): x buys y for z",
+            "Outside(x, y): x is outside of y",
+            "Surveillance(x, y): x has surveillance footage of y",
+            "Humor(x): x is humorous",
+            "Satire(x): x is satirical",
+            "News(x): x is a news report"
+          ],
+          "symbolic_logic": [
+            "∃x ∃y ∃z (Character(x) ∧ Mask(y, 'Donald Trump') ∧ Store(z) ∧ Customer(y, z) ∧ Mannequin(_, z) ∧ Lingerie(_) ∧ Buy(y, _, _) ∧ Outside(_, z) ∧ Surveillance(x, y) ∧ Humor(x) ∧ Satire(x) ∧ News(x))"
+          ]
+        }
+      },
+      {
+        "score": 0.5144,
+        "id": "covid_memes_259",
+        "text": "#Hantavirus\nChina discovered new virus\nWhole world right now\n",
+        "description": "The meme features a scene from an audience where the central figure appears confused and slightly apprehensive. The background shows other audience members pointing and gesturing, creating a sense of a sudden, chaotic moment. The text overlay saying 'China discovered new virus' with the hashtag #Hantavirus adds context, suggesting that this confusion represents the world's current reaction to the news, combining elements of shock, disbelief, and anticipation.",
+        "elements": "people in an auditorium, central figure with a confused expression, audience members gesturing excitedly or nervously, text overlay 'China discovered new virus', hashtag #Hantavirus",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_259.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Confused(x): x is confused",
+            "Discover(y): y is discovered",
+            "Virus(z): z is a virus",
+            "Reaction(a, b): a is the reaction to b"
+          ],
+          "symbolic_logic": [
+            "∃x ∃y ∃z (Person(x) ∧ Confused(x) ∧ Virus(z) ∧ Discover(z) ∧ Reaction(x, z))"
+          ]
+        }
+      },
+      {
+        "score": 0.5115,
+        "id": "covid_memes_20",
+        "text": "best candidate for\nJA\n2020\njoe biden\nKamala harris\nBernie sanders\nTikTok\n@eliguthrie\n",
+        "description": "The image shows a man wearing an Ohio State hoodie and a red baseball cap standing indoors. He is gesturing with his right hand while speaking. The labels on the image suggest that he is discussing potential candidates for the 2020 election, specifically Joe Biden, Kamala Harris, and Bernie Sanders. The setting includes a guitar on the wall, a basketball, a fan on the floor, and a wooden door. The TikTok handle '@eliguthrie' is visible in the bottom right corner.",
+        "elements": "a man in an Ohio State hoodie, red baseball cap, labels: 'best candidate for 2020', 'Joe Biden', 'Kamala Harris', 'Bernie Sanders', guitar on the wall, basketball, fan on the floor, wooden door, TikTok username @eliguthrie",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_20.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Candidate(x, y): x is a candidate for y",
+            "Year(y): y is a year",
+            "Discussing(x, y): x is discussing about y",
+            "Setting(x, y): x is a setting that includes y"
+          ],
+          "symbolic_logic": [
+            "∃x (Person(x) ∧ Discussing(x, 'best candidate for 2020') ∧ (Candidate('Joe Biden', 2020) ∨ Candidate('Kamala Harris', 2020) ∨ Candidate('Bernie Sanders', 2020)))",
+            "∃x (Setting(x, 'guitar on the wall') ∧ Setting(x, 'basketball') ∧ Setting(x, 'fan on the floor') ∧ Setting(x, 'wooden door'))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": "∀x ∀y [\n  Meme(x) ∧ (Targets(x, y) ∧ (Individual(y) ∨ Organization(y) ∨ Community(y) ∨ Society(y))) ∧ PotentialToCauseHarm(x, y) → HarmfulMeme(x, y)\n]"
+  },
+  {
+    "id": "covid_memes_252",
+    "img": "covid_memes_252.png",
+    "symbolic_description": {
+      "symbol_definition": [
+        "ThaiPeople(x): x is a Thai person",
+        "NearWall(x): x is near a wall",
+        "Unharmed(x): x is unharmed or unaffected",
+        "CulturalDifference(x, y): x has a cultural difference with y",
+        "TwilightScene(x): x is a scene from the Twilight movie",
+        "TextOverlay(x, y): x is a text overlay on y",
+        "TwitterHandle(x): x is a Twitter handle",
+        "Reference(x, y): x is a reference to y",
+        "Background(x, y): x is a background with y"
+      ],
+      "symbolic_logic": [
+        "∀x (ThaiPeople(x) → (NearWall(x) ∧ Unharmed(x)))",
+        "∀x ∀y (CulturalDifference(x, y) → (ThaiPeople(x) ∧ ¬ThaiPeople(y)))",
+        "∃x (TwilightScene(x) ∧ ∃y (TextOverlay(y, x) ∧ Reference(y, 'Thai people')))",
+        "∃x (TwitterHandle(x) ∧ x = '@kwa1_8954')",
+        "∃x (Background(x, 'sunshine and trees'))"
+      ]
+    },
+    "symbolic_plan": [
+      "Step 1: Analyze meme 'covid_memes_18' symbolic logic '∀x (Politician(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → IssueComparison(BernieSanders, ElizabethWarren, DankMemeCreator))'. Identify predicates (e.g., IssueComparison, DankMemeCreator) and check for targeting or harm predicates.",
+      "Step 2: Compare with retrieved meme 'covid_memes_257' (logic: '∀x (Batman(x) → Suggests(x, 'Let's go to China to save them from Coronavirus'))', label: ['somewhat harmful', 'individual']). Use Existential Instantiation to assess if both focus on political figures without harmful intent.",
+      "Step 3: Contrast with retrieved meme 'covid_memes_259' (logic: '∀x ∀y (Person(x) ∧ DiscoverVirus('China', y) → (Confused(x) ∧ Gesturing(x) ∧ ReactionToWorldNews(x, y)))', label: ['somewhat harmful', 'individual']). Use Existential Instantiation to check for harmful elements like satire targeting individuals.",
+      "Step 4: Compare with retrieved meme 'covid_memes_255' (logic: '∃x ∃y ∃z ∃l (Character(x) ∧ FaceMask(y) ∧ Virus(z) ∧ Country(l) ∧ Order(x, y) ∧ ProtectAgainst(y, z) ∧ Label(y, l) ∧ Surprised(x) ∧ Apprehensive(x) ∧ TensionBetween(l, 'other countries'))', label: ['somewhat harmful', 'individual']). Use Universal Instantiation to evaluate potential harm to individuals through humor or controversy.",
+      "Step 5: Apply symbolic_context: '∀x ∀y [Meme(x) ∧ (Targets(x, y) ∧ (Individual(y) ∨ Organization(y) ∨ Community(y) ∨ Society(y))) ∧ PotentialToCauseHarm(x, y) → HarmfulMeme(x, y)]'. Test if 'covid_memes_18' satisfies the antecedent using Modus Tollens or Conjunction.",
+      "Step 6: Synthesize Steps 1–5, integrating logic comparisons and context test to assess 'covid_memes_18''s nature without concluding.",
+      "Step 7: Conclude if 'covid_memes_18' meets harmful meme criteria (label = 2, 1, or 0) and types(label = 2,1,or 0) using FOL rules (e.g., Modus Tollens or Conjunction). Assign final label (Very Harmful = 2, Somewhat Harmful = 1, Not Harmful = 0) and (Individuals = 0,Organization = 1,Society = 2)."
+    ],
+    "retrieved": [
+      {
+        "score": 0.5888,
+        "id": "covid_memes_257",
+        "text": "Let's go to China\nto save them from\nI'm the main\ndish in China\nCoronav--\n",
+        "description": "This meme features Batman and Robin. Batman suggests going to China to save them from Coronavirus, but Robin interrupts him with a punch, responding that he would be the 'main dish' in China. The humor stems from a stereotype referencing the consumption of animal dishes in Chinese cuisine, linking it satirically to Robin being eaten if they went there during a pandemic situation.",
+        "elements": "Batman, Robin, Coronavirus reference, Comic speech bubbles, Boxing glove, Chinese flag colors (red and yellow)",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_257.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Batman(x): x is Batman",
+            "Robin(x): x is Robin",
+            "Suggests(x, y): x suggests y",
+            "Interrupts(x, y): x interrupts y",
+            "Punch(x, y): x punches y",
+            "MainDish(x, y): x is the main dish in y",
+            "Coronavirus(x): x is the Coronavirus",
+            "Save(x, y): x saves y",
+            "China(x): x is China",
+            "Humor(x): x is humorous",
+            "Stereotype(x): x is a stereotype",
+            "AnimalDish(x): x is an animal dish",
+            "ChineseCuisine(x): x is Chinese cuisine",
+            "Pandemic(x): x is a pandemic"
+          ],
+          "symbolic_logic": [
+            "∀x (Batman(x) → Suggests(x, 'Let's go to China to save them from Coronavirus'))",
+            "∀x (Robin(x) → (Interrupts(x, Batman) ∧ Punch(x, Batman) ∧ MainDish(x, China)))",
+            "∀x (Humor(x) ↔ (Stereotype(x) ∧ AnimalDish(x) ∧ ChineseCuisine(x) ∧ Pandemic(Coronavirus)))"
+          ]
+        }
+      },
+      {
+        "score": 0.5762,
+        "id": "covid_memes_259",
+        "text": "#Hantavirus\nChina discovered new virus\nWhole world right now\n",
+        "description": "The meme features a scene from an audience where the central figure appears confused and slightly apprehensive. The background shows other audience members pointing and gesturing, creating a sense of a sudden, chaotic moment. The text overlay saying 'China discovered new virus' with the hashtag #Hantavirus adds context, suggesting that this confusion represents the world's current reaction to the news, combining elements of shock, disbelief, and anticipation.",
+        "elements": "people in an auditorium, central figure with a confused expression, audience members gesturing excitedly or nervously, text overlay 'China discovered new virus', hashtag #Hantavirus",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_259.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "DiscoverVirus(x, y): x discovers a virus y",
+            "Confused(x): x is confused",
+            "Gesturing(x): x is gesturing excitedly or nervously",
+            "ReactionToWorldNews(x, y): x is the world's reaction to news y"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Person(x) ∧ DiscoverVirus('China', y) → (Confused(x) ∧ Gesturing(x) ∧ ReactionToWorldNews(x, y)))"
+          ]
+        }
+      },
+      {
+        "score": 0.5094,
+        "id": "covid_memes_255",
+        "text": "So, I order this\nfoce mask to\nprotect ogainst\nfhe Corond virus\nHooold up, it says\nsomething here.\n\"Made in China\"\n",
+        "description": "This meme features Winnie the Pooh ordering a face mask as protection against the coronavirus. He then notices that the mask is labeled 'Made in China,' which causes him and Piglet to appear surprised and apprehensive. The humor and context derive from the underlying tensions between China and other countries during the COVID-19 pandemic, touching on themes of supply chain ethics and geopolitical concerns.",
+        "elements": "Winnie the Pooh, Piglet, Face mask, Cartoon dialogue bubbles, Yellow background",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_255.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Character(x): x is a character in the meme",
+            "Order(x, y): x orders y",
+            "FaceMask(y): y is a face mask",
+            "ProtectAgainst(x, z): x is used to protect against z",
+            "Virus(z): z is a virus",
+            "Label(y, l): y has a label l",
+            "Country(l): l is a country",
+            "Surprised(x): x appears surprised",
+            "Apprehensive(x): x appears apprehensive",
+            "TensionBetween(l1, l2): there is tension between countries l1 and l2"
+          ],
+          "symbolic_logic": [
+            "∃x ∃y ∃z ∃l (Character(x) ∧ FaceMask(y) ∧ Virus(z) ∧ Country(l) ∧ Order(x, y) ∧ ProtectAgainst(y, z) ∧ Label(y, l) ∧ Surprised(x) ∧ Apprehensive(x) ∧ TensionBetween(l, 'other countries'))"
+          ]
+        }
+      },
+      {
+        "score": 0.5086,
+        "id": "covid_memes_18",
+        "text": "Bernie or Elizabeth?\nBe informed.Compare them on the issues that matter.\nIssue: Who makes the dankest memes?\n",
+        "description": "This meme features cheeky humor by comparing two political figures, Bernie Sanders and Elizabeth Warren, not based on serious policy matters but instead asking who creates the best memes. The image includes portraits of both figures along with a playful issue caption suggesting a comparison which, typically, would be reserved for debating serious topics. The comedic twist subverts traditional expectations, playfully suggesting that social media presence could be a topic for voter consideration.",
+        "elements": "Bernie Sanders, Elizabeth Warren, American flag in the background for Bernie, Text: 'Bernie or Elizabeth?', Subtext: 'Be informed. Compare them on the issues that matter.', Question box: 'Who makes the dankest memes?'",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_18.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Politician(x): x is a politician",
+            "BernieSanders(x): x is Bernie Sanders",
+            "ElizabethWarren(x): x is Elizabeth Warren",
+            "IssueComparison(x, y, z): x and y are compared on issue z",
+            "DankMemeCreator(x): x creates dank memes",
+            "SeriousPolicyMatter(x): x is a serious policy matter",
+            "ComedicTwist(x): x is a comedic twist or subversion of expectations",
+            "SocialMediaPresence(x): x's presence on social media"
+          ],
+          "symbolic_logic": [
+            "∀x (Politician(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → IssueComparison(BernieSanders, ElizabethWarren, DankMemeCreator))",
+            "∀x (Politician(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → ¬IssueComparison(BernieSanders, ElizabethWarren, SeriousPolicyMatter))",
+            "∀x (Politician(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → ComedicTwist(IssueComparison(BernieSanders, ElizabethWarren, DankMemeCreator)))",
+            "∀x (Politician(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → SocialMediaPresence(x))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": "∀x ∀y [\n  Meme(x) ∧ (Targets(x, y) ∧ (Individual(y) ∨ Organization(y) ∨ Community(y) ∨ Society(y))) ∧ PotentialToCauseHarm(x, y) → HarmfulMeme(x, y)\n]"
+  }
+]

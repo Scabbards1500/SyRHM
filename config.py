@@ -1,0 +1,59 @@
+import os
+from dotenv import load_dotenv
+
+# 加载 .env 文件中的环境变量
+load_dotenv(override=True)
+
+class Config:
+    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL")
+    OPENAI_MODEL = os.getenv("OPENAI_MODEL")
+    QWEN_API_KEY = os.getenv("QWEN_API_KEY")
+    QWEN_BASE_URL = os.getenv("QWEN_BASE_URL")
+    QWEN_MODEL = os.getenv("QWEN_MODEL")
+
+
+class DatasetConfig:
+    """数据集配置类，统一管理不同数据集的路径和参数"""
+    
+    def __init__(self, dataset_name: str):
+        self.dataset_name = dataset_name
+        self._init_paths()
+        self._init_contexts()
+    
+    def _init_paths(self):
+        """初始化数据集相关的路径"""
+        base_dataset_dir = "dataset"
+        base_output_dir = "output"
+        self.input_path = f"./{base_dataset_dir}/{self.dataset_name}/train.jsonl"
+        self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/images"
+        
+        # 定义各阶段的输出路径
+        self.parsed_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_parsered.json"
+        self.retrieved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_retrieved_results.json"
+        self.translated_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_translator_output.json"
+        self.planned_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_planner_output.json"
+        self.solved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_solver_output.json"
+    
+    def _init_contexts(self):
+        """初始化数据集的上下文定义"""
+        if self.dataset_name == "FHM":
+            self.context_definition = """
+                A direct or indirect attack on people based on characteristics, 
+                including ethnicity, race, nationality, immigration status, religion, caste, sex, gender identity, sexual orientation,
+                 and disability or disease. We define attack as violent or dehumanizing 
+                 (comparing people to non-human things, e.g. animals) speech, statements of inferiority, 
+                 and calls for exclusion or segregation. Mocking hate crime is also considered hate speech.
+            """
+        elif self.dataset_name == "MAMI":
+            self.context_definition = """
+                meme is misogynous if it conceptually describes an offensive, sexist, or hateful scene 
+                (weak or strong, implicitly or cexplicitly) having as target a woman or a group of women. 
+                Misogyny can be expressed in the form of shaming, stereotype, objectification, and/or violence.
+            """
+        elif self.dataset_name == "HarM":
+            self.context_definition = """
+                Multi-modal unit consisting of an image and an embedded text that has the potential 
+                to cause harm to an individual, an organization, a community, or society
+            """
+

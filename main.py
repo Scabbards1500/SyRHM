@@ -1,74 +1,123 @@
-import json
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+SymbolEvolver Main Pipeline Controller
+
+这是 SymbolEvolver 项目的主控脚本，按照以下顺序执行各个处理阶段：
+1. Parser: 解析图片，提取元素和描述
+2. Retrieval: 召回相似 meme (暂时跳过)
+3. Translator: 翻译为符号逻辑表达式
+4. Planner: 生成推理计划
+5. Solver: 生成最终解决方案和标签
+"""
+
+import argparse
+import sys
 import os
-from pymilvus import MilvusClient, FieldSchema, CollectionSchema, DataType
-import torch
-from transformers import CLIPModel, CLIPImageProcessor, CLIPTokenizer
-from PIL import Image
-from embedding.clip_embedding import encode_text,encode_img,encode_image_text,build_enhanced_text
-from rag.milvus_retrieval import create_collection, insert_from_json2, create_index, query_by_text,query_by_image_text2
+from config import DatasetConfig
+from pipeline import ParserStage, RetrievalStage, TranslatorStage, PlannerStage, SolverStage
 
-
-# 先把train dataset 的数据通过vllm转化成一个长长的json，这个直接通过代码解决，得到这个json中间文件
-train_json_path = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/parsered_train_FHM.json"
-test_json_path = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/train.json"
-image_folder = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset"
-
-
-# json文件里面的内容全部存入milvus向量数据库（带标签）
-COLLECTION_NAME = "demo_collection"
-client = MilvusClient("milvus_demo.db")
-DIMENSION = 512
-
-create_collection()
-insert_from_json2(train_json_path, img_base_path=image_folder, weight_elements=2.0, weight_description=1.5)
-create_index(COLLECTION_NAME)
-
-
-
-# 输入test dataset的数据
-with open(test_json_path, 'r') as f:
-    test_data = json.load(f)
-
-# 从向量数据库中通过test data 召回相关的train data，并且和context info 以及symbo cot prompt 一起放入llm traslator
-all_results = []
-
-for item in test_data:
-    img = item['img']
-    text = item['text']
-    id_ = item['id']
-    img_path = os.path.join(image_folder, img)
-
-    # 🔁 如果有元素和描述可以补充，放到这里（或者用默认值）
-    elements = ["default element"]  # 或者你从某处加载
-    description = "default description"
-
-    print(f"🔍 Retrieving for ID {id_} - {text}")
-
-    result = query_by_image_text2(
-        img_path=img_path,
-        text=text,
-        elements=elements,
-        description=description,
-        weight_elements=2.0,
-        weight_description=1.5
+class SymbolEvolverPipeline:
+    """SymbolEvolver 主控制器"""
+    
+    def __init__(self, dataset_name: str):
+        self.dataset_config = DatasetConfig(dataset_name)
+        self.parser = ParserStage()
+        self.translator = TranslatorStage()
+        self.planner = PlannerStage()
+        self.solver = SolverStage()
+    
+    def run_pipeline(self, stages=None):
+        """运行完整的处理流水线
+        
+        Args:
+            stages: 要运行的阶段列表，如果为 None 则运行所有阶段
+        """
+        if stages is None:
+            stages = ['parser', 'retrieval', 'translator', 'planner', 'solver']
+        
+        print("=" * 60)
+        print(f"SymbolEvolver Pipeline Started")
+        print(f"Dataset: {self.dataset_config.dataset_name}")
+        print(f"Stages to run: {', '.join(stages)}")
+        print("=" * 60)
+        
+        # 1. Parser 阶段
+        if 'parser' in stages:
+            self.parser.run(self.dataset_config)
+        
+        # 2. Retrieval 阶段 (暂时跳过)
+        if 'retrieval' in stages:
+            if not os.path.exists(self.dataset_config.parsed_output):
+                print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
+                print("Skipping retrieval stage. Please run parser first.")
+            else:
+                self.retrieval.run(self.dataset_config)
+        
+        # 3. Translator 阶段
+        if 'translator' in stages:
+            if not os.path.exists(self.dataset_config.retrieved_output):
+                print(f"Warning: Retrieved results file not found: {self.dataset_config.retrieved_output}")
+                print("Skipping translator stage. Please run retrieval first.")
+            else:
+                self.translator.run(self.dataset_config)
+        
+        # 4. Planner 阶段
+        if 'planner' in stages:
+            if not os.path.exists(self.dataset_config.translated_output):
+                print(f"Warning: Translated results file not found: {self.dataset_config.translated_output}")
+                print("Skipping planner stage. Please run translator first.")
+            else:
+                self.planner.run(self.dataset_config)
+        
+        # 5. Solver 阶段
+        if 'solver' in stages:
+            if not os.path.exists(self.dataset_config.planned_output):
+                print(f"Warning: Planned results file not found: {self.dataset_config.planned_output}")
+                print("Skipping solver stage. Please run planner first.")
+            else:
+                self.solver.run(self.dataset_config)
+        
+        print("=" * 60)
+        print("SymbolEvolver Pipeline Completed Successfully!")
+        print("=" * 60)
+            
+def main():
+    """主函数，处理命令行参数并启动流水线"""
+    parser = argparse.ArgumentParser(
+        description="SymbolEvolver Pipeline - Automated meme analysis through symbolic reasoning",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+            Examples:
+            python main.py --dataset MAMI                           # 运行完整流水线
+            python main.py --dataset FHM --stages parser           # 只运行解析阶段
+            python main.py --dataset HarM --stages translator planner solver  # 运行指定阶段
+        """
     )
+    
+    parser.add_argument(
+        '--dataset', 
+        choices=['FHM', 'HarM', 'MAMI'],
+        help='要处理的数据集名称',
+        default='FHM'
+    )
+    
+    parser.add_argument(
+        '--stages',
+        nargs='+',
+        choices=['parser', 'retrieval', 'translator', 'planner', 'solver'],
+        help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
+        default=['parser'],
+    )
+    
+    args = parser.parse_args()
+    
+    # 创建并运行pipeline
+    pipeline = SymbolEvolverPipeline(args.dataset)
+    pipeline.run_pipeline(args.stages)
 
-    all_results.append({
-        "id": id_,
-        "img":img,
-        "text": text,
-        "retrieved": result
-    })
-
-# === 可选：将召回结果保存为 JSON ===
-with open("dataset/retrieved_results.json", "w", encoding='utf-8') as f:
-    json.dump(all_results, f, ensure_ascii=False, indent=2)
-
-
-
-
-
-# 得到一整个内容后， explainer根据整个相关联的内容的好坏判断
+if __name__ == "__main__":
+    main()
 
 
 
