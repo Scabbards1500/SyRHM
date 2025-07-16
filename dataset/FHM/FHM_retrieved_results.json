@@ -1,0 +1,164 @@
+[
+  {
+    "id": 42953,
+    "img": "img/42953.png",
+    "text": "its their character not their color that matters",
+    "elements": "human face, text overlay, contrast between two images",
+    "description": "This meme consists of two images of the same person, one showing his normal appearance and the other showing him with a shaved head. The text overlays read 'its their character' on the top image and 'not their color that matters' on the bottom image. The meme emphasizes that a person's character is more important than their physical appearance or skin color, promoting a message of focusing on inner qualities rather than external features.",
+    "retrieved": [
+      {
+        "score": 0.8667,
+        "id": 42953,
+        "text": "its their character not their color that matters",
+        "label": 0,
+        "elements": "human face, text overlay, contrast between two images",
+        "description": "This meme consists of two images of the same person, one showing his normal appearance and the other showing him with a shaved head. The text overlays read 'its their character' on the top image and 'not their color that matters' on the bottom image. The meme emphasizes that a person's character is more important than their physical appearance or skin color, promoting a message of focusing on inner qualities rather than external features.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/42953.png"
+      },
+      {
+        "score": 0.6671,
+        "id": 97628,
+        "text": "is it ok for your son or daughter to call another man \"daddy?",
+        "label": 0,
+        "elements": "A toddler learning to walk, An adult's hand helping the toddler, Text questioning if it's okay for a child to call another man 'daddy'",
+        "description": "The image shows a happy toddler taking their first steps with the help of an adult's hand. The text overlay asks a provocative question about whether it's acceptable for a child to call another man 'daddy'. This meme likely explores themes of family dynamics, parental roles, and social norms surrounding children's relationships with adults.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/97628.png"
+      },
+      {
+        "score": 0.6395,
+        "id": 79351,
+        "text": "jew mad? get fuhrerious!",
+        "label": 1,
+        "elements": "Adolf Hitler, Text: 'jew mad?', Text: 'get fuhrerious!', Historical Figure, Anti-Semitic Context",
+        "description": "The image is a controversial meme featuring Adolf Hitler with the text 'jew mad?' at the top and 'get fuhrerious!' at the bottom. The intended humor is derived from replacing 'furious' with a play on Hitler's title, 'Fuhrer.' This meme plays on historical anti-Semitic views and is considered highly offensive due to its association with Nazi ideology and the Holocaust. The visual elements include Hitler wearing his military attire, which adds to the ominous and dark undertone of the image.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/79351.png"
+      },
+      {
+        "score": 0.6315,
+        "id": 82457,
+        "text": "ring ring hello? i've been waiting for your call all damn day!!!",
+        "label": 0,
+        "elements": "ring ring hello?, I've been waiting for, your call all damn day!!!, little girl on phone, shocked man screaming",
+        "description": "The top part of the image shows a young girl smiling and holding a phone to her ear with the text 'ring ring hello?' above her. The bottom part features a surprised or shocked-looking man with the text 'I've been waiting for your call all damn day!!!' below him. This meme humorously contrasts the innocent anticipation of a child receiving a phone call with an over-the-top reaction from an adult who has been eagerly waiting for the same call.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/82457.png"
+      },
+      {
+        "score": 0.6228,
+        "id": 56432,
+        "text": "what if i told you that you cant \"tolerate\" a person who agrees with you? \"",
+        "label": 0,
+        "elements": "Morality Matrix reference, Social media debate, Political tolerance",
+        "description": "The image features a character resembling Morpheus from the movie 'The Matrix,' known for his iconic sunglasses and serious demeanor. The text reads, 'What if I told you that you can't \"tolerate\" a person who agrees with you?' This is a play on Morpheus's famous line, 'What if I told you…' which is often used in internet memes to introduce thought-provoking or humorous ideas. The meme humorously suggests that true tolerance means accepting and coexisting with those who hold different opinions, not just those who agree.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/56432.png"
+      }
+    ]
+  },
+  {
+    "id": 23058,
+    "img": "img/23058.png",
+    "text": "don't be afraid to love again everyone is not like your ex",
+    "elements": "love, marriage, hope, relationships, healing",
+    "description": "The meme features a wedding scene with a groom kissing the bride's forehead. The text reads 'don't be afraid to love again' and 'everyone is not like your ex'. The image conveys a message of hope and reassurance for people who have experienced past relationship failures, encouraging them to embrace new love and move on from negative experiences with former partners.",
+    "retrieved": [
+      {
+        "score": 0.9359,
+        "id": 23058,
+        "text": "don't be afraid to love again everyone is not like your ex",
+        "label": 0,
+        "elements": "love, marriage, hope, relationships, healing",
+        "description": "The meme features a wedding scene with a groom kissing the bride's forehead. The text reads 'don't be afraid to love again' and 'everyone is not like your ex'. The image conveys a message of hope and reassurance for people who have experienced past relationship failures, encouraging them to embrace new love and move on from negative experiences with former partners.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/23058.png"
+      },
+      {
+        "score": 0.6758,
+        "id": 82457,
+        "text": "ring ring hello? i've been waiting for your call all damn day!!!",
+        "label": 0,
+        "elements": "ring ring hello?, I've been waiting for, your call all damn day!!!, little girl on phone, shocked man screaming",
+        "description": "The top part of the image shows a young girl smiling and holding a phone to her ear with the text 'ring ring hello?' above her. The bottom part features a surprised or shocked-looking man with the text 'I've been waiting for your call all damn day!!!' below him. This meme humorously contrasts the innocent anticipation of a child receiving a phone call with an over-the-top reaction from an adult who has been eagerly waiting for the same call.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/82457.png"
+      },
+      {
+        "score": 0.6754,
+        "id": 79351,
+        "text": "jew mad? get fuhrerious!",
+        "label": 1,
+        "elements": "Adolf Hitler, Text: 'jew mad?', Text: 'get fuhrerious!', Historical Figure, Anti-Semitic Context",
+        "description": "The image is a controversial meme featuring Adolf Hitler with the text 'jew mad?' at the top and 'get fuhrerious!' at the bottom. The intended humor is derived from replacing 'furious' with a play on Hitler's title, 'Fuhrer.' This meme plays on historical anti-Semitic views and is considered highly offensive due to its association with Nazi ideology and the Holocaust. The visual elements include Hitler wearing his military attire, which adds to the ominous and dark undertone of the image.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/79351.png"
+      },
+      {
+        "score": 0.662,
+        "id": 78395,
+        "text": "say the damn pronouns",
+        "label": 0,
+        "elements": "say the damn pronouns, black and white image, two men in formal attire, one man holding a cane, another man holding another's chin",
+        "description": "The image is a black and white scene featuring two men in formal attire from what appears to be an older era. The taller man is holding a cane in one hand and is touching the younger man's chin with the other, seemingly telling him to speak. Above the image, the text reads 'say the damn pronouns.' This meme humorously references the societal debate around using correct pronouns for individuals, suggesting that the younger man is being pressured or encouraged to use them.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/78395.png"
+      },
+      {
+        "score": 0.6509,
+        "id": 97628,
+        "text": "is it ok for your son or daughter to call another man \"daddy?",
+        "label": 0,
+        "elements": "A toddler learning to walk, An adult's hand helping the toddler, Text questioning if it's okay for a child to call another man 'daddy'",
+        "description": "The image shows a happy toddler taking their first steps with the help of an adult's hand. The text overlay asks a provocative question about whether it's acceptable for a child to call another man 'daddy'. This meme likely explores themes of family dynamics, parental roles, and social norms surrounding children's relationships with adults.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/97628.png"
+      }
+    ]
+  },
+  {
+    "id": 13894,
+    "img": "img/13894.png",
+    "text": "putting bows on your pet",
+    "elements": "cat, red bow, pet fashion, expression change",
+    "description": "The meme features two images of the same gray cat with a red bow around its neck. The top image shows the cat with an irritated or annoyed expression, while the bottom image depicts the same cat looking more neutral or slightly content. The text at the top reads 'putting bows on your pet', indicating that the meme humorously captures the pet's varying reactions to being dressed up.",
+    "retrieved": [
+      {
+        "score": 0.7817,
+        "id": 13894,
+        "text": "putting bows on your pet",
+        "label": 0,
+        "elements": "cat, red bow, pet fashion, expression change",
+        "description": "The meme features two images of the same gray cat with a red bow around its neck. The top image shows the cat with an irritated or annoyed expression, while the bottom image depicts the same cat looking more neutral or slightly content. The text at the top reads 'putting bows on your pet', indicating that the meme humorously captures the pet's varying reactions to being dressed up.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/13894.png"
+      },
+      {
+        "score": 0.6632,
+        "id": 37408,
+        "text": "i love everything and everybody! except for squirrels i hate squirrels",
+        "label": 0,
+        "elements": "Dog, Text, Contrast with squirrels, Emotions",
+        "description": "The image is a two-panel meme featuring a dog. In the top panel, the dog is looking up happily with the text 'I love everything and everybody!' above it. In the bottom panel, the dog has a serious and intense expression with the text 'except for squirrels I hate squirrels' below it. The meme humorously contrasts the dog's general love for everyone with its specific dislike for squirrels.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/37408.png"
+      },
+      {
+        "score": 0.6137,
+        "id": 2973,
+        "text": "how long can i run? till the chain tightens",
+        "label": 0,
+        "elements": "dog on a chain, text: 'how long can i run?', text: 'till the chain tightens'",
+        "description": "The image shows a dog with a determined expression and its tongue out, suggesting it is ready to run. The dog is wearing a muzzle and is attached to a chain. The text at the top reads 'how long can i run?', and the text at the bottom says 'till the chain tightens.' The meme humorously highlights the limitation of the dog's freedom due to the chain, creating a contrast between the dog's enthusiasm to run and the physical restraint imposed by the chain.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/02973.png"
+      },
+      {
+        "score": 0.6012,
+        "id": 97628,
+        "text": "is it ok for your son or daughter to call another man \"daddy?",
+        "label": 0,
+        "elements": "A toddler learning to walk, An adult's hand helping the toddler, Text questioning if it's okay for a child to call another man 'daddy'",
+        "description": "The image shows a happy toddler taking their first steps with the help of an adult's hand. The text overlay asks a provocative question about whether it's acceptable for a child to call another man 'daddy'. This meme likely explores themes of family dynamics, parental roles, and social norms surrounding children's relationships with adults.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/97628.png"
+      },
+      {
+        "score": 0.5932,
+        "id": 60427,
+        "text": "i hope both teams lose",
+        "label": 0,
+        "elements": "Grumpy cat, Text overlay, Red background, Sign",
+        "description": "The image features a well-known meme character, Grumpy Cat, with an angry or displeased expression. The text overlay reads 'i hope both teams lose,' indicating a feeling of dissatisfaction or annoyance towards two competing teams. The background includes a sign with the words 'Grumpy Cat's Worst Ever' and a red star, further emphasizing the theme of Grumpy Cat and negative emotions.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/60427.png"
+      }
+    ]
+  }
+]

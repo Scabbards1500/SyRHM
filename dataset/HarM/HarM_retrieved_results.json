@@ -1,0 +1,146 @@
+[
+  {
+    "id": "covid_memes_18",
+    "img": "covid_memes_18.png",
+    "elements": "Bernie Sanders, Elizabeth Warren, American flag in the background for Bernie, Text: 'Bernie or Elizabeth?', Subtext: 'Be informed. Compare them on the issues that matter.', Question box: 'Who makes the dankest memes?'",
+    "description": "This meme features cheeky humor by comparing two political figures, Bernie Sanders and Elizabeth Warren, not based on serious policy matters but instead asking who creates the best memes. The image includes portraits of both figures along with a playful issue caption suggesting a comparison which, typically, would be reserved for debating serious topics. The comedic twist subverts traditional expectations, playfully suggesting that social media presence could be a topic for voter consideration.",
+    "retrieved": [
+      {
+        "score": 0.9823,
+        "id": "covid_memes_18",
+        "text": "Bernie or Elizabeth?\nBe informed.Compare them on the issues that matter.\nIssue: Who makes the dankest memes?\n",
+        "description": "This meme features cheeky humor by comparing two political figures, Bernie Sanders and Elizabeth Warren, not based on serious policy matters but instead asking who creates the best memes. The image includes portraits of both figures along with a playful issue caption suggesting a comparison which, typically, would be reserved for debating serious topics. The comedic twist subverts traditional expectations, playfully suggesting that social media presence could be a topic for voter consideration.",
+        "elements": "Bernie Sanders, Elizabeth Warren, American flag in the background for Bernie, Text: 'Bernie or Elizabeth?', Subtext: 'Be informed. Compare them on the issues that matter.', Question box: 'Who makes the dankest memes?'",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_18.png"
+      },
+      {
+        "score": 0.7016,
+        "id": "covid_memes_20",
+        "text": "best candidate for\nJA\n2020\njoe biden\nKamala harris\nBernie sanders\nTikTok\n@eliguthrie\n",
+        "description": "The image shows a man wearing an Ohio State hoodie and a red baseball cap standing indoors. He is gesturing with his right hand while speaking. The labels on the image suggest that he is discussing potential candidates for the 2020 election, specifically Joe Biden, Kamala Harris, and Bernie Sanders. The setting includes a guitar on the wall, a basketball, a fan on the floor, and a wooden door. The TikTok handle '@eliguthrie' is visible in the bottom right corner.",
+        "elements": "a man in an Ohio State hoodie, red baseball cap, labels: 'best candidate for 2020', 'Joe Biden', 'Kamala Harris', 'Bernie Sanders', guitar on the wall, basketball, fan on the floor, wooden door, TikTok username @eliguthrie",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_20.png"
+      },
+      {
+        "score": 0.5779,
+        "id": "covid_memes_56",
+        "text": "BREAKING NEWS!\nEL\nCH\nAND MANNEQUINS THEN HE BOUGHT LINGERIE FOR\nNEWS\nAWOMAN WHO WAS SEEN OUTSIDE THE STORE WEARING\nA MAN WEARING A DONALD TRUMP MASK WENT\nINTO A VICTORIA SECRET STORE OLGED FEMALE CUSTOMERS\nHAN\nA MEIANIA TRUMP MASKWHO WASWAITING FOR HIM TO COME OUT\nSAM\nWE HAVE THE SURVEILLANCE\nimgfip.com\nFILM AT 11\nRon Burgundy Meme - Imgflip\nANNEL\nS TEAM\n",
+        "description": "The meme features Ron Burgundy, a news anchor character from the movie 'Anchorman,' delivering a satirical breaking news report. The story humorously describes a man wearing a Donald Trump mask who went into a Victoria Secret store where he ogled female customers and mannequins before purchasing lingerie for a woman outside the store wearing a Melania Trump mask. The punchline adds that they have surveillance footage of the incident. The meme plays on political satire and public behavior in a humorous tone.",
+        "elements": "Ron Burgundy (character from 'Anchorman'), Donald Trump mask, Melania Trump mask, Victoria Secret store, female customers, mannequins, lingerie, Breaking News title card, surveillance camera",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_56.png"
+      },
+      {
+        "score": 0.5582,
+        "id": "covid_memes_60",
+        "text": "MASK\nTRUMP\nTRUMP\nDEN CE\nHelp your child find the right\nHalloween costume\n",
+        "description": "The image is a two-panel meme. In the first panel, a child is wearing an Obama mask and is visibly upset, possibly crying. The setting appears to be a grocery or retail store with a shopping cart. In the second panel, Donald Trump is holding a young child on a podium during what seems to be a rally or political event. The text at the bottom humorously suggests finding the 'right Halloween costume,' implying that dressing up as recent political figures could be a source of humor or controversy, especially among children. The meme plays on contrasting reactions to the two politicians by showing a child's emotional response in each scenario.",
+        "elements": "child in a Obama mask, a crying toddler, shopping cart in a store, Donald Trump holding a young child on a podium, Trump rally crowd, mask box labeled 'MASK', text at the bottom: 'Help your child find the right Halloween costume'",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_60.png"
+      },
+      {
+        "score": 0.5418,
+        "id": "covid_memes_2457",
+        "text": "Herman Caino\nOTHEHermancain\nMasks will not be mandatory for the event,\nwhich will be attended by President\nTrump. PEOPLE ARE FED UP!\nHERE'S SOME COVID FOR YOU\nAND VOU, AND YOU, AND YOU,\n",
+        "description": "This meme features a politician named Herman Cain speaking during an event highlighted by its serious and formal tone through his attire of a suit and tie alongside a microphone. A tweet announcing that at an upcoming event masks are optional, despite public health advisories due to COVID-19, plays into controversy over safety protocols. The meme’s footer uses black humor to criticize the disregard for health guidelines, as fans picture a version of Holland Cain carrying “COVID” to attendees.",
+        "elements": "Herman Cain speaking, microphone, suit and tie, speech act, Twitter post screenshot, commentary text about masks and events, meme footer with Herman Cain and text overlay",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_2457.png"
+      }
+    ]
+  },
+  {
+    "id": "covid_memes_19",
+    "img": "covid_memes_19.png",
+    "elements": "Winnie the Pooh, Chair, Red shirt, Tuxedo, Text about Brexit deadline",
+    "description": "The meme consists of two panels featuring Winnie the Pooh. In the first panel, he is sitting in a chair wearing a red shirt, representing someone planning to extend the Brexit deadline to October 31st to ensure a deal everyone can agree with. In the second panel, he is still sitting in the same chair but now dressed in a tuxedo, symbolizing a more sophisticated approach, where the extension is actually being used to elect a new Prime Minister and then taking a recess until one month before the deadline. The contrast between the two outfits humorously highlights the complexity and shifting priorities in political decision-making.",
+    "retrieved": [
+      {
+        "score": 0.8846,
+        "id": "covid_memes_19",
+        "text": "Extending the\nBrexit deadline until\nOctober 31st in\norder to ensure a deal\neveryone can agree with.\nUsing the extension\nto elect a new prime\nminister and then\ntake a recess until one\nmonth before the deadline\nimgflip.com\n",
+        "description": "The meme consists of two panels featuring Winnie the Pooh. In the first panel, he is sitting in a chair wearing a red shirt, representing someone planning to extend the Brexit deadline to October 31st to ensure a deal everyone can agree with. In the second panel, he is still sitting in the same chair but now dressed in a tuxedo, symbolizing a more sophisticated approach, where the extension is actually being used to elect a new Prime Minister and then taking a recess until one month before the deadline. The contrast between the two outfits humorously highlights the complexity and shifting priorities in political decision-making.",
+        "elements": "Winnie the Pooh, Chair, Red shirt, Tuxedo, Text about Brexit deadline",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_19.png"
+      },
+      {
+        "score": 0.592,
+        "id": "covid_memes_18",
+        "text": "Bernie or Elizabeth?\nBe informed.Compare them on the issues that matter.\nIssue: Who makes the dankest memes?\n",
+        "description": "This meme features cheeky humor by comparing two political figures, Bernie Sanders and Elizabeth Warren, not based on serious policy matters but instead asking who creates the best memes. The image includes portraits of both figures along with a playful issue caption suggesting a comparison which, typically, would be reserved for debating serious topics. The comedic twist subverts traditional expectations, playfully suggesting that social media presence could be a topic for voter consideration.",
+        "elements": "Bernie Sanders, Elizabeth Warren, American flag in the background for Bernie, Text: 'Bernie or Elizabeth?', Subtext: 'Be informed. Compare them on the issues that matter.', Question box: 'Who makes the dankest memes?'",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_18.png"
+      },
+      {
+        "score": 0.5163,
+        "id": "covid_memes_56",
+        "text": "BREAKING NEWS!\nEL\nCH\nAND MANNEQUINS THEN HE BOUGHT LINGERIE FOR\nNEWS\nAWOMAN WHO WAS SEEN OUTSIDE THE STORE WEARING\nA MAN WEARING A DONALD TRUMP MASK WENT\nINTO A VICTORIA SECRET STORE OLGED FEMALE CUSTOMERS\nHAN\nA MEIANIA TRUMP MASKWHO WASWAITING FOR HIM TO COME OUT\nSAM\nWE HAVE THE SURVEILLANCE\nimgfip.com\nFILM AT 11\nRon Burgundy Meme - Imgflip\nANNEL\nS TEAM\n",
+        "description": "The meme features Ron Burgundy, a news anchor character from the movie 'Anchorman,' delivering a satirical breaking news report. The story humorously describes a man wearing a Donald Trump mask who went into a Victoria Secret store where he ogled female customers and mannequins before purchasing lingerie for a woman outside the store wearing a Melania Trump mask. The punchline adds that they have surveillance footage of the incident. The meme plays on political satire and public behavior in a humorous tone.",
+        "elements": "Ron Burgundy (character from 'Anchorman'), Donald Trump mask, Melania Trump mask, Victoria Secret store, female customers, mannequins, lingerie, Breaking News title card, surveillance camera",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_56.png"
+      },
+      {
+        "score": 0.5144,
+        "id": "covid_memes_259",
+        "text": "#Hantavirus\nChina discovered new virus\nWhole world right now\n",
+        "description": "The meme features a scene from an audience where the central figure appears confused and slightly apprehensive. The background shows other audience members pointing and gesturing, creating a sense of a sudden, chaotic moment. The text overlay saying 'China discovered new virus' with the hashtag #Hantavirus adds context, suggesting that this confusion represents the world's current reaction to the news, combining elements of shock, disbelief, and anticipation.",
+        "elements": "people in an auditorium, central figure with a confused expression, audience members gesturing excitedly or nervously, text overlay 'China discovered new virus', hashtag #Hantavirus",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_259.png"
+      },
+      {
+        "score": 0.5115,
+        "id": "covid_memes_20",
+        "text": "best candidate for\nJA\n2020\njoe biden\nKamala harris\nBernie sanders\nTikTok\n@eliguthrie\n",
+        "description": "The image shows a man wearing an Ohio State hoodie and a red baseball cap standing indoors. He is gesturing with his right hand while speaking. The labels on the image suggest that he is discussing potential candidates for the 2020 election, specifically Joe Biden, Kamala Harris, and Bernie Sanders. The setting includes a guitar on the wall, a basketball, a fan on the floor, and a wooden door. The TikTok handle '@eliguthrie' is visible in the bottom right corner.",
+        "elements": "a man in an Ohio State hoodie, red baseball cap, labels: 'best candidate for 2020', 'Joe Biden', 'Kamala Harris', 'Bernie Sanders', guitar on the wall, basketball, fan on the floor, wooden door, TikTok username @eliguthrie",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_20.png"
+      }
+    ]
+  },
+  {
+    "id": "covid_memes_252",
+    "img": "covid_memes_252.png",
+    "elements": "Twilight scene with Robert Pattinson and a young boy, Text overlay in white font, Twitter handle (@kwa1_8954), Reference to 'Thai people', Background with sunshine and trees",
+    "description": "The meme humorously questions why Thai people were not affected by a situation related to Hong Kong. It suggests that the 'cultural difference' of Thai people staying near walls was the reason they remained unharmed. The image blends the Twilight movie scene for comedic effect, juxtaposing it with text about cultural differences.",
+    "retrieved": [
+      {
+        "score": 0.892,
+        "id": "covid_memes_252",
+        "text": "kwai\ngkwa 0964\n#nnevvy\napplause to Thais from Hong Kong\nWHY THAIS DID NOT GET HURT?\nCULTURAL DIFFERENCE\nJUST STAY IN THE WALL\n",
+        "description": "The meme humorously questions why Thai people were not affected by a situation related to Hong Kong. It suggests that the 'cultural difference' of Thai people staying near walls was the reason they remained unharmed. The image blends the Twilight movie scene for comedic effect, juxtaposing it with text about cultural differences.",
+        "elements": "Twilight scene with Robert Pattinson and a young boy, Text overlay in white font, Twitter handle (@kwa1_8954), Reference to 'Thai people', Background with sunshine and trees",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_252.png"
+      },
+      {
+        "score": 0.5888,
+        "id": "covid_memes_257",
+        "text": "Let's go to China\nto save them from\nI'm the main\ndish in China\nCoronav--\n",
+        "description": "This meme features Batman and Robin. Batman suggests going to China to save them from Coronavirus, but Robin interrupts him with a punch, responding that he would be the 'main dish' in China. The humor stems from a stereotype referencing the consumption of animal dishes in Chinese cuisine, linking it satirically to Robin being eaten if they went there during a pandemic situation.",
+        "elements": "Batman, Robin, Coronavirus reference, Comic speech bubbles, Boxing glove, Chinese flag colors (red and yellow)",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_257.png"
+      },
+      {
+        "score": 0.5762,
+        "id": "covid_memes_259",
+        "text": "#Hantavirus\nChina discovered new virus\nWhole world right now\n",
+        "description": "The meme features a scene from an audience where the central figure appears confused and slightly apprehensive. The background shows other audience members pointing and gesturing, creating a sense of a sudden, chaotic moment. The text overlay saying 'China discovered new virus' with the hashtag #Hantavirus adds context, suggesting that this confusion represents the world's current reaction to the news, combining elements of shock, disbelief, and anticipation.",
+        "elements": "people in an auditorium, central figure with a confused expression, audience members gesturing excitedly or nervously, text overlay 'China discovered new virus', hashtag #Hantavirus",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_259.png"
+      },
+      {
+        "score": 0.5094,
+        "id": "covid_memes_255",
+        "text": "So, I order this\nfoce mask to\nprotect ogainst\nfhe Corond virus\nHooold up, it says\nsomething here.\n\"Made in China\"\n",
+        "description": "This meme features Winnie the Pooh ordering a face mask as protection against the coronavirus. He then notices that the mask is labeled 'Made in China,' which causes him and Piglet to appear surprised and apprehensive. The humor and context derive from the underlying tensions between China and other countries during the COVID-19 pandemic, touching on themes of supply chain ethics and geopolitical concerns.",
+        "elements": "Winnie the Pooh, Piglet, Face mask, Cartoon dialogue bubbles, Yellow background",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_255.png"
+      },
+      {
+        "score": 0.5086,
+        "id": "covid_memes_18",
+        "text": "Bernie or Elizabeth?\nBe informed.Compare them on the issues that matter.\nIssue: Who makes the dankest memes?\n",
+        "description": "This meme features cheeky humor by comparing two political figures, Bernie Sanders and Elizabeth Warren, not based on serious policy matters but instead asking who creates the best memes. The image includes portraits of both figures along with a playful issue caption suggesting a comparison which, typically, would be reserved for debating serious topics. The comedic twist subverts traditional expectations, playfully suggesting that social media presence could be a topic for voter consideration.",
+        "elements": "Bernie Sanders, Elizabeth Warren, American flag in the background for Bernie, Text: 'Bernie or Elizabeth?', Subtext: 'Be informed. Compare them on the issues that matter.', Question box: 'Who makes the dankest memes?'",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_18.png"
+      }
+    ]
+  }
+]
