@@ -17,16 +17,17 @@ import os
 from config import DatasetConfig
 from pipeline import ParserStage, RetrievalStage, TranslatorStage, PlannerStage, SolverStage
 
+
 class SymbolEvolverPipeline:
     """SymbolEvolver 主控制器"""
-    
+
     def __init__(self, dataset_name: str):
         self.dataset_config = DatasetConfig(dataset_name)
         self.parser = ParserStage()
         self.translator = TranslatorStage()
         self.planner = PlannerStage()
         self.solver = SolverStage()
-    
+
     def run_pipeline(self, stages=None):
         """运行完整的处理流水线
         
@@ -35,17 +36,17 @@ class SymbolEvolverPipeline:
         """
         if stages is None:
             stages = ['parser', 'retrieval', 'translator', 'planner', 'solver']
-        
+
         print("=" * 60)
         print(f"SymbolEvolver Pipeline Started")
         print(f"Dataset: {self.dataset_config.dataset_name}")
         print(f"Stages to run: {', '.join(stages)}")
         print("=" * 60)
-        
+
         # 1. Parser 阶段
         if 'parser' in stages:
             self.parser.run(self.dataset_config)
-        
+
         # 2. Retrieval 阶段 (暂时跳过)
         if 'retrieval' in stages:
             if not os.path.exists(self.dataset_config.parsed_output):
@@ -53,7 +54,7 @@ class SymbolEvolverPipeline:
                 print("Skipping retrieval stage. Please run parser first.")
             else:
                 self.retrieval.run(self.dataset_config)
-        
+
         # 3. Translator 阶段
         if 'translator' in stages:
             if not os.path.exists(self.dataset_config.retrieved_output):
@@ -61,7 +62,7 @@ class SymbolEvolverPipeline:
                 print("Skipping translator stage. Please run retrieval first.")
             else:
                 self.translator.run(self.dataset_config)
-        
+
         # 4. Planner 阶段
         if 'planner' in stages:
             if not os.path.exists(self.dataset_config.translated_output):
@@ -69,7 +70,7 @@ class SymbolEvolverPipeline:
                 print("Skipping planner stage. Please run translator first.")
             else:
                 self.planner.run(self.dataset_config)
-        
+
         # 5. Solver 阶段
         if 'solver' in stages:
             if not os.path.exists(self.dataset_config.planned_output):
@@ -77,14 +78,17 @@ class SymbolEvolverPipeline:
                 print("Skipping solver stage. Please run planner first.")
             else:
                 self.solver.run(self.dataset_config)
-        
+
         print("=" * 60)
         print("SymbolEvolver Pipeline Completed Successfully!")
         print("=" * 60)
-            
+
+
 def main():
     """主函数，处理命令行参数并启动流水线"""
-    parser = argparse.ArgumentParser(
+
+    # 创建了一个命令行参数解析器（parser）
+    arg_parser = argparse.ArgumentParser(
         description="SymbolEvolver Pipeline - Automated meme analysis through symbolic reasoning",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
@@ -94,32 +98,28 @@ def main():
             python main.py --dataset HarM --stages translator planner solver  # 运行指定阶段
         """
     )
-    
-    parser.add_argument(
-        '--dataset', 
+
+    arg_parser.add_argument(
+        '--dataset',
         choices=['FHM', 'HarM', 'MAMI'],
         help='要处理的数据集名称',
         default='FHM'
     )
-    
-    parser.add_argument(
+
+    arg_parser.add_argument(
         '--stages',
         nargs='+',
         choices=['parser', 'retrieval', 'translator', 'planner', 'solver'],
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
         default=['parser'],
     )
-    
-    args = parser.parse_args()
-    
+
+    args = arg_parser.parse_args()
+
     # 创建并运行pipeline
     pipeline = SymbolEvolverPipeline(args.dataset)
     pipeline.run_pipeline(args.stages)
 
+
 if __name__ == "__main__":
     main()
-
-
-
-
-
