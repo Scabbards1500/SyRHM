@@ -24,13 +24,14 @@ class SymbolEvolverPipeline:
     def __init__(self, dataset_name: str):
         self.dataset_config = DatasetConfig(dataset_name)
         self.parser = ParserStage()
+        self.retrieval = RetrievalStage()
         self.translator = TranslatorStage()
         self.planner = PlannerStage()
         self.solver = SolverStage()
 
     def run_pipeline(self, stages=None):
         """运行完整的处理流水线
-        
+
         Args:
             stages: 要运行的阶段列表，如果为 None 则运行所有阶段
         """
@@ -45,10 +46,12 @@ class SymbolEvolverPipeline:
 
         # 1. Parser 阶段
         if 'parser' in stages:
+            print("🧩 Running Parser")
             self.parser.run(self.dataset_config)
 
-        # 2. Retrieval 阶段 (暂时跳过)
+        # 2. Retrieval 阶段
         if 'retrieval' in stages:
+            print("🧩 Running retrieval")
             if not os.path.exists(self.dataset_config.parsed_output):
                 print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
                 print("Skipping retrieval stage. Please run parser first.")
@@ -57,6 +60,7 @@ class SymbolEvolverPipeline:
 
         # 3. Translator 阶段
         if 'translator' in stages:
+            print("🧩 Running translator")
             if not os.path.exists(self.dataset_config.retrieved_output):
                 print(f"Warning: Retrieved results file not found: {self.dataset_config.retrieved_output}")
                 print("Skipping translator stage. Please run retrieval first.")
@@ -65,14 +69,16 @@ class SymbolEvolverPipeline:
 
         # 4. Planner 阶段
         if 'planner' in stages:
+            print("🧩 Running planner")
             if not os.path.exists(self.dataset_config.translated_output):
                 print(f"Warning: Translated results file not found: {self.dataset_config.translated_output}")
                 print("Skipping planner stage. Please run translator first.")
             else:
                 self.planner.run(self.dataset_config)
 
-        # 5. Solver 阶段
+        # 5. Judgement 阶段
         if 'solver' in stages:
+            print("🧩 Running solver")
             if not os.path.exists(self.dataset_config.planned_output):
                 print(f"Warning: Planned results file not found: {self.dataset_config.planned_output}")
                 print("Skipping solver stage. Please run planner first.")
@@ -109,9 +115,11 @@ def main():
     arg_parser.add_argument(
         '--stages',
         nargs='+',
-        choices=['parser', 'retrieval', 'translator', 'planner', 'solver'],
+        choices=['retrieval'],
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
-        default=['parser'],
+        # default=['parser','retrieval', 'translator', 'planner', 'solver'],
+        # default=[ 'retrieval'],
+        default=['solver'],
     )
 
     args = arg_parser.parse_args()
