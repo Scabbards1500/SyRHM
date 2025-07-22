@@ -2,13 +2,16 @@
 import json
 import os
 import time
+from typing import Any, Dict, List
+
 import openai
 from prompts.translator.translator_prompt import translator_prompt
 from config import Config
 
+
 class TranslatorStage:
     """翻译阶段：将 meme 内容翻译为符号逻辑表达式"""
-    
+
     def __init__(self):
         self.client = openai.OpenAI(
             api_key=Config.OPENAI_API_KEY,
@@ -22,12 +25,13 @@ class TranslatorStage:
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=[
-                    {"role": "system", "content": "You are an API. Respond ONLY with a valid JSON object and nothing else."},
+                    {"role": "system",
+                     "content": "You are an API. Respond ONLY with a valid JSON object and nothing else."},
                     {"role": "user", "content": prompt}
                 ],
                 temperature=temperature,
                 max_tokens=max_tokens,
-                response_format={"type": "json_object"},
+                # response_format={"type": "json_object"}, #qwen的时候用，gpt的时候不用
             )
             raw_text = response.choices[0].message.content
             print(f"GPT Raw Response: {repr(raw_text)}")  # 调试信息
@@ -50,7 +54,7 @@ class TranslatorStage:
         """
 
         raw_text = self.call_gpt(prompt)
-        
+
         try:
             parsed = json.loads(raw_text)
             parsed.setdefault("symbol_definition", [])
@@ -65,7 +69,7 @@ class TranslatorStage:
                 "symbolic_logic": []
             }
 
-    def generate_symbolic_context(self, entry: str) -> str:
+    def generate_symbolic_context(self, entry: str) -> dict[str, list[Any] | list[str]] | Any:
         input_text = f"[Definition]\n{entry}"
         prompt = self.translator_prompt + f"\n\n[Input]\n{input_text}\n\n[Output]"
         raw_text = self.call_gpt(prompt)
@@ -79,21 +83,21 @@ class TranslatorStage:
                 "symbol_definition": ["ERROR: Could not parse output"],
                 "symbolic_logic": []
             }
-    
+
     def run(self, dataset_config):
         """执行翻译阶段"""
         print("--- Running Translator Stage ---")
         print(f"Dataset: {dataset_config.dataset_name}")
         print(f"Input: {dataset_config.retrieved_output}")
         print(f"Output: {dataset_config.translated_output}")
-        
+
         # 确保输出目录存在
         os.makedirs(os.path.dirname(dataset_config.translated_output), exist_ok=True)
-        
+
         # 读取检索结果数据
         with open(dataset_config.retrieved_output, "r", encoding="utf-8") as f:
             data = json.load(f)
-        
+
         # 生成符号上下文
         symbolic_context = self.generate_symbolic_context(dataset_config.context_definition)
         output = []
@@ -135,9 +139,10 @@ class TranslatorStage:
         # 保存翻译结果
         with open(dataset_config.translated_output, "w", encoding="utf-8") as f:
             json.dump(output, f, indent=2, ensure_ascii=False)
-        
+
         print(f"Translator stage completed. Results saved to: {dataset_config.translated_output}")
         print("--- Translator Stage Finished ---\n")
+
 
 # 保持向后兼容的函数接口
 client = openai.OpenAI(
@@ -147,21 +152,25 @@ client = openai.OpenAI(
 
 TRANSLATOR_PROMPT = translator_prompt
 
+
 def call_gpt(prompt: str, model: str = "gpt-4", max_tokens: int = 1024, temperature: float = 0.2) -> str:
     translator = TranslatorStage()
     return translator.call_gpt(prompt, model, max_tokens, temperature)
+
 
 def generate_symbolic_description(entry: dict) -> dict:
     translator = TranslatorStage()
     return translator.generate_symbolic_description(entry)
 
+
 def generate_symbolic_context(entry: str) -> str:
     translator = TranslatorStage()
     return translator.generate_symbolic_context(entry)
 
+
 if __name__ == "__main__":
     from config import DatasetConfig
-    
+
     dataset = "MAMI"
     config = DatasetConfig(dataset)
     translator = TranslatorStage()

@@ -15,7 +15,11 @@ import argparse
 import sys
 import os
 from config import DatasetConfig
-from pipeline import ParserStage, RetrievalStage, TranslatorStage, PlannerStage, SolverStage
+from pipeline import (ParserStage,
+                      # RetrievalStage,
+                      TranslatorStage,
+                      PlannerStage,
+                      SolverStage)
 
 
 class SymbolEvolverPipeline:
@@ -24,7 +28,7 @@ class SymbolEvolverPipeline:
     def __init__(self, dataset_name: str):
         self.dataset_config = DatasetConfig(dataset_name)
         self.parser = ParserStage()
-        self.retrieval = RetrievalStage()
+        # self.retrieval = RetrievalStage()
         self.translator = TranslatorStage()
         self.planner = PlannerStage()
         self.solver = SolverStage()
@@ -49,14 +53,14 @@ class SymbolEvolverPipeline:
             print("🧩 Running Parser")
             self.parser.run(self.dataset_config)
 
-        # 2. Retrieval 阶段
-        if 'retrieval' in stages:
-            print("🧩 Running retrieval")
-            if not os.path.exists(self.dataset_config.parsed_output):
-                print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
-                print("Skipping retrieval stage. Please run parser first.")
-            else:
-                self.retrieval.run(self.dataset_config)
+        # # 2. Retrieval 阶段
+        # if 'retrieval' in stages:
+        #     print("🧩 Running retrieval")
+        #     if not os.path.exists(self.dataset_config.parsed_output):
+        #         print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
+        #         print("Skipping retrieval stage. Please run parser first.")
+        #     else:
+        #         self.retrieval.run(self.dataset_config)
 
         # 3. Translator 阶段
         if 'translator' in stages:
@@ -119,7 +123,7 @@ def main():
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
         # default=['parser','retrieval', 'translator', 'planner', 'solver'],
         # default=[ 'retrieval'],
-        default=['solver'],
+        default=['planner', 'solver'],
     )
 
     args = arg_parser.parse_args()

@@ -44,7 +44,7 @@ class PlannerStage:
                 messages=[{"role": "system","content": "You are an API. Respond ONLY with a valid JSON object and nothing else."},{"role": "user", "content": prompt}],
                 temperature=temperature,
                 max_tokens=max_tokens,
-                response_format={"type": "json_object"},
+                # response_format={"type": "json_object"},
             )
             raw_text = response.choices[0].message.content
         except Exception as e:
