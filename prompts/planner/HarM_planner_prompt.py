@@ -53,4 +53,5 @@ Output:
 }
 
 Generate only the plan, do not solve or determine the conclusion. The final step should determine harm level (0,1,2) and target type (0,1,2).
+
 """

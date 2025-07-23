@@ -58,4 +58,5 @@ Output:
 }
 
 Generate only the plan, do not solve or determine the conclusion. The final step should determine all 5 dimensions [shaming, stereotype, objectification, violence, overall].
+
 """
