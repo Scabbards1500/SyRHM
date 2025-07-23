@@ -231,8 +231,8 @@ if __name__ == '__main__':
     retrieved = query_by_image_text2(
         img_path="/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/42953.png",
         text="its their character not their color that matters",
-        elements=["human face", "text overlay", "contrast between two images"],
-        description="This meme consists of two images of the same person, one showing his normal appearance and the other showing him with a shaved head...",
+        elements=["human face", "text overlay", "contrast between two img"],
+        description="This meme consists of two img of the same person, one showing his normal appearance and the other showing him with a shaved head...",
         weight_elements=2.0,
         weight_description=1.5
     )

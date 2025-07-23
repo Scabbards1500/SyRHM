@@ -23,7 +23,7 @@ symbolic_description = {
     "∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
   ]
 }
-elements = ["human face", "text overlay", "contrast between two images"]
+elements = ["human face", "text overlay", "contrast between two img"]
 retrieved = [
       {
         "score": 0.6671,

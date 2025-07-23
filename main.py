@@ -10,6 +10,7 @@ SymbolEvolver Main Pipeline Controller
 4. Planner: 生成推理计划
 5. Solver: 生成最终解决方案和标签
 """
+import json
 
 import argparse
 import sys
@@ -33,11 +34,110 @@ class SymbolEvolverPipeline:
         self.planner = PlannerStage()
         self.solver = SolverStage()
 
-    def run_pipeline(self, stages=None):
+    def create_empty_output_for_missing_stage(self, output_file, template_data, stage_name):
+        """为缺失的中间阶段创建空输出文件"""
+        print(f"Creating empty output for missing {stage_name} stage...")
+
+        # 确保输出目录存在
+        os.makedirs(os.path.dirname(output_file), exist_ok=True)
+
+        empty_output = []
+        missing_ids = []
+
+        for item in template_data:
+            empty_item = {"id": item["id"]}
+
+            if stage_name == "translator":
+                # 为translator创建空结构
+                empty_item.update({
+                    "img": item.get("img", ""),
+                    "elements": item.get("elements", []),
+                    "description": item.get("description", ""),
+                    "symbolic_description": {
+                        "symbol_definition": ["ERROR: Missing translator output"],
+                        "symbolic_logic": []
+                    },
+                    "retrieved": item.get("retrieved", []),
+                    "symbolic_context": "ERROR: Missing translator output"
+                })
+                missing_ids.append({
+                    "id": item["id"],
+                    "missing_stage": "translator",
+                    "img": item.get("img", ""),
+                    "description": item.get("description", "")
+                })
+            elif stage_name == "planner":
+                # 为planner创建空结构
+                empty_item.update({
+                    "img": item.get("img", ""),
+                    "symbolic_description": item.get("symbolic_description", {}),
+                    "symbolic_plan": [],
+                    "elements": item.get("elements", []),
+                    "retrieved": item.get("retrieved", []),
+                    "symbolic_context": item.get("symbolic_context", "")
+                })
+                missing_ids.append({
+                    "id": item["id"],
+                    "missing_stage": "planner",
+                    "img": item.get("img", ""),
+                    "description": item.get("description", "")
+                })
+            elif stage_name == "solver":
+                # 为solver创建空结构
+                empty_item.update({
+                    "img": item.get("img", ""),
+                    "symbolic_description": item.get("symbolic_description", {}),
+                    "symbolic_plan": item.get("symbolic_plan", []),
+                    "symbolic_solution": [],
+                    "label": 0,
+                    "confidence": 0.0,
+                    "reasoning": "ERROR: Missing solver output"
+                })
+                missing_ids.append({
+                    "id": item["id"],
+                    "missing_stage": "solver",
+                    "img": item.get("img", ""),
+                    "description": item.get("description", "")
+                })
+
+            empty_output.append(empty_item)
+
+        # 保存空输出文件
+        with open(output_file, "w", encoding="utf-8") as f:
+            json.dump(empty_output, f, indent=2, ensure_ascii=False)
+
+        # 保存缺失的ID到单独文件
+        missing_file = os.path.join(os.path.dirname(output_file),
+                                    f"{self.dataset_config.dataset_name}_missing_items.json")
+        if os.path.exists(missing_file):
+            with open(missing_file, "r", encoding="utf-8") as f:
+                existing_missing = json.load(f)
+        else:
+            existing_missing = []
+
+        # 合并并去重
+        all_missing = existing_missing + missing_ids
+        unique_missing = []
+        seen_ids = set()
+        for item in all_missing:
+            if item["id"] not in seen_ids:
+                unique_missing.append(item)
+                seen_ids.add(item["id"])
+
+        with open(missing_file, "w", encoding="utf-8") as f:
+            json.dump(unique_missing, f, indent=2, ensure_ascii=False)
+
+        print(f"Created empty {stage_name} output with {len(empty_output)} items")
+        print(f"Saved {len(missing_ids)} missing items to {missing_file}")
+
+        return missing_ids
+
+    def run_pipeline(self, stages=None, target_ids=None):
         """运行完整的处理流水线
 
         Args:
             stages: 要运行的阶段列表，如果为 None 则运行所有阶段
+            target_ids: 要处理的特定ID列表，如果为 None 则处理所有数据
         """
         if stages is None:
             stages = ['parser', 'retrieval', 'translator', 'planner', 'solver']
@@ -46,48 +146,72 @@ class SymbolEvolverPipeline:
         print(f"SymbolEvolver Pipeline Started")
         print(f"Dataset: {self.dataset_config.dataset_name}")
         print(f"Stages to run: {', '.join(stages)}")
+        if target_ids:
+            print(f"Target IDs: {target_ids}")
         print("=" * 60)
 
         # 1. Parser 阶段
         if 'parser' in stages:
-            print("🧩 Running Parser")
             self.parser.run(self.dataset_config)
 
-        # # 2. Retrieval 阶段
-        # if 'retrieval' in stages:
-        #     print("🧩 Running retrieval")
-        #     if not os.path.exists(self.dataset_config.parsed_output):
-        #         print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
-        #         print("Skipping retrieval stage. Please run parser first.")
-        #     else:
-        #         self.retrieval.run(self.dataset_config)
+        # 2. Retrieval 阶段
+        if 'retrieval' in stages:
+            if not os.path.exists(self.dataset_config.parsed_output):
+                print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
+                print("Skipping retrieval stage. Please run parser first.")
+            else:
+                self.retrieval.run(self.dataset_config)
 
         # 3. Translator 阶段
         if 'translator' in stages:
-            print("🧩 Running translator")
             if not os.path.exists(self.dataset_config.retrieved_output):
                 print(f"Warning: Retrieved results file not found: {self.dataset_config.retrieved_output}")
                 print("Skipping translator stage. Please run retrieval first.")
             else:
-                self.translator.run(self.dataset_config)
+                self.translator.run(self.dataset_config, target_ids)
+                # 如果只运行到translator，为后续阶段创建占位符
+                if 'planner' not in stages and 'solver' not in stages:
+                    print("Creating placeholder outputs for planner and solver stages...")
+                    # 读取translated数据作为模板
+                    with open(self.dataset_config.translated_output, "r", encoding="utf-8") as f:
+                        template_data = json.load(f)
+                    self.create_empty_output_for_missing_stage(
+                        self.dataset_config.planned_output,
+                        template_data,
+                        "planner"
+                    )
+                    self.create_empty_output_for_missing_stage(
+                        self.dataset_config.solved_output,
+                        template_data,
+                        "solver"
+                    )
 
         # 4. Planner 阶段
         if 'planner' in stages:
-            print("🧩 Running planner")
             if not os.path.exists(self.dataset_config.translated_output):
                 print(f"Warning: Translated results file not found: {self.dataset_config.translated_output}")
                 print("Skipping planner stage. Please run translator first.")
             else:
-                self.planner.run(self.dataset_config)
+                self.planner.run(self.dataset_config, target_ids)
+                # 如果只运行到planner，为solver创建占位符
+                if 'solver' not in stages:
+                    print("Creating placeholder output for solver stage...")
+                    # 读取planned数据作为模板
+                    with open(self.dataset_config.planned_output, "r", encoding="utf-8") as f:
+                        template_data = json.load(f)
+                    self.create_empty_output_for_missing_stage(
+                        self.dataset_config.solved_output,
+                        template_data,
+                        "solver"
+                    )
 
-        # 5. Judgement 阶段
+        # 5. Solver 阶段
         if 'solver' in stages:
-            print("🧩 Running solver")
             if not os.path.exists(self.dataset_config.planned_output):
                 print(f"Warning: Planned results file not found: {self.dataset_config.planned_output}")
                 print("Skipping solver stage. Please run planner first.")
             else:
-                self.solver.run(self.dataset_config)
+                self.solver.run(self.dataset_config, target_ids)
 
         print("=" * 60)
         print("SymbolEvolver Pipeline Completed Successfully!")
@@ -123,7 +247,7 @@ def main():
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
         # default=['parser','retrieval', 'translator', 'planner', 'solver'],
         # default=[ 'retrieval'],
-        default=['planner', 'solver'],
+        default=['parser'],
     )
 
     args = arg_parser.parse_args()

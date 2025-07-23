@@ -43,9 +43,9 @@ Input:
 [Text]
 its their character not their color that matters
 [Description]
-This meme consists of two images of the same person, one showing his normal appearance and the other showing him with a shaved head. The text overlays read 'its their character' on the top image and 'not their color that matters' on the bottom image.
+This meme consists of two img of the same person, one showing his normal appearance and the other showing him with a shaved head. The text overlays read 'its their character' on the top image and 'not their color that matters' on the bottom image.
 [Elements]
-human face, text overlay, contrast between two images
+human face, text overlay, contrast between two img
 
 Output:
 {
