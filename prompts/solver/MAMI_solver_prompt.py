@@ -60,5 +60,4 @@ Output:
 }
 
 Generate step-by-step solution following the plan. Final answer format: "Final answer: [dim1,dim2,dim3,dim4,dim5]".
-
 """
