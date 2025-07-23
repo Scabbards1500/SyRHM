@@ -46,5 +46,4 @@ Output:
 }
 
 Generate only the plan, do not solve or determine the conclusion. The final step should determine harmful(label=1)/not harmful(label=0).
-
 """
