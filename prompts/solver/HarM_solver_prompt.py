@@ -62,4 +62,5 @@ Output:
 
 Generate step-by-step solution following the plan. Final answer format: "Final answer: {0,1,2} with target type {0,1,2}".
 Note: If harm level is 0 (Not Harmful), output only [0]. If harm level is 1 or 2, output [harm_level, target_type].
+
 """

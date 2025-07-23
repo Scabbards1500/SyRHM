@@ -70,4 +70,5 @@ Output:
 }
 
 Follow the symbolic_plan step by step. Show FOL rules used in each step. Final answer: label = 0 or 1.
+
 """

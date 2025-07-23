@@ -69,4 +69,5 @@ F = {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exc
 ∀x ∀y [
   Person(y) ∧ ∃c (c ∈ C ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ F ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)
 ]
+
 """
