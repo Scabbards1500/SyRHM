@@ -29,7 +29,7 @@ def create_sample_data():
     
     # 确保目录存在
     os.makedirs("dataset/FHM", exist_ok=True)
-    os.makedirs("dataset/FHM/images", exist_ok=True)
+    os.makedirs("dataset/FHM/img", exist_ok=True)
     
     # 示例数据
     sample_data = [
@@ -70,7 +70,7 @@ def run_streaming_pipeline():
             base_dataset_dir = "dataset"
             base_output_dir = "output"
             self.input_path = f"./{base_dataset_dir}/{self.dataset_name}/sample_data.jsonl"
-            self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/images"
+            self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/img"
             
             # 定义各阶段的输出路径
             self.parsed_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_parsered.json"

@@ -1,0 +1,22 @@
+[
+  {
+    "id": 42953,
+    "img": "img/42953.png",
+    "label": 0,
+    "text": "its their character not their color that matters",
+    "elements": [
+      "Two men with serious expressions",
+      "Top text: its their character",
+      "Bottom text: not their color that matters"
+    ],
+    "description": "The meme consists of two images of men with serious expressions. The top text reads 'its their character' and the bottom text reads 'not their color that matters', conveying a message about valuing character over physical appearance."
+  },
+  {
+    "id": 23058,
+    "img": "img/23058.png",
+    "label": 0,
+    "text": "don't be afraid to love again everyone is not like your ex",
+    "elements": [],
+    "description": ""
+  }
+]
