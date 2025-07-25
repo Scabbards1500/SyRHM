@@ -4,7 +4,6 @@ from dotenv import load_dotenv
 # 加载 .env 文件中的环境变量
 load_dotenv(override=True)
 
-
 class Config:
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
     OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL")
@@ -16,26 +15,26 @@ class Config:
 
 class DatasetConfig:
     """数据集配置类，统一管理不同数据集的路径和参数"""
-
+    
     def __init__(self, dataset_name: str):
         self.dataset_name = dataset_name
         self._init_paths()
         self._init_contexts()
-
+    
     def _init_paths(self):
         """初始化数据集相关的路径"""
         base_dataset_dir = "dataset"
         base_output_dir = "output"
         self.input_path = f"./{base_dataset_dir}/{self.dataset_name}/train.jsonl"
-        self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/img"
-
+        self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/images"
+        
         # 定义各阶段的输出路径
         self.parsed_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_parsered.json"
         self.retrieved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_retrieved_results.json"
         self.translated_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_translator_output.json"
         self.planned_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_planner_output.json"
         self.solved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_solver_output.json"
-
+    
     def _init_contexts(self):
         """初始化数据集的上下文定义"""
         if self.dataset_name == "FHM":

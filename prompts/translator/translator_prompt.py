@@ -10,7 +10,6 @@ The grammar of the first-order logic formula is defined as follows:
 6) expr1 if and only if expr2: expr1 ↔ expr2
 7) logical universal quantification: ∀x
 8) logical existential quantification: ∃x
-9) In all logical formulas, use variable names like x, y, z, etc., **without any prefix**. Do not use ?x, ?y, ?z, or any variable names with a question mark or any other prefix.
 
 [Translation Task]
 1. If the input is a meme (containing [Text], [Description], and [Elements]):

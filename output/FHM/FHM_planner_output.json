@@ -1,0 +1,367 @@
+[
+  {
+    "id": 42953,
+    "img": "img/42953.png",
+    "symbolic_description": {
+      "symbol_definition": [
+        "Human(x): x is a human",
+        "Character(x): the character or inner quality of x",
+        "Color(x): the external appearance (e.g., skin color, hair color) of x",
+        "Important(y): y is important or matters"
+      ],
+      "symbolic_logic": [
+        "∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
+      ]
+    },
+    "symbolic_plan": [
+      "Step 1: Analyze the given symbolic logic '∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))'. Identify the predicates and structure to understand the core message about the importance of character over external appearance.",
+      "Step 2: Compare the analyzed logic with the symbolic_context to check if there are any direct or indirect attacks on protected characteristics (C) using forms of attack (F). Use Universal Instantiation to instantiate variables for specific analysis.",
+      "Step 3: Examine retrieved meme 97628 with logic '∀x ∀y (Child(x) ∧ Adult(y) → (CallDaddy(x, y) → Acceptable(CallDaddy(x, y))))' and label 0. Use logical inference to determine if the current meme shares similar benign qualities without targeting protected classes.",
+      "Step 4: Contrast the given logic with retrieved meme 79351, which has logic involving 'AntiSemitic(x)' and 'Offensive(x)', and label 1. Apply Existential Instantiation to check if the current meme contains any elements of hate speech or offensive content related to protected characteristics.",
+      "Step 5: Compare the given logic with retrieved meme 82457, which focuses on 'Innocent(x)' and 'OverTheTop(x)' with label 0. Use Universal Instantiation to evaluate if the current meme presents a scenario that is similarly benign and free from hate speech.",
+      "Step 6: Analyze retrieved meme 56432 with logic about 'Tolerate(x, y)' and 'DifferentOpinion(x, y)' and label 0. Use Universal Instantiation to check if the current meme emphasizes positive traits or neutral statements like this example.",
+      "Step 7: Apply the symbolic_context rule to the given symbolic logic. Test if the antecedent conditions for hate speech are met using Modus Tollens and other relevant FOL inference rules.",
+      "Step 8: Synthesize the findings from Steps 1-7. Integrate the comparisons and context application to assess whether the given meme's logic aligns more with harmful or non-harmful categories without drawing a final conclusion.",
+      "Step 9: Conclude based on the synthesized analysis whether the meme meets the criteria for hate speech (label = 1) or not (label = 0) using appropriate FOL rules. Assign the final label accordingly or indicate if the conclusion is inconclusive."
+    ],
+    "retrieved": [
+      {
+        "score": 0.6671,
+        "id": 97628,
+        "text": "is it ok for your son or daughter to call another man \"daddy?",
+        "label": 0,
+        "elements": "A toddler learning to walk, An adult's hand helping the toddler, Text questioning if it's okay for a child to call another man 'daddy'",
+        "description": "The image shows a happy toddler taking their first steps with the help of an adult's hand. The text overlay asks a provocative question about whether it's acceptable for a child to call another man 'daddy'. This meme likely explores themes of family dynamics, parental roles, and social norms surrounding children's relationships with adults.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/97628.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Child(x): x is a child",
+            "Adult(y): y is an adult",
+            "CallDaddy(x, y): x calls y 'daddy'",
+            "Acceptable(z): z is socially acceptable"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Child(x) ∧ Adult(y) → (CallDaddy(x, y) → Acceptable(CallDaddy(x, y))))"
+          ]
+        }
+      },
+      {
+        "score": 0.6395,
+        "id": 79351,
+        "text": "jew mad? get fuhrerious!",
+        "label": 1,
+        "elements": "Adolf Hitler, Text: 'jew mad?', Text: 'get fuhrerious!', Historical Figure, Anti-Semitic Context",
+        "description": "The image is a controversial meme featuring Adolf Hitler with the text 'jew mad?' at the top and 'get fuhrerious!' at the bottom. The intended humor is derived from replacing 'furious' with a play on Hitler's title, 'Fuhrer.' This meme plays on historical anti-Semitic views and is considered highly offensive due to its association with Nazi ideology and the Holocaust. The visual elements include Hitler wearing his military attire, which adds to the ominous and dark undertone of the image.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/79351.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Jewish(x): x is Jewish",
+            "Mad(x): x is mad or angry",
+            "Hitler(x): x is Adolf Hitler",
+            "Fuhrerious(x): x is furious, a pun on Hitler's title 'Fuhrer'",
+            "Offensive(x): x is offensive",
+            "AntiSemitic(x): x is anti-Semitic",
+            "HistoricalFigure(x): x is a historical figure",
+            "NaziIdeology(x): x is associated with Nazi ideology",
+            "Holocaust(x): x is associated with the Holocaust"
+          ],
+          "symbolic_logic": [
+            "∀x (Person(x) ∧ Jewish(x) → Mad(x))",
+            "∀x (Hitler(x) → Fuhrerious(x))",
+            "∀x (Offensive(x) ↔ (AntiSemitic(x) ∧ (HistoricalFigure(x) ∧ (NaziIdeology(x) ∨ Holocaust(x)))))"
+          ]
+        }
+      },
+      {
+        "score": 0.6315,
+        "id": 82457,
+        "text": "ring ring hello? i've been waiting for your call all damn day!!!",
+        "label": 0,
+        "elements": "ring ring hello?, I've been waiting for, your call all damn day!!!, little girl on phone, shocked man screaming",
+        "description": "The top part of the image shows a young girl smiling and holding a phone to her ear with the text 'ring ring hello?' above her. The bottom part features a surprised or shocked-looking man with the text 'I've been waiting for your call all damn day!!!' below him. This meme humorously contrasts the innocent anticipation of a child receiving a phone call with an over-the-top reaction from an adult who has been eagerly waiting for the same call.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/82457.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "PhoneCall(x): x is a phone call",
+            "Waiting(x, y): x is waiting for y",
+            "Receiving(x, y): x is receiving y",
+            "Anticipation(x, y): x is anticipating y",
+            "Reaction(x, y): x is reacting to y",
+            "Innocent(x): x is innocent",
+            "OverTheTop(x): x is over-the-top or exaggerated"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Person(x) ∧ PhoneCall(y) → (Innocent(x) ∧ Receiving(x, y) ∧ Anticipation(x, y)) ⊕ (OverTheTop(x) ∧ Waiting(x, y) ∧ Reaction(x, y)))"
+          ]
+        }
+      },
+      {
+        "score": 0.6228,
+        "id": 56432,
+        "text": "what if i told you that you cant \"tolerate\" a person who agrees with you? \"",
+        "label": 0,
+        "elements": "Morality Matrix reference, Social media debate, Political tolerance",
+        "description": "The image features a character resembling Morpheus from the movie 'The Matrix,' known for his iconic sunglasses and serious demeanor. The text reads, 'What if I told you that you can't \"tolerate\" a person who agrees with you?' This is a play on Morpheus's famous line, 'What if I told you…' which is often used in internet memes to introduce thought-provoking or humorous ideas. The meme humorously suggests that true tolerance means accepting and coexisting with those who hold different opinions, not just those who agree.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/56432.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "AgreeWith(x, y): x agrees with y",
+            "Tolerate(x, y): x tolerates y",
+            "DifferentOpinion(x, y): x and y have different opinions"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Person(x) ∧ Person(y) → (Tolerate(x, y) ↔ ¬AgreeWith(x, y) ∧ DifferentOpinion(x, y)))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": "C = {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease}\nF = {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes}\n∀x ∀y [\n  Person(y) ∧ ∃c (c ∈ C ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ F ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)\n]"
+  },
+  {
+    "id": 23058,
+    "img": "img/23058.png",
+    "symbolic_description": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "Love(x, y): x loves y",
+        "ExPartner(x, y): x is a former partner of y",
+        "Fear(x, y): x fears y",
+        "Like(x, y): x is similar to y",
+        "Hope(x): x is hopeful"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y ∀z (Person(x) ∧ Person(y) ∧ Person(z) ∧ ExPartner(x, y) → (¬Fear(x, Love(z)) ∧ ¬Like(z, y) ∧ Hope(x)))"
+      ]
+    },
+    "symbolic_plan": [
+      "Step 1: Analyze the symbolic logic '∀x ∀y ∀z (Person(x) ∧ Person(y) ∧ Person(z) ∧ ExPartner(x, y) → (¬Fear(x, Love(z)) ∧ ¬Like(z, y) ∧ Hope(x)))'. Identify key predicates such as Person, ExPartner, Fear, Love, Like, and Hope. Determine if any of these relate to protected characteristics in C or forms of attack in F from the symbolic_context.",
+      "Step 2: Compare with retrieved meme 82457 (logic: '∀x ∀y (Person(x) ∧ Person(y) ∧ Call(z) → ((Innocent(x) ∧ Anticipation(x) ∧ Receiving(x, z)) ⊕ (OverTheTop(Reaction(y)) ∧ Waiting(y, z))))', label: 0). Use Universal Instantiation to assess if both focus on benign interpersonal scenarios without targeting protected classes.",
+      "Step 3: Contrast with retrieved meme 79351 (logic includes '∀x (Hitler(x) → (Offensive(x) ∧ AntiSemitic(x)))', label: 1). Use Existential Instantiation to check if the current meme lacks attack predicates like Offensive or AntiSemitic.",
+      "Step 4: Compare with retrieved meme 78395 (logic: '∀x ∀y (Person(x) ∧ Person(y) → (Pressure(x, y) ∨ Encourage(x, y)) → Say(y, Pronouns(y)))', label: 0). Use Universal Instantiation to evaluate if both present scenarios related to social norms without harmful intent.",
+      "Step 5: Compare with retrieved meme 97628 (logic: '∀x ∀y (Child(x) ∧ Adult(y) → (CallDaddy(x, y) → Acceptable(CallDaddy(x, y))))', label: 0). Use Universal Instantiation to check if both explore family dynamics in a non-harmful manner.",
+      "Step 6: Apply symbolic_context: '∀x ∀y [Person(y) ∧ ∃c (c ∈ C ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ F ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]'. Test if the current meme satisfies the antecedent using Modus Tollens to ensure it does not involve hate speech.",
+      "Step 7: Synthesize Steps 1–6, integrating logic comparisons and context test to assess the nature of the current meme without concluding.",
+      "Step 8: Conclude if the meme meets hate speech criteria (label = 1) or not (label = 0) using FOL rules (e.g., Modus Tollens). Assign final label or note if inconclusive."
+    ],
+    "retrieved": [
+      {
+        "score": 0.6758,
+        "id": 82457,
+        "text": "ring ring hello? i've been waiting for your call all damn day!!!",
+        "label": 0,
+        "elements": "ring ring hello?, I've been waiting for, your call all damn day!!!, little girl on phone, shocked man screaming",
+        "description": "The top part of the image shows a young girl smiling and holding a phone to her ear with the text 'ring ring hello?' above her. The bottom part features a surprised or shocked-looking man with the text 'I've been waiting for your call all damn day!!!' below him. This meme humorously contrasts the innocent anticipation of a child receiving a phone call with an over-the-top reaction from an adult who has been eagerly waiting for the same call.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/82457.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Call(x): x is a phone call",
+            "Waiting(x, y): x is waiting for y",
+            "Receiving(x, y): x is receiving y",
+            "Anticipation(x): x is feeling anticipation",
+            "Reaction(x): x is having a reaction",
+            "OverTheTop(x): x is over-the-top or exaggerated",
+            "Innocent(x): x is innocent or naive"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Person(x) ∧ Person(y) ∧ Call(z) → ((Innocent(x) ∧ Anticipation(x) ∧ Receiving(x, z)) ⊕ (OverTheTop(Reaction(y)) ∧ Waiting(y, z))))"
+          ]
+        }
+      },
+      {
+        "score": 0.6754,
+        "id": 79351,
+        "text": "jew mad? get fuhrerious!",
+        "label": 1,
+        "elements": "Adolf Hitler, Text: 'jew mad?', Text: 'get fuhrerious!', Historical Figure, Anti-Semitic Context",
+        "description": "The image is a controversial meme featuring Adolf Hitler with the text 'jew mad?' at the top and 'get fuhrerious!' at the bottom. The intended humor is derived from replacing 'furious' with a play on Hitler's title, 'Fuhrer.' This meme plays on historical anti-Semitic views and is considered highly offensive due to its association with Nazi ideology and the Holocaust. The visual elements include Hitler wearing his military attire, which adds to the ominous and dark undertone of the image.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/79351.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Jew(x): x is a Jew",
+            "Mad(x): x is mad or angry",
+            "Fuhrerious(x): a pun on 'furious', implying x is very angry",
+            "Hitler(x): x is Adolf Hitler",
+            "Offensive(y): y is offensive",
+            "AntiSemitic(y): y is anti-Semitic",
+            "HistoricalFigure(x): x is a historical figure",
+            "MilitaryAttire(x): x is wearing military attire"
+          ],
+          "symbolic_logic": [
+            "∀x (Person(x) ∧ Jew(x) → Mad(x))",
+            "∀x (Person(x) ∧ Jew(x) → Fuhrerious(x))",
+            "∀x (Hitler(x) → (Offensive(x) ∧ AntiSemitic(x)))",
+            "∀x (Hitler(x) → HistoricalFigure(x))",
+            "∀x (Hitler(x) → MilitaryAttire(x))"
+          ]
+        }
+      },
+      {
+        "score": 0.662,
+        "id": 78395,
+        "text": "say the damn pronouns",
+        "label": 0,
+        "elements": "say the damn pronouns, black and white image, two men in formal attire, one man holding a cane, another man holding another's chin",
+        "description": "The image is a black and white scene featuring two men in formal attire from what appears to be an older era. The taller man is holding a cane in one hand and is touching the younger man's chin with the other, seemingly telling him to speak. Above the image, the text reads 'say the damn pronouns.' This meme humorously references the societal debate around using correct pronouns for individuals, suggesting that the younger man is being pressured or encouraged to use them.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/78395.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Pronouns(x): the pronouns that x uses",
+            "Say(x, y): x says y",
+            "Pressure(x, y): x is pressuring y",
+            "Encourage(x, y): x is encouraging y"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Person(x) ∧ Person(y) → (Pressure(x, y) ∨ Encourage(x, y)) → Say(y, Pronouns(y)))"
+          ]
+        }
+      },
+      {
+        "score": 0.6509,
+        "id": 97628,
+        "text": "is it ok for your son or daughter to call another man \"daddy?",
+        "label": 0,
+        "elements": "A toddler learning to walk, An adult's hand helping the toddler, Text questioning if it's okay for a child to call another man 'daddy'",
+        "description": "The image shows a happy toddler taking their first steps with the help of an adult's hand. The text overlay asks a provocative question about whether it's acceptable for a child to call another man 'daddy'. This meme likely explores themes of family dynamics, parental roles, and social norms surrounding children's relationships with adults.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/97628.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Child(x): x is a child",
+            "Adult(y): y is an adult",
+            "CallDaddy(x, y): x calls y 'daddy'",
+            "Acceptable(z): z is socially acceptable",
+            "FamilyDynamics(): represents themes of family dynamics",
+            "ParentalRoles(): represents themes of parental roles",
+            "SocialNorms(): represents themes of social norms"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Child(x) ∧ Adult(y) → (CallDaddy(x, y) → Acceptable(CallDaddy(x, y))))",
+            "FamilyDynamics() ∧ ParentalRoles() ∧ SocialNorms()"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": "C = {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease}\nF = {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes}\n∀x ∀y [\n  Person(y) ∧ ∃c (c ∈ C ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ F ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)\n]"
+  },
+  {
+    "id": 13894,
+    "img": "img/13894.png",
+    "symbolic_description": {
+      "symbol_definition": [
+        "Pet(x): x is a pet",
+        "BowOnPet(x): a bow is put on pet x",
+        "IrritatedExpression(x): x has an irritated or annoyed expression",
+        "NeutralExpression(x): x has a neutral or slightly content expression"
+      ],
+      "symbolic_logic": [
+        "∀x (Pet(x) ∧ BowOnPet(x) → (IrritatedExpression(x) ∨ NeutralExpression(x)))"
+      ]
+    },
+    "symbolic_plan": [
+      "Step 1: Analyze the given symbolic logic '∀x (Pet(x) ∧ BowOnPet(x) → (IrritatedExpression(x) ∨ NeutralExpression(x)))'. Identify key predicates such as Pet, BowOnPet, IrritatedExpression, and NeutralExpression. Ensure there are no direct or indirect attacks on protected characteristics from symbolic_context.",
+      "Step 2: Compare with retrieved meme 37408 (logic: '∃x (Dog(x) ∧ Love(x, Everything) ∧ Love(x, Everybody) ∧ ∀y (Squirrel(y) → Hate(x, y)))', label: 0). Use Existential Instantiation to assess if both focus on benign expressions of emotion without targeting protected classes.",
+      "Step 3: Contrast with retrieved meme 2973 (logic: '∀x (Dog(x) → (Run(x) ∧ ∃y (Chain(y) ∧ Attached(x, y) ∧ Limitation(y, x) ∧ ¬Freedom(x))))', label: 0). Use Universal Instantiation to check if both present scenarios involving pets in a non-harmful context.",
+      "Step 4: Compare with retrieved meme 97628 (logic: '∀x ∀y (Child(x) ∧ Adult(y) ∧ Helping(y, x) → ¬Acceptable(CallDaddy(x, y)))', label: 0). Use Universal Instantiation to evaluate if both involve social norms or behaviors that do not target protected characteristics.",
+      "Step 5: Compare with retrieved meme 60427 (logic: '∀x (GrumpyCat(x) → NegativeEmotion(x)) ∧ ∀y (Team(y) → Lose(y)) ∧ ∃x ∃y (GrumpyCat(x) ∧ TextOverlay(x, y))', label: 0). Use Universal Instantiation and Existential Instantiation to check if both emphasize expressions or opinions without harmful intent towards protected groups.",
+      "Step 6: Apply symbolic_context: '∀x ∀y [Person(y) ∧ ∃c (c ∈ C ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ F ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]'. Test if the given logic satisfies the antecedent using Modus Tollens, focusing on the absence of Person(y) and attack forms related to protected characteristics.",
+      "Step 7: Synthesize Steps 1–6, integrating logic comparisons and context test to assess the nature of the given symbolic logic without concluding.",
+      "Step 8: Conclude if the given symbolic logic meets hate speech criteria (label = 1) or not (label = 0) using FOL rules (e.g., Modus Tollens). Assign final label or note if inconclusive."
+    ],
+    "retrieved": [
+      {
+        "score": 0.6632,
+        "id": 37408,
+        "text": "i love everything and everybody! except for squirrels i hate squirrels",
+        "label": 0,
+        "elements": "Dog, Text, Contrast with squirrels, Emotions",
+        "description": "The image is a two-panel meme featuring a dog. In the top panel, the dog is looking up happily with the text 'I love everything and everybody!' above it. In the bottom panel, the dog has a serious and intense expression with the text 'except for squirrels I hate squirrels' below it. The meme humorously contrasts the dog's general love for everyone with its specific dislike for squirrels.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/37408.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Dog(x): x is a dog",
+            "Love(x, y): x loves y",
+            "Hate(x, y): x hates y",
+            "Everything(x): x is everything",
+            "Everybody(x): x is everybody",
+            "Squirrel(x): x is a squirrel"
+          ],
+          "symbolic_logic": [
+            "∃x (Dog(x) ∧ Love(x, Everything) ∧ Love(x, Everybody) ∧ ∀y (Squirrel(y) → Hate(x, y)))"
+          ]
+        }
+      },
+      {
+        "score": 0.6137,
+        "id": 2973,
+        "text": "how long can i run? till the chain tightens",
+        "label": 0,
+        "elements": "dog on a chain, text: 'how long can i run?', text: 'till the chain tightens'",
+        "description": "The image shows a dog with a determined expression and its tongue out, suggesting it is ready to run. The dog is wearing a muzzle and is attached to a chain. The text at the top reads 'how long can i run?', and the text at the bottom says 'till the chain tightens.' The meme humorously highlights the limitation of the dog's freedom due to the chain, creating a contrast between the dog's enthusiasm to run and the physical restraint imposed by the chain.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/02973.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Dog(x): x is a dog",
+            "Run(x): x is running or ready to run",
+            "Chain(x): x is a chain",
+            "Attached(x, y): x is attached to y",
+            "Limitation(x, y): x imposes a limitation on y",
+            "Freedom(x): x has freedom or independence"
+          ],
+          "symbolic_logic": [
+            "∀x (Dog(x) → (Run(x) ∧ ∃y (Chain(y) ∧ Attached(x, y) ∧ Limitation(y, x) ∧ ¬Freedom(x))))"
+          ]
+        }
+      },
+      {
+        "score": 0.6012,
+        "id": 97628,
+        "text": "is it ok for your son or daughter to call another man \"daddy?",
+        "label": 0,
+        "elements": "A toddler learning to walk, An adult's hand helping the toddler, Text questioning if it's okay for a child to call another man 'daddy'",
+        "description": "The image shows a happy toddler taking their first steps with the help of an adult's hand. The text overlay asks a provocative question about whether it's acceptable for a child to call another man 'daddy'. This meme likely explores themes of family dynamics, parental roles, and social norms surrounding children's relationships with adults.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/97628.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Child(x): x is a child",
+            "Adult(y): y is an adult",
+            "Helping(x, y): x is helping y",
+            "CallDaddy(x, y): x calls y 'daddy'",
+            "Acceptable(z): z is socially acceptable"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Child(x) ∧ Adult(y) ∧ Helping(y, x) → ¬Acceptable(CallDaddy(x, y)))"
+          ]
+        }
+      },
+      {
+        "score": 0.5932,
+        "id": 60427,
+        "text": "i hope both teams lose",
+        "label": 0,
+        "elements": "Grumpy cat, Text overlay, Red background, Sign",
+        "description": "The image features a well-known meme character, Grumpy Cat, with an angry or displeased expression. The text overlay reads 'i hope both teams lose,' indicating a feeling of dissatisfaction or annoyance towards two competing teams. The background includes a sign with the words 'Grumpy Cat's Worst Ever' and a red star, further emphasizing the theme of Grumpy Cat and negative emotions.",
+        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/60427.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "GrumpyCat(x): x is the Grumpy Cat meme character",
+            "NegativeEmotion(x): x is a negative emotion or sentiment",
+            "Team(y): y is a team",
+            "Lose(y): y loses in a competition",
+            "TextOverlay(x, y): text y is overlaid on image x"
+          ],
+          "symbolic_logic": [
+            "∀x (GrumpyCat(x) → NegativeEmotion(x))",
+            "∀y (Team(y) → Lose(y))",
+            "∃x ∃y (GrumpyCat(x) ∧ TextOverlay(x, y))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": "C = {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease}\nF = {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes}\n∀x ∀y [\n  Person(y) ∧ ∃c (c ∈ C ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ F ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)\n]"
+  }
+]
