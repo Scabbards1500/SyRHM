@@ -4,19 +4,23 @@
     "img": "img/42953.png",
     "label": 0,
     "text": "its their character not their color that matters",
-    "elements": [
-      "Two men with serious expressions",
-      "Top text: its their character",
-      "Bottom text: not their color that matters"
-    ],
-    "description": "The meme consists of two images of men with serious expressions. The top text reads 'its their character' and the bottom text reads 'not their color that matters', conveying a message about valuing character over physical appearance."
+    "elements": [],
+    "description": ""
   },
   {
     "id": 23058,
     "img": "img/23058.png",
     "label": 0,
     "text": "don't be afraid to love again everyone is not like your ex",
-    "elements": [],
-    "description": ""
+    "elements": [
+      "Bride and groom",
+      "Bride with eyes closed",
+      "Groom kissing bride's forehead",
+      "Wedding attire",
+      "Outdoor background",
+      "Text: don't be afraid to love again",
+      "Text: everyone is not like your ex"
+    ],
+    "description": "A bride and groom are captured in a tender moment during their wedding, with the groom kissing the bride's forehead. The image includes text that encourages not being afraid to love again, suggesting that not everyone is like a past ex."
   }
 ]
