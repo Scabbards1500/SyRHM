@@ -5,10 +5,11 @@ SymbolEvolver Main Pipeline Controller
 
 这是 SymbolEvolver 项目的主控脚本，按照以下顺序执行各个处理阶段：
 1. Parser: 解析图片，提取元素和描述
-2. Retrieval: 召回相似 meme (暂时跳过)
-3. Translator: 翻译为符号逻辑表达式
-4. Planner: 生成推理计划
-5. Solver: 生成最终解决方案和标签
+2. Insertion: 将解析后的训练数据插入向量数据库
+3. Retrieval: 对测试数据进行召回
+4. Translator: 翻译为符号逻辑表达式
+5. Planner: 生成推理计划
+6. Solver: 生成最终解决方案和标签
 """
 import json
 
@@ -17,7 +18,8 @@ import sys
 import os
 from config import DatasetConfig
 from pipeline import (ParserStage,
-                      # RetrievalStage,
+                      InsertionStage,
+                      RetrievalStage,
                       TranslatorStage,
                       PlannerStage,
                       SolverStage)
@@ -26,10 +28,12 @@ from pipeline import (ParserStage,
 class SymbolEvolverPipeline:
     """SymbolEvolver 主控制器"""
 
-    def __init__(self, dataset_name: str):
-        self.dataset_config = DatasetConfig(dataset_name)
+    def __init__(self, dataset_name: str, mode: str):
+        self.mode = mode
+        self.dataset_config = DatasetConfig(dataset_name, mode)
         self.parser = ParserStage()
-        # self.retrieval = RetrievalStage()
+        self.insertion = InsertionStage()
+        self.retrieval = RetrievalStage()
         self.translator = TranslatorStage()
         self.planner = PlannerStage()
         self.solver = SolverStage()
@@ -140,7 +144,7 @@ class SymbolEvolverPipeline:
             target_ids: 要处理的特定ID列表，如果为 None 则处理所有数据
         """
         if stages is None:
-            stages = ['parser', 'retrieval', 'translator', 'planner', 'solver']
+            stages = ['parser', 'insertion', 'retrieval', 'translator', 'planner', 'solver']
 
         print("=" * 60)
         print(f"SymbolEvolver Pipeline Started")
@@ -154,7 +158,16 @@ class SymbolEvolverPipeline:
         if 'parser' in stages:
             self.parser.run(self.dataset_config)
 
-        # 2. Retrieval 阶段
+        # 2. Insertion 阶段
+        if 'insertion' in stages:
+            print("🆗insertion")
+            if not os.path.exists(self.dataset_config.parsed_output):
+                print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
+                print("Skipping insertion stage. Please run parser first.")
+            else:
+                self.insertion.run(self.dataset_config)
+
+        # 3. Retrieval 阶段
         if 'retrieval' in stages:
             if not os.path.exists(self.dataset_config.parsed_output):
                 print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
@@ -162,7 +175,7 @@ class SymbolEvolverPipeline:
             else:
                 self.retrieval.run(self.dataset_config)
 
-        # 3. Translator 阶段
+        # 4. Translator 阶段
         if 'translator' in stages:
             if not os.path.exists(self.dataset_config.retrieved_output):
                 print(f"Warning: Retrieved results file not found: {self.dataset_config.retrieved_output}")
@@ -186,7 +199,7 @@ class SymbolEvolverPipeline:
                         "solver"
                     )
 
-        # 4. Planner 阶段
+        # 5. Planner 阶段
         if 'planner' in stages:
             if not os.path.exists(self.dataset_config.translated_output):
                 print(f"Warning: Translated results file not found: {self.dataset_config.translated_output}")
@@ -205,7 +218,7 @@ class SymbolEvolverPipeline:
                         "solver"
                     )
 
-        # 5. Solver 阶段
+        # 6. Solver 阶段
         if 'solver' in stages:
             if not os.path.exists(self.dataset_config.planned_output):
                 print(f"Warning: Planned results file not found: {self.dataset_config.planned_output}")
@@ -229,7 +242,7 @@ def main():
             Examples:
             python main.py --dataset MAMI                           # 运行完整流水线
             python main.py --dataset FHM --stages parser           # 只运行解析阶段
-            python main.py --dataset HarM --stages translator planner solver  # 运行指定阶段
+            python main.py --dataset HarM --stages insertion retrieval  # 运行指定阶段
         """
     )
 
@@ -241,19 +254,25 @@ def main():
     )
 
     arg_parser.add_argument(
+        '--mode',
+        choices=['train', 'test'],
+        help='是train 的输入形式还是test的测试形式',
+        default='train'
+    )
+
+    arg_parser.add_argument(
         '--stages',
         nargs='+',
-        choices=['retrieval'],
+        choices=['parser', 'insertion', 'retrieval', 'translator', 'planner', 'solver'],
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
-        # default=['parser','retrieval', 'translator', 'planner', 'solver'],
-        # default=[ 'retrieval'],
-        default=['parser'],
+        default=['parser', 'insertion'],  #train
+        # default=['parser', 'retrieval', 'translator', 'planner', 'solver'], #test
     )
 
     args = arg_parser.parse_args()
 
     # 创建并运行pipeline
-    pipeline = SymbolEvolverPipeline(args.dataset)
+    pipeline = SymbolEvolverPipeline(args.dataset, args.mode)
     pipeline.run_pipeline(args.stages)
 
 

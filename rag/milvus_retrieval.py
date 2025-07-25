@@ -114,17 +114,31 @@ def insert_from_jsonl(jsonl_path, img_base_path="./"):
                 print(f"❌ Error inserting ID {img_id}: {e}")
 
 
-def insert_from_json2(json_path, img_base_path="./", weight_elements=1.0, weight_description=1.0):
-    with open(json_path, 'r', encoding='utf-8') as f:
-        data = json.load(f)  # 👈 一次性加载为列表
+
+
+def insert_from_json2(json_path=None, single_meme=None, img_base_path="./", weight_elements=1.0, weight_description=1.0):
+    """
+    插入 meme 数据到 Milvus。
+    - 如果提供 json_path，则批量插入。
+    - 如果提供 single_meme，则插入单条记录。
+    """
+    if single_meme:
+        data = [single_meme]
+    elif json_path:
+        with open(json_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    else:
+        raise ValueError("Either 'json_path' or 'single_meme' must be provided.")
+
 
     for item in data:
-        img_path = os.path.join(img_base_path, item["img"].replace("\\", "/"))
-        img_id = item["id"]
-        img_label = item["label"]
         try:
+            img_id = item["id"]
+            img_path = os.path.join(img_base_path, item["img"].replace("\\", "/"))
+            img_label = item.get("label", "")
             enhanced_text = build_enhanced_text(item, weight_elements, weight_description)
             img_vec = encode_image_text(img_path, enhanced_text)
+
             insert_vector(
                 embedding=img_vec,
                 metadata={
@@ -132,13 +146,15 @@ def insert_from_json2(json_path, img_base_path="./", weight_elements=1.0, weight
                     "image_path": img_path,
                     "text": item.get("text", ""),
                     "description": item.get("description", ""),
-                    "label":img_label,
+                    "label": img_label,
                     "elements": item.get("elements", []),
                 }
             )
             print(f"✅ Inserted ID {img_id}")
         except Exception as e:
-            print(f"❌ Error inserting ID {img_id}: {e}")
+            print(f"❌ Error inserting ID {item.get('id', 'N/A')}: {e}")
+
+
 
 
 # 文本查询
@@ -219,8 +235,8 @@ if __name__ == '__main__':
     # query_by_image_text("/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/42953.png",
     #                     "its their character not their color that matters")
 
-    jsonl_path = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/parsered_train_FHM.json"
-    image_folder = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset"
+    jsonl_path = "/output/FHM2/FHM/FHM_parsered.json"
+    image_folder = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/FHM"
 
     # ✅ 插入时使用加权（可调整）
     insert_from_json2(jsonl_path, img_base_path=image_folder, weight_elements=2.0, weight_description=1.5)
@@ -229,10 +245,10 @@ if __name__ == '__main__':
     query_by_text("two black men")
 
     retrieved = query_by_image_text2(
-        img_path="/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/42953.png",
+        img_path="/home/hanlingwang/PythonProject/SymbolEvolver/dataset/FHM/img/42953.png",
         text="its their character not their color that matters",
-        elements=["human face", "text overlay", "contrast between two img"],
-        description="This meme consists of two img of the same person, one showing his normal appearance and the other showing him with a shaved head...",
+        elements=["human face", "text overlay", "contrast between two images"],
+        description="This meme consists of two images of the same person, one showing his normal appearance and the other showing him with a shaved head...",
         weight_elements=2.0,
         weight_description=1.5
     )
