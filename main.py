@@ -136,7 +136,7 @@ class SymbolEvolverPipeline:
 
         return missing_ids
 
-    def run_pipeline(self, stages=None, target_ids=None):
+    def run_pipeline(self, stages=None):
         """运行完整的处理流水线
 
         Args:
@@ -150,8 +150,6 @@ class SymbolEvolverPipeline:
         print(f"SymbolEvolver Pipeline Started")
         print(f"Dataset: {self.dataset_config.dataset_name}")
         print(f"Stages to run: {', '.join(stages)}")
-        if target_ids:
-            print(f"Target IDs: {target_ids}")
         print("=" * 60)
 
         # 1. Parser 阶段
@@ -181,7 +179,7 @@ class SymbolEvolverPipeline:
                 print(f"Warning: Retrieved results file not found: {self.dataset_config.retrieved_output}")
                 print("Skipping translator stage. Please run retrieval first.")
             else:
-                self.translator.run(self.dataset_config, target_ids)
+                self.translator.run(self.dataset_config)
                 # 如果只运行到translator，为后续阶段创建占位符
                 if 'planner' not in stages and 'solver' not in stages:
                     print("Creating placeholder outputs for planner and solver stages...")
@@ -205,7 +203,7 @@ class SymbolEvolverPipeline:
                 print(f"Warning: Translated results file not found: {self.dataset_config.translated_output}")
                 print("Skipping planner stage. Please run translator first.")
             else:
-                self.planner.run(self.dataset_config, target_ids)
+                self.planner.run(self.dataset_config)
                 # 如果只运行到planner，为solver创建占位符
                 if 'solver' not in stages:
                     print("Creating placeholder output for solver stage...")
@@ -224,7 +222,7 @@ class SymbolEvolverPipeline:
                 print(f"Warning: Planned results file not found: {self.dataset_config.planned_output}")
                 print("Skipping solver stage. Please run planner first.")
             else:
-                self.solver.run(self.dataset_config, target_ids)
+                self.solver.run(self.dataset_config)
 
         print("=" * 60)
         print("SymbolEvolver Pipeline Completed Successfully!")
@@ -250,7 +248,7 @@ def main():
         '--dataset',
         choices=['FHM', 'HarM', 'MAMI'],
         help='要处理的数据集名称',
-        default='FHM'
+        default='HarM'
     )
 
     arg_parser.add_argument(
@@ -265,7 +263,7 @@ def main():
         nargs='+',
         choices=['parser', 'insertion', 'retrieval', 'translator', 'planner', 'solver'],
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
-        default=['parser'],
+        default=['solver'],
         # default=['parser', 'insertion'],  #train
         # default=['parser', 'retrieval', 'translator', 'planner', 'solver'], #test
     )
