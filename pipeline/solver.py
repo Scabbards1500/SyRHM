@@ -5,8 +5,17 @@ from prompts.solver.FHM_solver_prompt import solver_prompt as FHM_prompt
 from prompts.solver.HarM_solver_prompt import solver_prompt as HarM_prompt
 from prompts.solver.MAMI_solver_prompt import solver_prompt as MAMI_prompt
 from config import Config
-from utils.clean_input import clean_input
-
+from utils.clean_data import clean_input
+def clean_input(retrieved_list):
+    cleaned = []
+    for r in retrieved_list:
+        r = dict(r)
+        if "label" in r:
+            del r["label"]
+        if "image_path" in r:
+            del r["image_path"]
+        cleaned.append(r)
+    return cleaned
 
 class SolverStage:
     """解决阶段：基于计划生成最终解决方案和标签"""

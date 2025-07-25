@@ -75,7 +75,7 @@ class QwenModelCaller:
 class ParserStage:
     """解析阶段：使用 Qwen 或 OpenAI 模型解析图片"""
 
-    def __init__(self, use_openai=True):
+    def __init__(self, use_openai=False):
         self.use_openai = use_openai
         self.limit_count = 10
 

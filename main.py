@@ -18,8 +18,8 @@ import sys
 import os
 from config import DatasetConfig
 from pipeline import (ParserStage,
-                      InsertionStage,
-                      RetrievalStage,
+                      # InsertionStage,
+                      # RetrievalStage,
                       TranslatorStage,
                       PlannerStage,
                       SolverStage)
@@ -31,9 +31,9 @@ class SymbolEvolverPipeline:
     def __init__(self, dataset_name: str, mode: str):
         self.mode = mode
         self.dataset_config = DatasetConfig(dataset_name, mode)
-        self.parser = ParserStage()
-        self.insertion = InsertionStage()
-        self.retrieval = RetrievalStage()
+        self.parser = ParserStage(use_openai=False)
+        # self.insertion = InsertionStage()
+        # self.retrieval = RetrievalStage()
         self.translator = TranslatorStage()
         self.planner = PlannerStage()
         self.solver = SolverStage()
@@ -265,7 +265,8 @@ def main():
         nargs='+',
         choices=['parser', 'insertion', 'retrieval', 'translator', 'planner', 'solver'],
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
-        default=['parser', 'insertion'],  #train
+        default=['parser'],
+        # default=['parser', 'insertion'],  #train
         # default=['parser', 'retrieval', 'translator', 'planner', 'solver'], #test
     )
 

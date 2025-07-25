@@ -5,7 +5,7 @@ import time
 import openai
 from prompts.translator.translator_prompt import translator_prompt
 from config import Config
-from utils.clean_input import clean_input
+from utils.clean_data import clean_input
 
 
 class TranslatorStage:
@@ -39,7 +39,10 @@ class TranslatorStage:
     def generate_symbolic_description(self, meme_input) -> dict:
         input_data = {}
         if "retrieved" in meme_input:
-            input_data["retrieved"] = clean_input(meme_input["retrieved"])
+            input_data["retrieved"] = [
+                {k: v for k, v in dict(r).items() if k not in {"label", "image_path"}}
+                for r in meme_input["retrieved"]
+            ]
         prompt = self.translator_prompt + f"""
             Input:
             [Text]\n{input_data.get('text', '')}\n

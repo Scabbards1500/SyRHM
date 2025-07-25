@@ -5,7 +5,7 @@ from prompts.planner.FHM_planner_prompt import planner_prompt as FHM_prompt
 from prompts.planner.HarM_planner_prompt import planner_prompt as MMF_prompt
 from prompts.planner.MAMI_planner_prompt import planner_prompt as MAMI_prompt
 from config import Config
-from utils.clean_input import clean_input
+from utils.clean_data import clean_input
 
 
 class PlannerStage:
