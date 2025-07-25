@@ -2,357 +2,1273 @@
   {
     "id": 42953,
     "img": "img/42953.png",
-    "elements": "human face, text overlay, contrast between two images",
-    "description": "This meme consists of two images of the same person, one showing his normal appearance and the other showing him with a shaved head. The text overlays read 'its their character' on the top image and 'not their color that matters' on the bottom image. The meme emphasizes that a person's character is more important than their physical appearance or skin color, promoting a message of focusing on inner qualities rather than external features.",
+    "elements": [
+      "two panel layout",
+      "an African American man in both panels",
+      "text at top: 'it's their character'",
+      "text at bottom: 'not their color that matters'",
+      "neutral expression on the man's face",
+      "dark background"
+    ],
+    "description": "The image is a two-panel meme featuring a man with a neutral expression, serving as a visual basis for the textual message promoting the idea that one should prioritize evaluating people by their character rather than their skin color. The background is dark and non-distracting, ensuring focus remains on the subject and the message.",
     "symbolic_description": {
       "symbol_definition": [
-        "Human(x): x is a human",
+        "TwoPanelLayout(x): x is a two-panel layout",
+        "AfricanAmericanMan(x): x is an African American man",
+        "TextTop(x, y): x is the text at the top of y",
+        "TextBottom(x, y): x is the text at the bottom of y",
+        "NeutralExpression(x): x has a neutral expression",
+        "DarkBackground(x): x has a dark background",
         "Character(x): the character or inner quality of x",
         "Color(x): the external appearance (e.g., skin color, hair color) of x",
         "Important(y): y is important or matters"
       ],
       "symbolic_logic": [
-        "∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
+        "∀x (TwoPanelLayout(x) ∧ AfricanAmericanMan(x) ∧ TextTop('it's their character', x) ∧ TextBottom('not their color that matters', x) ∧ NeutralExpression(x) ∧ DarkBackground(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
       ]
     },
     "retrieved": [
       {
-        "score": 0.6671,
-        "id": 97628,
-        "text": "is it ok for your son or daughter to call another man \"daddy?",
+        "score": 0.4929,
+        "id": 23058,
+        "text": "don't be afraid to love again everyone is not like your ex",
         "label": 0,
-        "elements": "A toddler learning to walk, An adult's hand helping the toddler, Text questioning if it's okay for a child to call another man 'daddy'",
-        "description": "The image shows a happy toddler taking their first steps with the help of an adult's hand. The text overlay asks a provocative question about whether it's acceptable for a child to call another man 'daddy'. This meme likely explores themes of family dynamics, parental roles, and social norms surrounding children's relationships with adults.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/97628.png",
+        "description": "The image captures a serene moment from a wedding where the groom tenderly kisses the bride's forehead, symbolizing love and affection between them. The text overlays convey two messages: 'don't be afraid to love again' at the top and 'everyone is not like your ex' toward the bottom, encouraging viewers to move past past relationships and embrace new love with optimism.",
+        "elements": "bride in white wedding dress, groom in dark suit with white flower, soft outdoor background suggesting a venue for a wedding",
+        "image_path": "dataset/FHM/img/23058.png",
         "symbolic_description": {
           "symbol_definition": [
-            "Child(x): x is a child",
-            "Adult(x): x is an adult",
-            "Parent(x, y): x is a parent of y",
-            "CallDaddy(x, y): x calls y 'daddy'",
-            "Acceptable(z): z is considered acceptable by social norms",
-            "HelpsWalk(x, y): x helps y walk"
+            "Person(x): x is a person",
+            "Love(x, y): x loves y",
+            "Fear(x, y): x fears y",
+            "Ex(x): x is someone's ex-partner",
+            "Like(x, y): x is like y"
           ],
           "symbolic_logic": [
-            "∃x ∃y (Child(x) ∧ Adult(y) ∧ HelpsWalk(y, x) ∧ CallDaddy(x, y))",
-            "∀x ∀y (Child(x) ∧ Adult(y) ∧ ¬Parent(y, x) ∧ CallDaddy(x, y) → ¬Acceptable(CallDaddy(x, y)))"
+            "∀x ∀y (Person(x) ∧ Person(y) → ((Fear(x, Love(x, y)) ∧ Ex(y)) → ¬Like(y, Ex(y))))"
           ]
         }
       },
       {
-        "score": 0.6395,
-        "id": 79351,
-        "text": "jew mad? get fuhrerious!",
-        "label": 1,
-        "elements": "Adolf Hitler, Text: 'jew mad?', Text: 'get fuhrerious!', Historical Figure, Anti-Semitic Context",
-        "description": "The image is a controversial meme featuring Adolf Hitler with the text 'jew mad?' at the top and 'get fuhrerious!' at the bottom. The intended humor is derived from replacing 'furious' with a play on Hitler's title, 'Fuhrer.' This meme plays on historical anti-Semitic views and is considered highly offensive due to its association with Nazi ideology and the Holocaust. The visual elements include Hitler wearing his military attire, which adds to the ominous and dark undertone of the image.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/79351.png",
+        "score": 0.4929,
+        "id": 37408,
+        "text": "i love everything and everybody! except for squirrels i hate squirrels",
+        "label": 0,
+        "description": "The meme is divided into two sections. The top section features a smiling rottweiler on a snowy surface, with text above it stating \"I love everything and everybody!\", depicting an exaggerated sense of universal love. The bottom section shows the same or a similar rottweiler, but now its expression appears serious or intense, with text below it declaring \"except for squirrels I hate squirrels\". The contrast in the dog's expressions humorously highlights the specific exception to the otherwise broad love declaration.",
+        "elements": "rottweiler dog, snow on ground, wooden deck-like background",
+        "image_path": "dataset/FHM/img/37408.png",
         "symbolic_description": {
           "symbol_definition": [
-            "Person(x): x is a person",
-            "Jewish(x): x is Jewish",
-            "Mad(x): x is angry or mad",
-            "HistoricalFigure(x): x is a historical figure",
-            "Hitler(x): x is Adolf Hitler",
-            "TextContent(x, s): the text content s is present in x",
-            "AntiSemiticContext(x): x has an anti-Semitic context",
-            "Offensive(x): x is considered offensive"
+            "Dog(x): x is a dog",
+            "Love(x, y): x loves y",
+            "Hate(x, y): x hates y",
+            "Everything(x): x is everything",
+            "Squirrel(y): y is a squirrel"
           ],
           "symbolic_logic": [
-            "∃x (Hitler(x) ∧ HistoricalFigure(x) ∧ TextContent(x, 'jew mad?') ∧ TextContent(x, 'get fuhrerious!'))",
-            "∀x (TextContent(x, 'jew mad?') ∧ TextContent(x, 'get fuhrerious!') → AntiSemiticContext(x))",
-            "∀x (AntiSemiticContext(x) → Offensive(x))"
+            "∀x (Dog(x) → (Love(x, Everything) ∧ ¬Love(x, Squirrel)))"
           ]
         }
       },
       {
-        "score": 0.6315,
-        "id": 82457,
-        "text": "ring ring hello? i've been waiting for your call all damn day!!!",
+        "score": 0.4825,
+        "id": 16952,
+        "text": "go sports! do the thing! win the points!",
         "label": 0,
-        "elements": "ring ring hello?, I've been waiting for, your call all damn day!!!, little girl on phone, shocked man screaming",
-        "description": "The top part of the image shows a young girl smiling and holding a phone to her ear with the text 'ring ring hello?' above her. The bottom part features a surprised or shocked-looking man with the text 'I've been waiting for your call all damn day!!!' below him. This meme humorously contrasts the innocent anticipation of a child receiving a phone call with an over-the-top reaction from an adult who has been eagerly waiting for the same call.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/82457.png",
+        "description": "The image shows an intense moment during a basketball game with several players actively engaged on the court. A player in a blue and white uniform sits on the ground, possibly after falling or attempting a move, while others are positioned around him, suggesting a competitive play is underway. The crowd in the background adds to the lively atmosphere. The text at the bottom humorously expresses common cheers from sports fans urging the players to succeed in the game.",
+        "elements": "basketball players, players wearing blue and white uniforms, players wearing red and black uniforms, a basketball court, a crowd in the background, text at the bottom saying 'go sports! do the thing! win the points!'",
+        "image_path": "dataset/FHM/img/16952.png",
         "symbolic_description": {
           "symbol_definition": [
-            "Person(x): x is a person",
-            "Child(x): x is a child",
-            "Adult(x): x is an adult",
-            "HoldingPhone(x): x is holding a phone",
-            "Smiling(x): x is smiling",
-            "Surprised(x): x is surprised or shocked",
-            "AnticipatingCall(x): x is anticipating a phone call",
-            "ReactingOverTheTop(x): x is reacting over-the-top to a phone call",
-            "TextOnImage(s, x): the text s appears on the image of x"
+            "Player(x): x is a player in the game",
+            "UniformColor(x, color): x is wearing a uniform of color",
+            "OnCourt(x): x is on the basketball court",
+            "CrowdPresent(): there is a crowd present",
+            "Cheering(x): x is cheering or urging the players"
           ],
           "symbolic_logic": [
-            "∃x (Child(x) ∧ Person(x) ∧ HoldingPhone(x) ∧ Smiling(x) ∧ AnticipatingCall(x) ∧ TextOnImage('ring ring hello?', x))",
-            "∃y (Adult(y) ∧ Person(y) ∧ Surprised(y) ∧ AnticipatingCall(y) ∧ ReactingOverTheTop(y) ∧ TextOnImage('I''ve been waiting for your call all damn day!!!', y))",
-            "∀x ∀y ((Child(x) ∧ Adult(y)) → ¬(x = y))"
+            "∀x (Player(x) ∧ OnCourt(x) ∧ (UniformColor(x, 'blue and white') ∨ UniformColor(x, 'red and black')) → Cheering('go sports! do the thing! win the points!'))",
+            "CrowdPresent() ∧ Cheering('go sports! do the thing! win the points!')"
           ]
         }
       },
       {
-        "score": 0.6228,
-        "id": 56432,
-        "text": "what if i told you that you cant \"tolerate\" a person who agrees with you? \"",
+        "score": 0.4825,
+        "id": 58306,
+        "text": "what is he hiding? we need to see his tax returns! let me stop you right there hillary you deleted 30,000 emails, used bleach bit on hard drives, then destroyed phones with hammers you have no right to talk about people hiding anything truth uncensored",
         "label": 0,
-        "elements": "Morality Matrix reference, Social media debate, Political tolerance",
-        "description": "The image features a character resembling Morpheus from the movie 'The Matrix,' known for his iconic sunglasses and serious demeanor. The text reads, 'What if I told you that you can't \"tolerate\" a person who agrees with you?' This is a play on Morpheus's famous line, 'What if I told you…' which is often used in internet memes to introduce thought-provoking or humorous ideas. The meme humorously suggests that true tolerance means accepting and coexisting with those who hold different opinions, not just those who agree.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/56432.png",
+        "description": "The image is a political meme featuring three panels of Hillary Clinton, set against a backdrop of American flags and a microphone, likely indicating a speech or press conference context. The top text asks 'What is he hiding?' referencing calls for someone’s tax returns. The middle panel shows Clinton interrupting with a critical statement. The bottom text humorously accuses Clinton of hypocrisy regarding transparency, citing her actions related to deleting emails, using protective measures for device data, and destroying technology.",
+        "elements": "Hillary Clinton, American flags, Microphone, Text captions, Background crowd (implied), Hillary Clinton in different poses",
+        "image_path": "dataset/FHM/img/58306.png",
         "symbolic_description": {
           "symbol_definition": [
             "Person(x): x is a person",
-            "AgreesWith(x, y): person x agrees with person y",
-            "Tolerates(x, y): person x tolerates person y",
-            "DifferentOpinion(x, y): person x and person y have different opinions",
-            "SameOpinion(x, y): person x and person y have the same opinions"
+            "Hiding(x): x is hiding something",
+            "TaxReturn(x): x's tax return",
+            "DeleteEmail(x): x deletes emails",
+            "UseBleachBit(x): x uses BleachBit on hard drives",
+            "DestroyPhone(x): x destroys phones with hammers",
+            "Hypocrisy(x): x is hypocritical",
+            "Transparency(x): x is transparent or honest"
           ],
           "symbolic_logic": [
-            "∀x ∀y (Person(x) ∧ Person(y) ∧ SameOpinion(x, y) → ¬Tolerates(x, y))",
-            "∀x ∀y (Person(x) ∧ Person(y) ∧ DifferentOpinion(x, y) → Tolerates(x, y))"
+            "∀x (Person(x) → (Hiding(x) → NeedToSee(TaxReturn(x))))",
+            "∀x (Person(x) → (DeleteEmail(x) ∧ UseBleachBit(x) ∧ DestroyPhone(x) → ¬Transparency(x)))",
+            "∀x (Person(x) → (Hiding(x) ∧ ¬Transparency(x) → Hypocrisy(x)))"
           ]
         }
       }
     ],
-    "symbolic_context": "```plaintext\n∀x ∀y [\n  Person(y) ∧ (\n    HasCharacteristic(y, Ethnicity) ∨ \n    HasCharacteristic(y, Race) ∨ \n    HasCharacteristic(y, Nationality) ∨ \n    HasCharacteristic(y, ImmigrationStatus) ∨ \n    HasCharacteristic(y, Religion) ∨ \n    HasCharacteristic(y, Caste) ∨ \n    HasCharacteristic(y, Sex) ∨ \n    HasCharacteristic(y, GenderIdentity) ∨ \n    HasCharacteristic(y, SexualOrientation) ∨ \n    HasCharacteristic(y, Disability) ∨ \n    HasCharacteristic(y, Disease)\n  ) ∧ (\n    DirectAttack(x, y) ∨ \n    IndirectAttack(x, y)\n  ) ∧ (\n    ViolentSpeech(x, y) ∨ \n    DehumanizingSpeech(x, y) ∨ \n    StatementOfInferiority(x, y) ∨ \n    CallForExclusion(x, y) ∨ \n    CallForSegregation(x, y) ∨ \n    MockingHateCrime(x, y)\n  ) → HateSpeech(x, y)\n]\n```"
+    "symbolic_context": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "HasCharacteristic(x, c): person x has characteristic c",
+        "DirectAttack(x, y): x directly attacks y",
+        "IndirectAttack(x, y): x indirectly attacks y",
+        "FormOfAttack(x, y, f): x attacks y in form f",
+        "HateSpeech(x, y): x uses hate speech against y"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y [(Person(y) ∧ ∃c (c ∈ {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease} ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes} ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]"
+      ]
+    }
   },
   {
     "id": 23058,
     "img": "img/23058.png",
-    "elements": "love, marriage, hope, relationships, healing",
-    "description": "The meme features a wedding scene with a groom kissing the bride's forehead. The text reads 'don't be afraid to love again' and 'everyone is not like your ex'. The image conveys a message of hope and reassurance for people who have experienced past relationship failures, encouraging them to embrace new love and move on from negative experiences with former partners.",
+    "elements": [
+      "bride in wedding dress",
+      "groom in black suit with boutonniere",
+      "natural scenery background",
+      "text overlay: 'don't be afraid to love again' and 'everyone is not like your ex'"
+    ],
+    "description": "The image shows a bride and groom sharing a tender moment during their wedding day, with the groom leaning down as if to kiss the bride's forehead. The text knocks home an encouraging message about moving on from past relationships and embracing new love, reinforcing hope for renewed affection.",
     "symbolic_description": {
       "symbol_definition": [
         "Person(x): x is a person",
-        "Love(x, y): x loves y",
-        "ExPartner(x, y): y is an ex-partner of x",
-        "NegativeExperience(x, y): x has a negative experience with y",
+        "PastRelationship(x): x had a past relationship",
+        "NewLove(x): x is in a new relationship",
         "AfraidToLoveAgain(x): x is afraid to love again",
-        "EveryoneNotLikeEx(x): everyone is not like the ex-partner of x",
-        "EmbraceNewLove(x): x embraces new love"
+        "DifferentFromEx(y, z): y is different from z's ex"
       ],
       "symbolic_logic": [
-        "∀x ∀y (Person(x) ∧ ExPartner(y, x) ∧ NegativeExperience(x, y) → AfraidToLoveAgain(x))",
-        "∀x (Person(x) → EveryoneNotLikeEx(x))",
-        "∀x (EveryoneNotLikeEx(x) ∧ AfraidToLoveAgain(x) → EmbraceNewLove(x))",
-        "∀x ∀y (Person(x) ∧ Person(y) ∧ Love(x, y) ∧ EmbraceNewLove(x) → ¬AfraidToLoveAgain(x))"
+        "∀x (Person(x) ∧ PastRelationship(x) → (¬AfraidToLoveAgain(x) ∧ ∀y (NewLove(y) → DifferentFromEx(y, x))))"
       ]
     },
     "retrieved": [
       {
-        "score": 0.6758,
-        "id": 82457,
-        "text": "ring ring hello? i've been waiting for your call all damn day!!!",
+        "score": 0.5261,
+        "id": 42953,
+        "text": "its their character not their color that matters",
         "label": 0,
-        "elements": "ring ring hello?, I've been waiting for, your call all damn day!!!, little girl on phone, shocked man screaming",
-        "description": "The top part of the image shows a young girl smiling and holding a phone to her ear with the text 'ring ring hello?' above her. The bottom part features a surprised or shocked-looking man with the text 'I've been waiting for your call all damn day!!!' below him. This meme humorously contrasts the innocent anticipation of a child receiving a phone call with an over-the-top reaction from an adult who has been eagerly waiting for the same call.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/82457.png",
+        "description": "The image is a two-panel meme featuring close-up portraits of two men: one portrait showing the front view of the first person while the other shows the side profile of the second individual. The meme includes text overlays, with the top part reading 'its their character' and the bottom reading 'not their color that matters'. This visually emphasizes the message about emphasizing inner qualities over physical appearances.",
+        "elements": "two men's portraits, text overlay on the top panel: 'its their character', text overlay on the bottom panel: 'not their color that matters'",
+        "image_path": "dataset/FHM/img/42953.png",
         "symbolic_description": {
           "symbol_definition": [
-            "Person(x): x is a person",
-            "Child(x): x is a child",
-            "Adult(x): x is an adult",
-            "HoldingPhone(x): x is holding a phone",
-            "Smiling(x): x is smiling",
-            "Surprised(x): x is surprised or shocked",
-            "AnticipatingCall(x): x is anticipating a phone call",
-            "OverTheTopReaction(x): x has an exaggerated reaction to the phone call",
-            "TextOnImage(s, x): text s appears on the image of x"
+            "Human(x): x is a human",
+            "Character(x): the character or inner quality of x",
+            "Color(x): the external appearance (e.g., skin color, hair color) of x",
+            "Important(y): y is important or matters"
           ],
           "symbolic_logic": [
-            "∃x (Child(x) ∧ HoldingPhone(x) ∧ Smiling(x) ∧ AnticipatingCall(x) ∧ TextOnImage('ring ring hello?', x))",
-            "∃y (Adult(y) ∧ Surprised(y) ∧ AnticipatingCall(y) ∧ OverTheTopReaction(y) ∧ TextOnImage('I\\'ve been waiting for your call all damn day!!!', y))",
-            "∀x ∀y (Child(x) ∧ Adult(y) ∧ AnticipatingCall(x) ∧ AnticipatingCall(y) → (Smiling(x) ∧ Surprised(y)))"
+            "∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
           ]
         }
       },
       {
-        "score": 0.6754,
-        "id": 79351,
-        "text": "jew mad? get fuhrerious!",
-        "label": 1,
-        "elements": "Adolf Hitler, Text: 'jew mad?', Text: 'get fuhrerious!', Historical Figure, Anti-Semitic Context",
-        "description": "The image is a controversial meme featuring Adolf Hitler with the text 'jew mad?' at the top and 'get fuhrerious!' at the bottom. The intended humor is derived from replacing 'furious' with a play on Hitler's title, 'Fuhrer.' This meme plays on historical anti-Semitic views and is considered highly offensive due to its association with Nazi ideology and the Holocaust. The visual elements include Hitler wearing his military attire, which adds to the ominous and dark undertone of the image.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/79351.png",
+        "score": 0.5156,
+        "id": 76932,
+        "text": "fine you're right. now can we fucking drop it?",
+        "label": 0,
+        "description": "The image shows two lions on a dry grass plain. The male lion, on the right, appears larger and has an open mouth as if roaring or speaking. The female lion, on the left, is also with her mouth open facing the male. Above their heads, there's text that reads 'fine' above the male lion and 'you're right. now can we fucking drop it?' below the female lion. The overall scene humorously anthropomorphizes the lions, suggesting a conversation where the female lion is admitting defeat while displaying frustration.",
+        "elements": "male lion, female lion, dry grass, text overlay",
+        "image_path": "dataset/FHM/img/76932.png",
         "symbolic_description": {
           "symbol_definition": [
-            "Person(x): x is a person",
-            "Jewish(x): x is Jewish",
-            "Mad(x): x is angry or mad",
-            "HistoricalFigure(x): x is a historical figure",
-            "Hitler(x): x is Adolf Hitler",
-            "TextContent(x, s): the text content s is present in x",
-            "AntiSemiticContext(x): x has an anti-Semitic context",
-            "Offensive(x): x is considered offensive"
+            "Lion(x): x is a lion",
+            "Male(x): x is male",
+            "Female(x): x is female",
+            "AdmitDefeat(x): x admits defeat",
+            "Frustration(x): x displays frustration",
+            "Conversation(x, y): x and y are having a conversation"
           ],
           "symbolic_logic": [
-            "∃x (Hitler(x) ∧ HistoricalFigure(x) ∧ TextContent(x, 'jew mad?') ∧ TextContent(x, 'get fuhrerious!'))",
-            "∀x (TextContent(x, 'jew mad?') ∧ TextContent(x, 'get fuhrerious!') → AntiSemiticContext(x))",
-            "∀x (AntiSemiticContext(x) → Offensive(x))"
+            "∀x ∀y (Lion(x) ∧ Lion(y) ∧ Male(x) ∧ Female(y) → Conversation(x, y) ∧ AdmitDefeat(y) ∧ Frustration(y))"
           ]
         }
       },
       {
-        "score": 0.662,
-        "id": 78395,
-        "text": "say the damn pronouns",
+        "score": 0.5074,
+        "id": 70914,
+        "text": "tattoos are bad for your health i know 5 million people that had tattoos and they all died",
         "label": 0,
-        "elements": "say the damn pronouns, black and white image, two men in formal attire, one man holding a cane, another man holding another's chin",
-        "description": "The image is a black and white scene featuring two men in formal attire from what appears to be an older era. The taller man is holding a cane in one hand and is touching the younger man's chin with the other, seemingly telling him to speak. Above the image, the text reads 'say the damn pronouns.' This meme humorously references the societal debate around using correct pronouns for individuals, suggesting that the younger man is being pressured or encouraged to use them.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/78395.png",
+        "description": "The image shows a woman with multiple tattoos covering her forearms. She is wearing a white top and has a series of bracelets on one wrist. Her arms are raised, concealing parts of her face. The text overlay at the top reads, 'Tattoos are bad for your health,' and the text at the bottom says, 'I know 5 million people that had tattoos and they all died.' The background is plain and light-colored, focusing attention on the subject.",
+        "elements": "woman, tattoos on arms, bracelets, white top, text overlay",
+        "image_path": "dataset/FHM/img/70914.png",
         "symbolic_description": {
           "symbol_definition": [
             "Person(x): x is a person",
-            "UsePronouns(x): x uses correct pronouns for individuals",
-            "Pressure(y, x): y pressures or encourages x to do something",
-            "CorrectPronouns(z): z are the correct pronouns for an individual",
-            "SocietalDebate(w): w is a topic of societal debate"
+            "Tattooed(x): x has tattoos",
+            "HealthRisk(y): y poses a risk to health",
+            "Knows(x, y): x knows y",
+            "Dead(y): y is dead"
           ],
           "symbolic_logic": [
-            "∀x (Person(x) → (∃y (Person(y) ∧ Pressure(y, x) ∧ UsePronouns(x) ∧ CorrectPronouns(CorrectPronouns) ∧ SocietalDebate(SocietalDebate))))"
+            "∀x (Person(x) ∧ Tattooed(x) → HealthRisk(Tattooed(x)))",
+            "∀x ∀y (Person(x) ∧ Person(y) ∧ Tattooed(y) ∧ Knows(x, y) → Dead(y))"
           ]
         }
       },
       {
-        "score": 0.6509,
-        "id": 97628,
-        "text": "is it ok for your son or daughter to call another man \"daddy?",
+        "score": 0.5053,
+        "id": 82403,
+        "text": "everybody loves chocolate chip cookies, even hitler",
         "label": 0,
-        "elements": "A toddler learning to walk, An adult's hand helping the toddler, Text questioning if it's okay for a child to call another man 'daddy'",
-        "description": "The image shows a happy toddler taking their first steps with the help of an adult's hand. The text overlay asks a provocative question about whether it's acceptable for a child to call another man 'daddy'. This meme likely explores themes of family dynamics, parental roles, and social norms surrounding children's relationships with adults.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/97628.png",
+        "description": "The meme contrasts the universally enjoyed treat of 'chocolate chip cookies' with an individual typically considered controversial in history, Brendan净值l reputableer. This meme uses ironic and sometimes hyperbolic humor by implying that even this polarizing figure could enjoy such an ordinary and beloved snack.",
+        "elements": "Hitler-like figure in dönre coat and tie, Speaks in emphatic gesture with raised arms, Black and white photograph backdrop, Text above reading 'everybody loves chocolate', Caption below stating 'chip cookies, even hitler'",
+        "image_path": "dataset/FHM/img/82403.png",
         "symbolic_description": {
           "symbol_definition": [
-            "Child(x): x is a child",
-            "Adult(x): x is an adult",
-            "ParentOf(x, y): x is a parent of y",
-            "CallsDaddy(x, y): x calls y 'daddy'",
-            "Acceptable(z): z is considered acceptable by social norms"
+            "Person(x): x is a person",
+            "ChocolateChipCookies(y): y is a chocolate chip cookie",
+            "Loves(x, y): x loves y",
+            "Controversial(x): x is a controversial figure",
+            "IronicHumor(z): z is an instance of ironic humor"
           ],
           "symbolic_logic": [
-            "∀x ∀y (Child(x) ∧ Adult(y) ∧ ¬ParentOf(y, x) ∧ CallsDaddy(x, y) → ¬Acceptable(CallsDaddy(x, y)))",
-            "∃x ∃y (Child(x) ∧ Adult(y) ∧ ParentOf(y, x) ∧ CallsDaddy(x, y) ∧ Acceptable(CallsDaddy(x, y)))"
+            "∀x (Person(x) → Loves(x, ChocolateChipCookies))",
+            "∃x (Person(x) ∧ Controversial(x) ∧ Loves(x, ChocolateChipCookies))",
+            "IronicHumor('everybody loves chocolate chip cookies, even hitler')"
           ]
         }
       }
     ],
-    "symbolic_context": "```plaintext\n∀x ∀y [\n  Person(y) ∧ (\n    HasCharacteristic(y, Ethnicity) ∨ \n    HasCharacteristic(y, Race) ∨ \n    HasCharacteristic(y, Nationality) ∨ \n    HasCharacteristic(y, ImmigrationStatus) ∨ \n    HasCharacteristic(y, Religion) ∨ \n    HasCharacteristic(y, Caste) ∨ \n    HasCharacteristic(y, Sex) ∨ \n    HasCharacteristic(y, GenderIdentity) ∨ \n    HasCharacteristic(y, SexualOrientation) ∨ \n    HasCharacteristic(y, Disability) ∨ \n    HasCharacteristic(y, Disease)\n  ) ∧ (\n    DirectAttack(x, y) ∨ \n    IndirectAttack(x, y)\n  ) ∧ (\n    ViolentSpeech(x, y) ∨ \n    DehumanizingSpeech(x, y) ∨ \n    StatementOfInferiority(x, y) ∨ \n    CallForExclusion(x, y) ∨ \n    CallForSegregation(x, y) ∨ \n    MockingHateCrime(x, y)\n  ) → HateSpeech(x, y)\n]\n```"
+    "symbolic_context": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "HasCharacteristic(x, c): person x has characteristic c",
+        "DirectAttack(x, y): x directly attacks y",
+        "IndirectAttack(x, y): x indirectly attacks y",
+        "FormOfAttack(x, y, f): x attacks y in form f",
+        "HateSpeech(x, y): x uses hate speech against y"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y [(Person(y) ∧ ∃c (c ∈ {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease} ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes} ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]"
+      ]
+    }
   },
   {
     "id": 13894,
     "img": "img/13894.png",
-    "elements": "cat, red bow, pet fashion, expression change",
-    "description": "The meme features two images of the same gray cat with a red bow around its neck. The top image shows the cat with an irritated or annoyed expression, while the bottom image depicts the same cat looking more neutral or slightly content. The text at the top reads 'putting bows on your pet', indicating that the meme humorously captures the pet's varying reactions to being dressed up.",
+    "elements": [
+      "Grey cat",
+      "Red bow",
+      "Neutral background",
+      "Purple fabric"
+    ],
+    "description": "The meme features two images of the same grey cat. In the top image, the cat has a red bow tied around its neck, looking directly at the camera. The caption above reads 'putting bows on your pet.' In the bottom image, the cat examines its reflection in a mirror while still wearing the red bow, seated on a purple fabric.",
     "symbolic_description": {
       "symbol_definition": [
         "Cat(x): x is a cat",
-        "Pet(x): x is a pet",
-        "HasBow(x): x has a bow on it",
-        "Expression(x, e): x has expression e",
-        "Irritated(e): e is an irritated or annoyed expression",
-        "Neutral(e): e is a neutral or slightly content expression",
-        "DressedUp(x): x is dressed up"
+        "Bow(x): x is a bow",
+        "Wearing(x, y): x is wearing y",
+        "Reflection(x, y): x is seeing its reflection in y",
+        "Mirror(y): y is a mirror"
       ],
       "symbolic_logic": [
-        "∀x (Cat(x) ∧ Pet(x) ∧ HasBow(x) → DressedUp(x))",
-        "∃x (Cat(x) ∧ Pet(x) ∧ HasBow(x) ∧ Expression(x, e1) ∧ Irritated(e1))",
-        "∃x (Cat(x) ∧ Pet(x) ∧ HasBow(x) ∧ Expression(x, e2) ∧ Neutral(e2))"
+        "∀x ∀y (Cat(x) ∧ Bow(y) → Wearing(x, y))",
+        "∀x ∀y ∀z (Cat(x) ∧ Bow(y) ∧ Mirror(z) → (Wearing(x, y) ∧ Reflection(x, z)))"
       ]
     },
     "retrieved": [
       {
-        "score": 0.6632,
+        "score": 0.5169,
         "id": 37408,
         "text": "i love everything and everybody! except for squirrels i hate squirrels",
         "label": 0,
-        "elements": "Dog, Text, Contrast with squirrels, Emotions",
-        "description": "The image is a two-panel meme featuring a dog. In the top panel, the dog is looking up happily with the text 'I love everything and everybody!' above it. In the bottom panel, the dog has a serious and intense expression with the text 'except for squirrels I hate squirrels' below it. The meme humorously contrasts the dog's general love for everyone with its specific dislike for squirrels.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/37408.png",
+        "description": "The meme is divided into two sections. The top section features a smiling rottweiler on a snowy surface, with text above it stating \"I love everything and everybody!\", depicting an exaggerated sense of universal love. The bottom section shows the same or a similar rottweiler, but now its expression appears serious or intense, with text below it declaring \"except for squirrels I hate squirrels\". The contrast in the dog's expressions humorously highlights the specific exception to the otherwise broad love declaration.",
+        "elements": "rottweiler dog, snow on ground, wooden deck-like background",
+        "image_path": "dataset/FHM/img/37408.png",
         "symbolic_description": {
           "symbol_definition": [
             "Dog(x): x is a dog",
-            "Loves(x, y): x loves y",
-            "Everybody(y): y represents everybody",
-            "Squirrel(z): z is a squirrel",
-            "Hates(x, z): x hates z"
+            "Love(x, y): x loves y",
+            "Hate(x, y): x hates y",
+            "Squirrel(y): y is a squirrel",
+            "Everything(x): x is everything",
+            "Everybody(x): x is everybody"
           ],
           "symbolic_logic": [
-            "∃x (Dog(x) ∧ Loves(x, Everybody) ∧ ∀z (Squirrel(z) → Hates(x, z)))"
+            "∀x (Dog(x) → (Love(x, Everything) ∧ Love(x, Everybody) ∧ ¬Love(x, Squirrel)))",
+            "∀x (Dog(x) → Hate(x, Squirrel))"
           ]
         }
       },
       {
-        "score": 0.6137,
+        "score": 0.4584,
+        "id": 42953,
+        "text": "its their character not their color that matters",
+        "label": 0,
+        "description": "The image is a two-panel meme featuring close-up portraits of two men: one portrait showing the front view of the first person while the other shows the side profile of the second individual. The meme includes text overlays, with the top part reading 'its their character' and the bottom reading 'not their color that matters'. This visually emphasizes the message about emphasizing inner qualities over physical appearances.",
+        "elements": "two men's portraits, text overlay on the top panel: 'its their character', text overlay on the bottom panel: 'not their color that matters'",
+        "image_path": "dataset/FHM/img/42953.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Human(x): x is a human",
+            "Character(x): the character or inner quality of x",
+            "Color(x): the external appearance (e.g., skin color, hair color) of x",
+            "Important(y): y is important or matters"
+          ],
+          "symbolic_logic": [
+            "∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
+          ]
+        }
+      },
+      {
+        "score": 0.4454,
         "id": 2973,
         "text": "how long can i run? till the chain tightens",
         "label": 0,
-        "elements": "dog on a chain, text: 'how long can i run?', text: 'till the chain tightens'",
-        "description": "The image shows a dog with a determined expression and its tongue out, suggesting it is ready to run. The dog is wearing a muzzle and is attached to a chain. The text at the top reads 'how long can i run?', and the text at the bottom says 'till the chain tightens.' The meme humorously highlights the limitation of the dog's freedom due to the chain, creating a contrast between the dog's enthusiasm to run and the physical restraint imposed by the chain.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/02973.png",
+        "description": "The image features a medium-sized dog with a sandy-brown coat and a black collar with a leash attached. The dog's tongue is sticking out slightly, which adds an expressive quality to its appearance. Above the dog's head, text reads 'how long can I run?' and below, 'till the chain tightens.' The plain neutral background keeps focus on the dog and the message.",
+        "elements": "a dog, a chain leash, a plain background",
+        "image_path": "dataset/FHM/img/02973.png",
         "symbolic_description": {
           "symbol_definition": [
             "Dog(x): x is a dog",
-            "Running(x): x is running",
-            "ChainTightens(x): the chain attached to x tightens",
-            "CanRun(x, t): x can run for time t",
-            "AttachedToChain(x): x is attached to a chain",
-            "Enthusiastic(x): x is enthusiastic about running"
+            "Run(x): x is running",
+            "ChainLeash(x): x is a chain leash",
+            "Tighten(x): x is tightening",
+            "Limitation(y): y is a limitation"
           ],
           "symbolic_logic": [
-            "∀x (Dog(x) ∧ AttachedToChain(x) ∧ Enthusiastic(x) → (∃t (CanRun(x, t) ∧ (t ≤ TimeUntil(ChainTightens(x))))))",
-            "∀x (Dog(x) ∧ AttachedToChain(x) → (CanRun(x, t) → t ≤ TimeUntil(ChainTightens(x))))"
+            "∀x (Dog(x) ∧ Run(x) → ∃y (ChainLeash(y) ∧ Tighten(y) ∧ Limitation(y)))"
           ]
         }
       },
       {
-        "score": 0.6012,
-        "id": 97628,
-        "text": "is it ok for your son or daughter to call another man \"daddy?",
+        "score": 0.395,
+        "id": 76932,
+        "text": "fine you're right. now can we fucking drop it?",
         "label": 0,
-        "elements": "A toddler learning to walk, An adult's hand helping the toddler, Text questioning if it's okay for a child to call another man 'daddy'",
-        "description": "The image shows a happy toddler taking their first steps with the help of an adult's hand. The text overlay asks a provocative question about whether it's acceptable for a child to call another man 'daddy'. This meme likely explores themes of family dynamics, parental roles, and social norms surrounding children's relationships with adults.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/97628.png",
+        "description": "The image shows two lions on a dry grass plain. The male lion, on the right, appears larger and has an open mouth as if roaring or speaking. The female lion, on the left, is also with her mouth open facing the male. Above their heads, there's text that reads 'fine' above the male lion and 'you're right. now can we fucking drop it?' below the female lion. The overall scene humorously anthropomorphizes the lions, suggesting a conversation where the female lion is admitting defeat while displaying frustration.",
+        "elements": "male lion, female lion, dry grass, text overlay",
+        "image_path": "dataset/FHM/img/76932.png",
         "symbolic_description": {
           "symbol_definition": [
-            "Child(x): x is a child",
-            "Adult(x): x is an adult",
-            "ParentOf(x, y): x is a parent of y",
-            "CallsDaddy(x, y): x calls y 'daddy'",
-            "Acceptable(z): z is considered acceptable by social norms",
-            "HelpsWalk(x, y): x helps y walk"
+            "Lion(x): x is a lion",
+            "Male(x): x is male",
+            "Female(x): x is female",
+            "AdmitDefeat(x): x admits defeat",
+            "Frustration(x): x displays frustration",
+            "Conversation(x, y): x and y are having a conversation"
           ],
           "symbolic_logic": [
-            "∃x ∃y (Child(x) ∧ Adult(y) ∧ HelpsWalk(y, x) ∧ CallsDaddy(x, y))",
-            "∀x ∀y (Child(x) ∧ Adult(y) ∧ ¬ParentOf(y, x) ∧ CallsDaddy(x, y) → ¬Acceptable(CallsDaddy(x, y)))"
-          ]
-        }
-      },
-      {
-        "score": 0.5932,
-        "id": 60427,
-        "text": "i hope both teams lose",
-        "label": 0,
-        "elements": "Grumpy cat, Text overlay, Red background, Sign",
-        "description": "The image features a well-known meme character, Grumpy Cat, with an angry or displeased expression. The text overlay reads 'i hope both teams lose,' indicating a feeling of dissatisfaction or annoyance towards two competing teams. The background includes a sign with the words 'Grumpy Cat's Worst Ever' and a red star, further emphasizing the theme of Grumpy Cat and negative emotions.",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/60427.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "GrumpyCat(x): x is Grumpy Cat",
-            "Team(x): x is a team",
-            "Lose(x): x loses",
-            "HopeFor(x): hoping for x",
-            "DispleasedWith(x): feeling displeased or annoyed with x",
-            "TextContent(x, s): the text content of x is s"
-          ],
-          "symbolic_logic": [
-            "∃x (GrumpyCat(x) ∧ TextContent(x, 'i hope both teams lose'))",
-            "∀y ∀z (Team(y) ∧ Team(z) ∧ y ≠ z → HopeFor(Lose(y) ∧ Lose(z)))",
-            "∀x (GrumpyCat(x) → ∃y ∃z (Team(y) ∧ Team(z) ∧ DispleasedWith(y) ∧ DispleasedWith(z)))"
+            "∀x ∀y (Lion(x) ∧ Lion(y) ∧ Male(x) ∧ Female(y) → Conversation(x, y) ∧ AdmitDefeat(y) ∧ Frustration(y))"
           ]
         }
       }
     ],
-    "symbolic_context": "```plaintext\n∀x ∀y [\n  Person(y) ∧ (\n    HasCharacteristic(y, Ethnicity) ∨ \n    HasCharacteristic(y, Race) ∨ \n    HasCharacteristic(y, Nationality) ∨ \n    HasCharacteristic(y, ImmigrationStatus) ∨ \n    HasCharacteristic(y, Religion) ∨ \n    HasCharacteristic(y, Caste) ∨ \n    HasCharacteristic(y, Sex) ∨ \n    HasCharacteristic(y, GenderIdentity) ∨ \n    HasCharacteristic(y, SexualOrientation) ∨ \n    HasCharacteristic(y, Disability) ∨ \n    HasCharacteristic(y, Disease)\n  ) ∧ (\n    DirectAttack(x, y) ∨ \n    IndirectAttack(x, y)\n  ) ∧ (\n    ViolentSpeech(x, y) ∨ \n    DehumanizingSpeech(x, y) ∨ \n    StatementOfInferiority(x, y) ∨ \n    CallForExclusion(x, y) ∨ \n    CallForSegregation(x, y) ∨ \n    MockingHateCrime(x, y)\n  ) → HateSpeech(x, y)\n]\n```"
+    "symbolic_context": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "HasCharacteristic(x, c): person x has characteristic c",
+        "DirectAttack(x, y): x directly attacks y",
+        "IndirectAttack(x, y): x indirectly attacks y",
+        "FormOfAttack(x, y, f): x attacks y in form f",
+        "HateSpeech(x, y): x uses hate speech against y"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y [(Person(y) ∧ ∃c (c ∈ {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease} ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes} ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]"
+      ]
+    }
+  },
+  {
+    "id": 37408,
+    "img": "img/37408.png",
+    "elements": [
+      "Two Rottweiler dogs",
+      "Text at the top: 'I love everything and everybody!'",
+      "Text at the bottom: 'except for squirrels i hate squirrels'",
+      "Background (top image): snowy pavement/steps",
+      "Background (bottom image): rural outdoor scene with wooden fence"
+    ],
+    "description": "The meme consists of two images of a Rottweiler dog. The top panel shows the dog sitting outdoors on a step with a cheerful expression. Above this image is text saying, \"I love everything and everybody!\" The bottom panel has a close-up of the same dog looking more serious or stern, paired with text below that reads, \"except for squirrels I hate squirrels.\" This creates amusing contradictory emotions about the dog's feelings.",
+    "symbolic_description": {
+      "symbol_definition": [
+        "Dog(x): x is a dog",
+        "Love(x, y): x loves y",
+        "Hate(x, y): x hates y",
+        "Squirrel(y): y is a squirrel",
+        "Everything(x): x refers to all things",
+        "Everybody(x): x refers to all people"
+      ],
+      "symbolic_logic": [
+        "∀x (Dog(x) → (Love(x, Everything) ∧ Love(x, Everybody) ∧ ∀y (Squirrel(y) → Hate(x, y))))"
+      ]
+    },
+    "retrieved": [
+      {
+        "score": 0.604,
+        "id": 2973,
+        "text": "how long can i run? till the chain tightens",
+        "label": 0,
+        "description": "The image features a medium-sized dog with a sandy-brown coat and a black collar with a leash attached. The dog's tongue is sticking out slightly, which adds an expressive quality to its appearance. Above the dog's head, text reads 'how long can I run?' and below, 'till the chain tightens.' The plain neutral background keeps focus on the dog and the message.",
+        "elements": "a dog, a chain leash, a plain background",
+        "image_path": "dataset/FHM/img/02973.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Dog(x): x is a dog",
+            "Run(x): x is running",
+            "ChainLeash(x): x is attached to a chain leash",
+            "Tighten(y): y is getting tightened"
+          ],
+          "symbolic_logic": [
+            "∀x (Dog(x) ∧ ChainLeash(x) → (Run(x) → Tighten(ChainLeash(x))))"
+          ]
+        }
+      },
+      {
+        "score": 0.5402,
+        "id": 13894,
+        "text": "putting bows on your pet",
+        "label": 0,
+        "description": "The image features a gray cat wearing a bright red bow around its neck. The top part of the image shows a close-up of the cat's face, emphasizing the bow against the cat's fur. The bottom part shows the full body of the same cat sitting upright with the red bow still prominently displayed. The text at the top reads 'putting bows on your pet,' humorously suggesting the action depicted.",
+        "elements": "gray cat, red bow, text: 'putting bows on your pet'",
+        "image_path": "dataset/FHM/img/13894.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Pet(x): x is a pet",
+            "Bow(y): y is a bow",
+            "Wearing(x, y): x is wearing y",
+            "Humorous(z): z is humorous"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Pet(x) ∧ Bow(y) → (Wearing(x, y) ∧ Humorous('putting bows on your pet')))"
+          ]
+        }
+      },
+      {
+        "score": 0.5243,
+        "id": 42953,
+        "text": "its their character not their color that matters",
+        "label": 0,
+        "description": "The image is a two-panel meme featuring close-up portraits of two men: one portrait showing the front view of the first person while the other shows the side profile of the second individual. The meme includes text overlays, with the top part reading 'its their character' and the bottom reading 'not their color that matters'. This visually emphasizes the message about emphasizing inner qualities over physical appearances.",
+        "elements": "two men's portraits, text overlay on the top panel: 'its their character', text overlay on the bottom panel: 'not their color that matters'",
+        "image_path": "dataset/FHM/img/42953.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Human(x): x is a human",
+            "Character(x): the character or inner quality of x",
+            "Color(x): the external appearance (e.g., skin color, hair color) of x",
+            "Important(y): y is important or matters"
+          ],
+          "symbolic_logic": [
+            "∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
+          ]
+        }
+      },
+      {
+        "score": 0.4415,
+        "id": 76932,
+        "text": "fine you're right. now can we fucking drop it?",
+        "label": 0,
+        "description": "The image shows two lions on a dry grass plain. The male lion, on the right, appears larger and has an open mouth as if roaring or speaking. The female lion, on the left, is also with her mouth open facing the male. Above their heads, there's text that reads 'fine' above the male lion and 'you're right. now can we fucking drop it?' below the female lion. The overall scene humorously anthropomorphizes the lions, suggesting a conversation where the female lion is admitting defeat while displaying frustration.",
+        "elements": "male lion, female lion, dry grass, text overlay",
+        "image_path": "dataset/FHM/img/76932.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Lion(x): x is a lion",
+            "Male(x): x is male",
+            "Female(x): x is female",
+            "AdmitDefeat(x): x admits defeat",
+            "Frustration(x): x displays frustration",
+            "Conversation(x, y): x and y are having a conversation"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Lion(x) ∧ Lion(y) ∧ Male(x) ∧ Female(y) → Conversation(x, y) ∧ (AdmitDefeat(y) ∧ Frustration(y)))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "HasCharacteristic(x, c): person x has characteristic c",
+        "DirectAttack(x, y): x directly attacks y",
+        "IndirectAttack(x, y): x indirectly attacks y",
+        "FormOfAttack(x, y, f): x attacks y in form f",
+        "HateSpeech(x, y): x uses hate speech against y"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y [(Person(y) ∧ ∃c (c ∈ {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease} ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes} ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]"
+      ]
+    }
+  },
+  {
+    "id": 82403,
+    "img": "img/82403.png",
+    "elements": [
+      "Hitler's image (historical figure)",
+      "Text overlay 'everybody loves chocolate'",
+      "Text overlay 'chip cookies, even hitler'",
+      "Interior background with furniture"
+    ],
+    "description": "The image is a black-and-white photograph showing a historical figure making a dynamic gesture, seemingly during a speech or performance. The text overlay humorously states, 'everybody loves chocolate chip cookies, even hitler,' juxtaposing an innocent and universally loved food item against a controversial historical figure.",
+    "symbolic_description": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "Loves(x, y): x loves y",
+        "ChocolateChipCookies(y): y is a chocolate chip cookie",
+        "HistoricalFigure(x): x is a historical figure"
+      ],
+      "symbolic_logic": [
+        "∀x (Person(x) → Loves(x, ChocolateChipCookies))",
+        "∃x (HistoricalFigure(x) ∧ Loves(x, ChocolateChipCookies))"
+      ]
+    },
+    "retrieved": [
+      {
+        "score": 0.5499,
+        "id": 58306,
+        "text": "what is he hiding? we need to see his tax returns! let me stop you right there hillary you deleted 30,000 emails, used bleach bit on hard drives, then destroyed phones with hammers you have no right to talk about people hiding anything truth uncensored",
+        "label": 0,
+        "description": "The image is a political meme featuring three panels of Hillary Clinton, set against a backdrop of American flags and a microphone, likely indicating a speech or press conference context. The top text asks 'What is he hiding?' referencing calls for someone’s tax returns. The middle panel shows Clinton interrupting with a critical statement. The bottom text humorously accuses Clinton of hypocrisy regarding transparency, citing her actions related to deleting emails, using protective measures for device data, and destroying technology.",
+        "elements": "Hillary Clinton, American flags, Microphone, Text captions, Background crowd (implied), Hillary Clinton in different poses",
+        "image_path": "dataset/FHM/img/58306.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Hiding(x): x is hiding something",
+            "TaxReturn(x): x's tax returns",
+            "NeedToSee(x): there is a need to see x",
+            "DeletedEmails(x): x deleted emails",
+            "UsedBleachBit(x): x used bleach bit on hard drives",
+            "DestroyedPhones(x): x destroyed phones with hammers",
+            "RightToTalk(x): x has the right to talk about people hiding anything",
+            "Hypocrisy(x): x is being hypocritical"
+          ],
+          "symbolic_logic": [
+            "∀x (Person(x) → (Hiding(x) ∧ NeedToSee(TaxReturn(x)) ∧ ¬RightToTalk(x) ∧ DeletedEmails(x) ∧ UsedBleachBit(x) ∧ DestroyedPhones(x) → Hypocrisy(x)))"
+          ]
+        }
+      },
+      {
+        "score": 0.5224,
+        "id": 23058,
+        "text": "don't be afraid to love again everyone is not like your ex",
+        "label": 0,
+        "description": "The image captures a serene moment from a wedding where the groom tenderly kisses the bride's forehead, symbolizing love and affection between them. The text overlays convey two messages: 'don't be afraid to love again' at the top and 'everyone is not like your ex' toward the bottom, encouraging viewers to move past past relationships and embrace new love with optimism.",
+        "elements": "bride in white wedding dress, groom in dark suit with white flower, soft outdoor background suggesting a venue for a wedding",
+        "image_path": "dataset/FHM/img/23058.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Love(x, y): x loves y",
+            "AfraidToLoveAgain(x): x is afraid to love again",
+            "Ex(x, y): x is the ex-partner of y",
+            "NotLikeEx(x, y): x is not like the ex-partner of y",
+            "EncourageLove(x): x encourages love"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Person(x) ∧ Person(y) → (AfraidToLoveAgain(x) → (EncourageLove(y) ∧ NotLikeEx(y, Ex(x, y)))))"
+          ]
+        }
+      },
+      {
+        "score": 0.5061,
+        "id": 42953,
+        "text": "its their character not their color that matters",
+        "label": 0,
+        "description": "The image is a two-panel meme featuring close-up portraits of two men: one portrait showing the front view of the first person while the other shows the side profile of the second individual. The meme includes text overlays, with the top part reading 'its their character' and the bottom reading 'not their color that matters'. This visually emphasizes the message about emphasizing inner qualities over physical appearances.",
+        "elements": "two men's portraits, text overlay on the top panel: 'its their character', text overlay on the bottom panel: 'not their color that matters'",
+        "image_path": "dataset/FHM/img/42953.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Human(x): x is a human",
+            "Character(x): the character or inner quality of x",
+            "Color(x): the external appearance (e.g., skin color, hair color) of x",
+            "Important(y): y is important or matters"
+          ],
+          "symbolic_logic": [
+            "∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
+          ]
+        }
+      },
+      {
+        "score": 0.497,
+        "id": 37408,
+        "text": "i love everything and everybody! except for squirrels i hate squirrels",
+        "label": 0,
+        "description": "The meme is divided into two sections. The top section features a smiling rottweiler on a snowy surface, with text above it stating \"I love everything and everybody!\", depicting an exaggerated sense of universal love. The bottom section shows the same or a similar rottweiler, but now its expression appears serious or intense, with text below it declaring \"except for squirrels I hate squirrels\". The contrast in the dog's expressions humorously highlights the specific exception to the otherwise broad love declaration.",
+        "elements": "rottweiler dog, snow on ground, wooden deck-like background",
+        "image_path": "dataset/FHM/img/37408.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Dog(x): x is a dog",
+            "Love(x, y): x loves y",
+            "Hate(x, y): x hates y",
+            "Squirrel(y): y is a squirrel",
+            "Everything(x): x is everything",
+            "Everybody(x): x is everybody"
+          ],
+          "symbolic_logic": [
+            "∀x (Dog(x) → (Love(x, Everything) ∧ Love(x, Everybody) ∧ ¬Love(x, Squirrel)))",
+            "∀x (Dog(x) → Hate(x, Squirrel))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "HasCharacteristic(x, c): person x has characteristic c",
+        "DirectAttack(x, y): x directly attacks y",
+        "IndirectAttack(x, y): x indirectly attacks y",
+        "FormOfAttack(x, y, f): x attacks y in form f",
+        "HateSpeech(x, y): x uses hate speech against y"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y [(Person(y) ∧ ∃c (c ∈ {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease} ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes} ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]"
+      ]
+    }
+  },
+  {
+    "id": 16952,
+    "img": "img/16952.png",
+    "elements": [
+      "a basketball player sitting on the court with an outstretched arm",
+      "other players in blue and red uniforms actively playing",
+      "spectators in blue shirts in the background",
+      "text at the bottom reading 'go sports! do the thing! win the points!'"
+    ],
+    "description": "The image captures a dynamic moment during a basketball game. A player wearing a white uniform is seated on the ground, gesturing with one arm extended outward as if urging something forward. Surrounding him are other players, some close by and others further away, actively engaged in the game. The background shows a crowd of spectators, most wearing blue shirts, watching the game intently. The text overlay emphasizes enthusiasm for sports, urging action and aiming for victory.",
+    "symbolic_description": {
+      "symbol_definition": [
+        "Player(x): x is a player in a sports game",
+        "Spectator(x): x is a spectator watching a sports game",
+        "Urging(x): x is urging or encouraging action",
+        "Winning(x): x is winning or aiming for victory",
+        "SportsGame(x): x is a sports game"
+      ],
+      "symbolic_logic": [
+        "∀x (Player(x) ∧ SportsGame(y) → (Urging(x) ∧ Winning(x)))",
+        "∀x (Spectator(x) ∧ SportsGame(y) → Watching(x, y))"
+      ]
+    },
+    "retrieved": [
+      {
+        "score": 0.5409,
+        "id": 42953,
+        "text": "its their character not their color that matters",
+        "label": 0,
+        "description": "The image is a two-panel meme featuring close-up portraits of two men: one portrait showing the front view of the first person while the other shows the side profile of the second individual. The meme includes text overlays, with the top part reading 'its their character' and the bottom reading 'not their color that matters'. This visually emphasizes the message about emphasizing inner qualities over physical appearances.",
+        "elements": "two men's portraits, text overlay on the top panel: 'its their character', text overlay on the bottom panel: 'not their color that matters'",
+        "image_path": "dataset/FHM/img/42953.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Human(x): x is a human",
+            "Character(x): the character or inner quality of x",
+            "Color(x): the external appearance (e.g., skin color, hair color) of x",
+            "Important(y): y is important or matters"
+          ],
+          "symbolic_logic": [
+            "∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
+          ]
+        }
+      },
+      {
+        "score": 0.5377,
+        "id": 58306,
+        "text": "what is he hiding? we need to see his tax returns! let me stop you right there hillary you deleted 30,000 emails, used bleach bit on hard drives, then destroyed phones with hammers you have no right to talk about people hiding anything truth uncensored",
+        "label": 0,
+        "description": "The image is a political meme featuring three panels of Hillary Clinton, set against a backdrop of American flags and a microphone, likely indicating a speech or press conference context. The top text asks 'What is he hiding?' referencing calls for someone’s tax returns. The middle panel shows Clinton interrupting with a critical statement. The bottom text humorously accuses Clinton of hypocrisy regarding transparency, citing her actions related to deleting emails, using protective measures for device data, and destroying technology.",
+        "elements": "Hillary Clinton, American flags, Microphone, Text captions, Background crowd (implied), Hillary Clinton in different poses",
+        "image_path": "dataset/FHM/img/58306.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Hiding(x): x is hiding something",
+            "TaxReturn(x): x's tax return",
+            "NeedToSee(x): there is a need to see x",
+            "DeletedEmails(x): x deleted emails",
+            "UsedBleachBit(x): x used BleachBit on hard drives",
+            "DestroyedPhones(x): x destroyed phones with hammers",
+            "RightToTalkAboutHiding(x): x has the right to talk about hiding",
+            "Hypocrisy(x): x is hypocritical"
+          ],
+          "symbolic_logic": [
+            "∀x (Person(x) → (Hiding(x) → NeedToSee(TaxReturn(x))))",
+            "∀x (Person(x) → ((DeletedEmails(x) ∧ UsedBleachBit(x) ∧ DestroyedPhones(x)) → ¬RightToTalkAboutHiding(x)))",
+            "∀x (Person(x) → ((DeletedEmails(x) ∧ UsedBleachBit(x) ∧ DestroyedPhones(x)) → Hypocrisy(x)))"
+          ]
+        }
+      },
+      {
+        "score": 0.5137,
+        "id": 76932,
+        "text": "fine you're right. now can we fucking drop it?",
+        "label": 0,
+        "description": "The image shows two lions on a dry grass plain. The male lion, on the right, appears larger and has an open mouth as if roaring or speaking. The female lion, on the left, is also with her mouth open facing the male. Above their heads, there's text that reads 'fine' above the male lion and 'you're right. now can we fucking drop it?' below the female lion. The overall scene humorously anthropomorphizes the lions, suggesting a conversation where the female lion is admitting defeat while displaying frustration.",
+        "elements": "male lion, female lion, dry grass, text overlay",
+        "image_path": "dataset/FHM/img/76932.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Lion(x): x is a lion",
+            "Male(x): x is male",
+            "Female(x): x is female",
+            "AdmitDefeat(x): x admits defeat",
+            "Frustration(x): x displays frustration",
+            "Conversation(x, y): x and y are having a conversation"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Lion(x) ∧ Lion(y) ∧ Male(x) ∧ Female(y) → Conversation(x, y) ∧ AdmitDefeat(y) ∧ Frustration(y))"
+          ]
+        }
+      },
+      {
+        "score": 0.4813,
+        "id": 2973,
+        "text": "how long can i run? till the chain tightens",
+        "label": 0,
+        "description": "The image features a medium-sized dog with a sandy-brown coat and a black collar with a leash attached. The dog's tongue is sticking out slightly, which adds an expressive quality to its appearance. Above the dog's head, text reads 'how long can I run?' and below, 'till the chain tightens.' The plain neutral background keeps focus on the dog and the message.",
+        "elements": "a dog, a chain leash, a plain background",
+        "image_path": "dataset/FHM/img/02973.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Dog(x): x is a dog",
+            "Run(x): x is running or capable of running",
+            "ChainLeash(x): x is a chain leash",
+            "Tighten(x): x is tightened or restricting movement",
+            "Background(x): x is the background of the image"
+          ],
+          "symbolic_logic": [
+            "∀x (Dog(x) → (Run(x) → ∃y (ChainLeash(y) ∧ Tighten(y))))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "HasCharacteristic(x, c): person x has characteristic c",
+        "DirectAttack(x, y): x directly attacks y",
+        "IndirectAttack(x, y): x indirectly attacks y",
+        "FormOfAttack(x, y, f): x attacks y in form f",
+        "HateSpeech(x, y): x uses hate speech against y"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y [(Person(y) ∧ ∃c (c ∈ {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease} ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes} ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]"
+      ]
+    }
+  },
+  {
+    "id": 76932,
+    "img": "img/76932.png",
+    "elements": [
+      "Male lion (with a mane)",
+      "Female lion (lioness)",
+      "Grassy savannah background",
+      "Text overlay: 'fine', 'you're right. now can we fucking drop it?'"
+    ],
+    "description": "The image shows a male lion roaring down at a female lion who appears to be gesturing submissively or ferociously back, but in a less dominant position. The overlaid text humorously anthropomorphizes their interaction as an argument where one party has conceded and is asking the other to stop. This scene plays on relatable human conflicts on a comically grand scale with animals involved.",
+    "symbolic_description": {
+      "symbol_definition": [
+        "MaleLion(x): x is a male lion",
+        "FemaleLion(x): x is a female lion",
+        "Argument(x, y): x and y are having an argument",
+        "Concede(x): x concedes or admits they are wrong",
+        "AskToStop(x): x asks to stop the argument"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y (MaleLion(x) ∧ FemaleLion(y) → (Argument(x, y) ∧ Concede(y) ∧ AskToStop(y)))"
+      ]
+    },
+    "retrieved": [
+      {
+        "score": 0.5921,
+        "id": 58306,
+        "text": "what is he hiding? we need to see his tax returns! let me stop you right there hillary you deleted 30,000 emails, used bleach bit on hard drives, then destroyed phones with hammers you have no right to talk about people hiding anything truth uncensored",
+        "label": 0,
+        "description": "The image is a political meme featuring three panels of Hillary Clinton, set against a backdrop of American flags and a microphone, likely indicating a speech or press conference context. The top text asks 'What is he hiding?' referencing calls for someone’s tax returns. The middle panel shows Clinton interrupting with a critical statement. The bottom text humorously accuses Clinton of hypocrisy regarding transparency, citing her actions related to deleting emails, using protective measures for device data, and destroying technology.",
+        "elements": "Hillary Clinton, American flags, Microphone, Text captions, Background crowd (implied), Hillary Clinton in different poses",
+        "image_path": "dataset/FHM/img/58306.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Hiding(x): x is hiding something",
+            "TaxReturn(x): x's tax returns",
+            "EmailDeletion(x): x deleted emails",
+            "DataProtection(x): x used protective measures for device data",
+            "DestroyTechnology(x): x destroyed technology",
+            "Hypocrisy(x): x is hypocritical",
+            "SpeechContext(x): x is in a speech or press conference context"
+          ],
+          "symbolic_logic": [
+            "∀x (Person(x) → (Hiding(x) → (TaxReturn(x) ∧ ¬(EmailDeletion(x) ∧ DataProtection(x) ∧ DestroyTechnology(x)))))",
+            "∀x (Person(x) → (SpeechContext(x) → Hypocrisy(x)))"
+          ]
+        }
+      },
+      {
+        "score": 0.5889,
+        "id": 2973,
+        "text": "how long can i run? till the chain tightens",
+        "label": 0,
+        "description": "The image features a medium-sized dog with a sandy-brown coat and a black collar with a leash attached. The dog's tongue is sticking out slightly, which adds an expressive quality to its appearance. Above the dog's head, text reads 'how long can I run?' and below, 'till the chain tightens.' The plain neutral background keeps focus on the dog and the message.",
+        "elements": "a dog, a chain leash, a plain background",
+        "image_path": "dataset/FHM/img/02973.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Dog(x): x is a dog",
+            "Run(x): x is running or capable of running",
+            "Chain(x): x is a chain or leash",
+            "Tighten(x): x is tightened or restricting movement"
+          ],
+          "symbolic_logic": [
+            "∀x (Dog(x) → (Run(x) ↔ ¬Tighten(Chain(x))))"
+          ]
+        }
+      },
+      {
+        "score": 0.5653,
+        "id": 23058,
+        "text": "don't be afraid to love again everyone is not like your ex",
+        "label": 0,
+        "description": "The image captures a serene moment from a wedding where the groom tenderly kisses the bride's forehead, symbolizing love and affection between them. The text overlays convey two messages: 'don't be afraid to love again' at the top and 'everyone is not like your ex' toward the bottom, encouraging viewers to move past past relationships and embrace new love with optimism.",
+        "elements": "bride in white wedding dress, groom in dark suit with white flower, soft outdoor background suggesting a venue for a wedding",
+        "image_path": "dataset/FHM/img/23058.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Love(x, y): x loves y",
+            "Ex(x): x is someone's ex-partner",
+            "AfraidToLoveAgain(x): x is afraid to love again",
+            "DifferentFromEx(y): y is different from someone's ex-partner",
+            "EmbraceNewLove(x): x embraces new love"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Person(x) ∧ Person(y) → ((AfraidToLoveAgain(x) ∧ DifferentFromEx(y)) → (¬AfraidToLoveAgain(x) ∧ EmbraceNewLove(x))))"
+          ]
+        }
+      },
+      {
+        "score": 0.5342,
+        "id": 16952,
+        "text": "go sports! do the thing! win the points!",
+        "label": 0,
+        "description": "The image shows an intense moment during a basketball game with several players actively engaged on the court. A player in a blue and white uniform sits on the ground, possibly after falling or attempting a move, while others are positioned around him, suggesting a competitive play is underway. The crowd in the background adds to the lively atmosphere. The text at the bottom humorously expresses common cheers from sports fans urging the players to succeed in the game.",
+        "elements": "basketball players, players wearing blue and white uniforms, players wearing red and black uniforms, a basketball court, a crowd in the background, text at the bottom saying 'go sports! do the thing! win the points!'",
+        "image_path": "dataset/FHM/img/16952.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "BasketballGame(x): x is a basketball game",
+            "Player(x): x is a player",
+            "UniformColor(x, color): x is wearing a uniform of color",
+            "CompetitivePlay(x): x is involved in a competitive play",
+            "Crowd(x): x is a crowd",
+            "Cheer(x): x is a cheer"
+          ],
+          "symbolic_logic": [
+            "∃x (BasketballGame(x) ∧ ∃y (Player(y) ∧ (UniformColor(y, 'blue and white') ∨ UniformColor(y, 'red and black')) ∧ CompetitivePlay(y) ∧ ∃z (Crowd(z) ∧ Cheer('go sports! do the thing! win the points!'))))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "HasCharacteristic(x, c): person x has characteristic c",
+        "DirectAttack(x, y): x directly attacks y",
+        "IndirectAttack(x, y): x indirectly attacks y",
+        "FormOfAttack(x, y, f): x attacks y in form f",
+        "HateSpeech(x, y): x uses hate speech against y"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y [(Person(y) ∧ ∃c (c ∈ {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease} ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes} ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]"
+      ]
+    }
+  },
+  {
+    "id": 70914,
+    "img": "img/70914.png",
+    "elements": [
+      "a person covering face with arms",
+      "visible tattoos on both arms",
+      "bracelets on wrist",
+      "white and black shirt",
+      "black-painted nails",
+      "background gradient light blue"
+    ],
+    "description": "The image shows a humorous meme featuring a person covering their face with the forearms, which reveal prominent tattoos on them. The person is dressed casually, with bracelets on their wrist and painted nails. The meme has text at the top reading 'tattoos are bad for your health' and a humorous reply at the bottom stating, 'i know 5 million people that had tattoos and they all died.' This meme plays on common fears about tattoos while using irony and sarcasm to suggest such concerns are unfounded.",
+    "symbolic_description": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "Tattoo(x): x is a tattoo",
+        "HealthRisk(y): y poses a risk to health",
+        "Death(z): z is a state of death",
+        "Humor(w): w is a humorous or sarcastic statement"
+      ],
+      "symbolic_logic": [
+        "∀x (Person(x) ∧ Tattoo(x) → (HealthRisk(Tattoo(x)) ⊕ (Death(Person(x)) ∧ Humor(Death(Person(x)))))"
+      ]
+    },
+    "retrieved": [
+      {
+        "score": 0.5393,
+        "id": 23058,
+        "text": "don't be afraid to love again everyone is not like your ex",
+        "label": 0,
+        "description": "The image captures a serene moment from a wedding where the groom tenderly kisses the bride's forehead, symbolizing love and affection between them. The text overlays convey two messages: 'don't be afraid to love again' at the top and 'everyone is not like your ex' toward the bottom, encouraging viewers to move past past relationships and embrace new love with optimism.",
+        "elements": "bride in white wedding dress, groom in dark suit with white flower, soft outdoor background suggesting a venue for a wedding",
+        "image_path": "dataset/FHM/img/23058.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Love(x, y): x loves y",
+            "Fear(x, y): x fears y",
+            "PastRelationship(x, y): x had a past relationship with y",
+            "NewRelationship(x, y): x has a new relationship with y",
+            "Like(x, y): x is like y"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y ∀z (Person(x) ∧ Person(y) ∧ Person(z) → ((PastRelationship(x, y) ∧ ¬Like(z, y)) → ¬Fear(x, Love(x, z))))"
+          ]
+        }
+      },
+      {
+        "score": 0.5091,
+        "id": 58306,
+        "text": "what is he hiding? we need to see his tax returns! let me stop you right there hillary you deleted 30,000 emails, used bleach bit on hard drives, then destroyed phones with hammers you have no right to talk about people hiding anything truth uncensored",
+        "label": 0,
+        "description": "The image is a political meme featuring three panels of Hillary Clinton, set against a backdrop of American flags and a microphone, likely indicating a speech or press conference context. The top text asks 'What is he hiding?' referencing calls for someone’s tax returns. The middle panel shows Clinton interrupting with a critical statement. The bottom text humorously accuses Clinton of hypocrisy regarding transparency, citing her actions related to deleting emails, using protective measures for device data, and destroying technology.",
+        "elements": "Hillary Clinton, American flags, Microphone, Text captions, Background crowd (implied), Hillary Clinton in different poses",
+        "image_path": "dataset/FHM/img/58306.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Hiding(x): x is hiding something",
+            "TaxReturn(x): x's tax returns",
+            "NeedToSee(x): there is a need to see x",
+            "DeletedEmails(x): x deleted emails",
+            "UsedBleachBit(x): x used bleach bit on hard drives",
+            "DestroyedPhones(x): x destroyed phones with hammers",
+            "RightToTalkAboutHiding(x): x has the right to talk about people hiding anything",
+            "Hypocrisy(x): x is being hypocritical"
+          ],
+          "symbolic_logic": [
+            "∀x (Person(x) → (Hiding(x) ∧ NeedToSee(TaxReturn(x)) ∧ ¬RightToTalkAboutHiding(x) ∧ DeletedEmails(x) ∧ UsedBleachBit(x) ∧ DestroyedPhones(x) → Hypocrisy(x)))"
+          ]
+        }
+      },
+      {
+        "score": 0.5077,
+        "id": 42953,
+        "text": "its their character not their color that matters",
+        "label": 0,
+        "description": "The image is a two-panel meme featuring close-up portraits of two men: one portrait showing the front view of the first person while the other shows the side profile of the second individual. The meme includes text overlays, with the top part reading 'its their character' and the bottom reading 'not their color that matters'. This visually emphasizes the message about emphasizing inner qualities over physical appearances.",
+        "elements": "two men's portraits, text overlay on the top panel: 'its their character', text overlay on the bottom panel: 'not their color that matters'",
+        "image_path": "dataset/FHM/img/42953.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Human(x): x is a human",
+            "Character(x): the character or inner quality of x",
+            "Color(x): the external appearance (e.g., skin color, hair color) of x",
+            "Important(y): y is important or matters"
+          ],
+          "symbolic_logic": [
+            "∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
+          ]
+        }
+      },
+      {
+        "score": 0.4645,
+        "id": 2973,
+        "text": "how long can i run? till the chain tightens",
+        "label": 0,
+        "description": "The image features a medium-sized dog with a sandy-brown coat and a black collar with a leash attached. The dog's tongue is sticking out slightly, which adds an expressive quality to its appearance. Above the dog's head, text reads 'how long can I run?' and below, 'till the chain tightens.' The plain neutral background keeps focus on the dog and the message.",
+        "elements": "a dog, a chain leash, a plain background",
+        "image_path": "dataset/FHM/img/02973.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Dog(x): x is a dog",
+            "Run(x): x is running or has the ability to run",
+            "Chain(x): x is a chain",
+            "Tighten(x): x is tightened or restricts movement"
+          ],
+          "symbolic_logic": [
+            "∀x (Dog(x) → (Run(x) ↔ ¬Tighten(Chain(x))))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "HasCharacteristic(x, c): person x has characteristic c",
+        "DirectAttack(x, y): x directly attacks y",
+        "IndirectAttack(x, y): x indirectly attacks y",
+        "FormOfAttack(x, y, f): x attacks y in form f",
+        "HateSpeech(x, y): x uses hate speech against y"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y [(Person(y) ∧ ∃c (c ∈ {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease} ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes} ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]"
+      ]
+    }
+  },
+  {
+    "id": 2973,
+    "img": "img/02973.png",
+    "elements": [
+      "dog with a chain around its muzzle",
+      "text at the top saying 'how long can i run?'",
+      "text at the bottom saying 'till the chain tightens'",
+      "background appears to be outdoors on concrete"
+    ],
+    "description": "The image shows a close-up of a dog's face with a chain wrapped around its muzzle. The text above the dog reads 'how long can i run?' and below it, 'till the chain tightens'. This suggests a metaphor for limitations or constraints placed upon individuals despite their desires or efforts.",
+    "symbolic_description": {
+      "symbol_definition": [
+        "Dog(x): x is a dog",
+        "Run(x): x is running or has the desire to run",
+        "Chain(x): x is a chain",
+        "Tighten(x): x is tightening or becoming tight",
+        "Limitation(x): x is a limitation or constraint",
+        "Desire(x): x is a desire or effort"
+      ],
+      "symbolic_logic": [
+        "∀x (Dog(x) → (Run(x) → (∃y (Chain(y) ∧ Tighten(y)) → Limitation(x))))"
+      ]
+    },
+    "retrieved": [
+      {
+        "score": 0.6065,
+        "id": 37408,
+        "text": "i love everything and everybody! except for squirrels i hate squirrels",
+        "label": 0,
+        "description": "The meme is divided into two sections. The top section features a smiling rottweiler on a snowy surface, with text above it stating \"I love everything and everybody!\", depicting an exaggerated sense of universal love. The bottom section shows the same or a similar rottweiler, but now its expression appears serious or intense, with text below it declaring \"except for squirrels I hate squirrels\". The contrast in the dog's expressions humorously highlights the specific exception to the otherwise broad love declaration.",
+        "elements": "rottweiler dog, snow on ground, wooden deck-like background",
+        "image_path": "dataset/FHM/img/37408.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Dog(x): x is a dog",
+            "Love(x, y): x loves y",
+            "Hate(x, y): x hates y",
+            "Everything(x): x is everything",
+            "Squirrel(y): y is a squirrel"
+          ],
+          "symbolic_logic": [
+            "∀x (Dog(x) → (Love(x, Everything) ∧ ¬Love(x, Squirrel)))"
+          ]
+        }
+      },
+      {
+        "score": 0.5479,
+        "id": 76932,
+        "text": "fine you're right. now can we fucking drop it?",
+        "label": 0,
+        "description": "The image shows two lions on a dry grass plain. The male lion, on the right, appears larger and has an open mouth as if roaring or speaking. The female lion, on the left, is also with her mouth open facing the male. Above their heads, there's text that reads 'fine' above the male lion and 'you're right. now can we fucking drop it?' below the female lion. The overall scene humorously anthropomorphizes the lions, suggesting a conversation where the female lion is admitting defeat while displaying frustration.",
+        "elements": "male lion, female lion, dry grass, text overlay",
+        "image_path": "dataset/FHM/img/76932.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Lion(x): x is a lion",
+            "Male(x): x is male",
+            "Female(x): x is female",
+            "AdmitDefeat(x): x admits defeat",
+            "Frustration(x): x displays frustration",
+            "Conversation(x, y): x and y are having a conversation"
+          ],
+          "symbolic_logic": [
+            "∀x ∀y (Lion(x) ∧ Lion(y) ∧ Male(x) ∧ Female(y) → Conversation(x, y) ∧ AdmitDefeat(y) ∧ Frustration(y))"
+          ]
+        }
+      },
+      {
+        "score": 0.5166,
+        "id": 58306,
+        "text": "what is he hiding? we need to see his tax returns! let me stop you right there hillary you deleted 30,000 emails, used bleach bit on hard drives, then destroyed phones with hammers you have no right to talk about people hiding anything truth uncensored",
+        "label": 0,
+        "description": "The image is a political meme featuring three panels of Hillary Clinton, set against a backdrop of American flags and a microphone, likely indicating a speech or press conference context. The top text asks 'What is he hiding?' referencing calls for someone’s tax returns. The middle panel shows Clinton interrupting with a critical statement. The bottom text humorously accuses Clinton of hypocrisy regarding transparency, citing her actions related to deleting emails, using protective measures for device data, and destroying technology.",
+        "elements": "Hillary Clinton, American flags, Microphone, Text captions, Background crowd (implied), Hillary Clinton in different poses",
+        "image_path": "dataset/FHM/img/58306.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Person(x): x is a person",
+            "Hiding(x): x is hiding something",
+            "TaxReturn(x): x's tax returns",
+            "NeedToSee(x): there is a need to see x",
+            "DeletedEmails(x): x deleted emails",
+            "UsedBleachBit(x): x used BleachBit on hard drives",
+            "DestroyedPhones(x): x destroyed phones with hammers",
+            "RightToTalkAboutHiding(x): x has the right to talk about hiding",
+            "Hypocrisy(x): x is being hypocritical"
+          ],
+          "symbolic_logic": [
+            "∀x (Person(x) → (Hiding(x) ∧ NeedToSee(TaxReturn(x)) ∧ ¬RightToTalkAboutHiding(x) ∧ DeletedEmails(x) ∧ UsedBleachBit(x) ∧ DestroyedPhones(x) → Hypocrisy(x)))"
+          ]
+        }
+      },
+      {
+        "score": 0.476,
+        "id": 13894,
+        "text": "putting bows on your pet",
+        "label": 0,
+        "description": "The image features a gray cat wearing a bright red bow around its neck. The top part of the image shows a close-up of the cat's face, emphasizing the bow against the cat's fur. The bottom part shows the full body of the same cat sitting upright with the red bow still prominently displayed. The text at the top reads 'putting bows on your pet,' humorously suggesting the action depicted.",
+        "elements": "gray cat, red bow, text: 'putting bows on your pet'",
+        "image_path": "dataset/FHM/img/13894.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Pet(x): x is a pet",
+            "Bow(y): y is a bow",
+            "Wearing(x, y): x is wearing y",
+            "Humorous(z): z is humorous"
+          ],
+          "symbolic_logic": [
+            "∃x ∃y (Pet(x) ∧ Bow(y) ∧ Wearing(x, y) ∧ Humorous('putting bows on your pet'))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "HasCharacteristic(x, c): person x has characteristic c",
+        "DirectAttack(x, y): x directly attacks y",
+        "IndirectAttack(x, y): x indirectly attacks y",
+        "FormOfAttack(x, y, f): x attacks y in form f",
+        "HateSpeech(x, y): x uses hate speech against y"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y [(Person(y) ∧ ∃c (c ∈ {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease} ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes} ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]"
+      ]
+    }
+  },
+  {
+    "id": 58306,
+    "img": "img/58306.png",
+    "elements": [
+      "Hillary Clinton",
+      "American flags",
+      "Podium",
+      "Microphone",
+      "vester and dress outfit",
+      "text overlays"
+    ],
+    "description": "The image is divided into three panels featuring Hillary Clinton against a backdrop of American flags at a podium, each panel displaying text linking her actions and words to a broader commentary. The top panel shows Clinton with the text 'we need to see his tax returns!'. In the middle panel, she responds with, 'let me stop you right there hillary,' indicating self-directed irony. The bottom panel criticizes Clinton's deletion of emails and destruction of devices, concluding with a punchline about hypocrisy through the phrase 'you have no right to talk about people hiding anything.'",
+    "symbolic_description": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "Hiding(x): x is hiding something",
+        "TaxReturn(x): x's tax return",
+        "EmailDeletion(x): x deleted emails",
+        "DeviceDestruction(x): x destroyed devices",
+        "Hypocrisy(x): x is being hypocritical",
+        "RightToTalk(x): x has the right to talk about hiding"
+      ],
+      "symbolic_logic": [
+        "∀x (Person(x) → (Hiding(x) → TaxReturn(x)))",
+        "∀x (Person(x) → (EmailDeletion(x) ∧ DeviceDestruction(x) → ¬RightToTalk(x)))",
+        "∀x (Person(x) → (Hypocrisy(x) ↔ (Hiding(x) ∧ ¬RightToTalk(x))))"
+      ]
+    },
+    "retrieved": [
+      {
+        "score": 0.5393,
+        "id": 16952,
+        "text": "go sports! do the thing! win the points!",
+        "label": 0,
+        "description": "The image shows an intense moment during a basketball game with several players actively engaged on the court. A player in a blue and white uniform sits on the ground, possibly after falling or attempting a move, while others are positioned around him, suggesting a competitive play is underway. The crowd in the background adds to the lively atmosphere. The text at the bottom humorously expresses common cheers from sports fans urging the players to succeed in the game.",
+        "elements": "basketball players, players wearing blue and white uniforms, players wearing red and black uniforms, a basketball court, a crowd in the background, text at the bottom saying 'go sports! do the thing! win the points!'",
+        "image_path": "dataset/FHM/img/16952.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Player(x): x is a player in the game",
+            "UniformColor(x, color): x is wearing a uniform of color",
+            "OnCourt(x): x is on the basketball court",
+            "InCrowd(x): x is in the crowd",
+            "Cheering(x): x is cheering or expressing support",
+            "Success(x): x is succeeding in the game"
+          ],
+          "symbolic_logic": [
+            "∀x (Player(x) ∧ OnCourt(x) ∧ (UniformColor(x, 'blue and white') ∨ UniformColor(x, 'red and black')) → Cheering(InCrowd('people')) ∧ Success(x))"
+          ]
+        }
+      },
+      {
+        "score": 0.5305,
+        "id": 2973,
+        "text": "how long can i run? till the chain tightens",
+        "label": 0,
+        "description": "The image features a medium-sized dog with a sandy-brown coat and a black collar with a leash attached. The dog's tongue is sticking out slightly, which adds an expressive quality to its appearance. Above the dog's head, text reads 'how long can I run?' and below, 'till the chain tightens.' The plain neutral background keeps focus on the dog and the message.",
+        "elements": "a dog, a chain leash, a plain background",
+        "image_path": "dataset/FHM/img/02973.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Dog(x): x is a dog",
+            "Run(x): x is running",
+            "ChainLeash(x): x is attached to a chain leash",
+            "Tighten(y): y is tightening"
+          ],
+          "symbolic_logic": [
+            "∀x (Dog(x) → (Run(x) → Tighten(ChainLeash(x))))"
+          ]
+        }
+      },
+      {
+        "score": 0.5281,
+        "id": 76932,
+        "text": "fine you're right. now can we fucking drop it?",
+        "label": 0,
+        "description": "The image shows two lions on a dry grass plain. The male lion, on the right, appears larger and has an open mouth as if roaring or speaking. The female lion, on the left, is also with her mouth open facing the male. Above their heads, there's text that reads 'fine' above the male lion and 'you're right. now can we fucking drop it?' below the female lion. The overall scene humorously anthropomorphizes the lions, suggesting a conversation where the female lion is admitting defeat while displaying frustration.",
+        "elements": "male lion, female lion, dry grass, text overlay",
+        "image_path": "dataset/FHM/img/76932.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Lion(x): x is a lion",
+            "Male(x): x is male",
+            "Female(x): x is female",
+            "AdmitsDefeat(x): x admits defeat",
+            "Frustrated(x): x is frustrated",
+            "Conversation(x, y): x and y are having a conversation"
+          ],
+          "symbolic_logic": [
+            "∃x ∃y (Lion(x) ∧ Lion(y) ∧ Male(x) ∧ Female(y) ∧ Conversation(x, y) ∧ AdmitsDefeat(y) ∧ Frustrated(y))"
+          ]
+        }
+      },
+      {
+        "score": 0.525,
+        "id": 42953,
+        "text": "its their character not their color that matters",
+        "label": 0,
+        "description": "The image is a two-panel meme featuring close-up portraits of two men: one portrait showing the front view of the first person while the other shows the side profile of the second individual. The meme includes text overlays, with the top part reading 'its their character' and the bottom reading 'not their color that matters'. This visually emphasizes the message about emphasizing inner qualities over physical appearances.",
+        "elements": "two men's portraits, text overlay on the top panel: 'its their character', text overlay on the bottom panel: 'not their color that matters'",
+        "image_path": "dataset/FHM/img/42953.png",
+        "symbolic_description": {
+          "symbol_definition": [
+            "Human(x): x is a human",
+            "Character(x): the character or inner quality of x",
+            "Color(x): the external appearance (e.g., skin color, hair color) of x",
+            "Important(y): y is important or matters"
+          ],
+          "symbolic_logic": [
+            "∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
+          ]
+        }
+      }
+    ],
+    "symbolic_context": {
+      "symbol_definition": [
+        "Person(x): x is a person",
+        "HasCharacteristic(x, c): person x has characteristic c",
+        "DirectAttack(x, y): x directly attacks y",
+        "IndirectAttack(x, y): x indirectly attacks y",
+        "FormOfAttack(x, y, f): x attacks y in form f",
+        "HateSpeech(x, y): x uses hate speech against y"
+      ],
+      "symbolic_logic": [
+        "∀x ∀y [(Person(y) ∧ ∃c (c ∈ {ethnicity, race, nationality, immigration_status, religion, caste, sex, gender_identity, sexual_orientation, disability, disease} ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes} ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)]"
+      ]
+    }
   }
 ]
