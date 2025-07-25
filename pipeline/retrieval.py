@@ -23,9 +23,10 @@ class InsertionStage:
         """判断 meme 是否已存在于 Milvus"""
         print("meme_id", meme_id)
         try:
+            # 注意：字符串要加上引号
             result = self.client.query(
                 collection_name=COLLECTION_NAME,
-                filter=f'id == {int(meme_id)}',  # <-- 修正：去掉双引号
+                filter=f'id == "{meme_id}"',
                 output_fields=["id"]
             )
             return len(result) > 0
@@ -54,7 +55,7 @@ class InsertionStage:
         print(f"Total memes to process: {len(data)}")
 
         for idx, meme in enumerate(data):
-            meme_id = meme.get("id")
+            meme_id = str(meme.get("id"))
             if not meme_id:
                 print(f"Skipping meme with no ID: index {idx}")
                 continue
@@ -68,7 +69,7 @@ class InsertionStage:
                 insert_from_json2(
                     json_path=None,  # 改为直接插入一条数据
                     single_meme=meme,  # 你需要在 insert_from_json2 中支持这个参数
-                    img_base_path=f"dataset/{dataset_config.dataset_name}/",
+                    img_base_path=f"dataset/{dataset_config.dataset_name}/img",
                     weight_elements=self.weight_elements,
                     weight_description=self.weight_description
                 )
@@ -90,12 +91,11 @@ class RetrievalStage:
 
     def _retrieve_similar_items(self, item, dataset_config):
         """为单个项目检索相似项目"""
-        if dataset_config.dataset_name == "HarM":
-            img_filename = os.path.basename(item["image"])
-        else:
-            img_filename = os.path.basename(item["img"])
+        img_filename = os.path.basename(item["img"])
+        print("img_filename",img_filename)
 
         img_path = os.path.join(f"{dataset_config.image_dir}", img_filename)
+        print("img_path",dataset_config.image_dir)
 
         # 构建检索参数
         text = item.get("text", "")

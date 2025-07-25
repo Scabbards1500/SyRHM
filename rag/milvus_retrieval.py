@@ -4,25 +4,25 @@ from pymilvus import MilvusClient, FieldSchema, CollectionSchema, DataType
 import torch
 from transformers import CLIPModel, CLIPImageProcessor, CLIPTokenizer
 from PIL import Image
-from embedding.clip_embedding import encode_text,encode_img,encode_image_text,build_enhanced_text
+from embedding.clip_embedding import encode_text, encode_img, encode_image_text, build_enhanced_text
 
 COLLECTION_NAME = "demo_collection"
 DIMENSION = 512
 client = MilvusClient("milvus_demo.db")
 
+
 def create_collection():
     if client.has_collection(COLLECTION_NAME):
-        client.drop_collection(COLLECTION_NAME)
+        client.drop_collection(COLLECTION_NAME)  # 确保删除旧 schema 的 collection
 
     fields = [
-        FieldSchema(name="id", dtype=DataType.INT64, is_primary=True, auto_id=False),
+        FieldSchema(name="id", dtype=DataType.VARCHAR, max_length=128, is_primary=True, auto_id=False),
         FieldSchema(name="embedding", dtype=DataType.FLOAT_VECTOR, dim=DIMENSION),
         FieldSchema(name="image_path", dtype=DataType.VARCHAR, max_length=512),
         FieldSchema(name="text", dtype=DataType.VARCHAR, max_length=1024),
         FieldSchema(name="description", dtype=DataType.VARCHAR, max_length=2048),
         FieldSchema(name="elements", dtype=DataType.VARCHAR, max_length=2048),
-        # 可选的 label 字段，如果你需要
-        FieldSchema(name="label", dtype=DataType.INT64)
+        FieldSchema(name="label", dtype=DataType.VARCHAR, max_length=1024)  # 多标签字符串
     ]
 
     schema = CollectionSchema(fields=fields, description="Image-text embedding collection")
@@ -30,9 +30,7 @@ def create_collection():
     client.create_collection(
         collection_name=COLLECTION_NAME,
         schema=schema,
-        consistency_level="Strong",
-        # dimension=DIMENSION,  # 仍需提供维度用于向量初始化
-        # metric_type="COSINE"
+        consistency_level="Strong"
     )
     print("✅ Collection created.")
 
@@ -40,13 +38,13 @@ def create_collection():
 # 插入向量
 def insert_vector(embedding, metadata):
     entity = {
-        "id": int(metadata["id"]),
+        "id": metadata["id"],
         "embedding": embedding,
         "image_path": metadata["image_path"],
         "text": metadata["text"],
         "description": metadata["description"],
         "elements": ", ".join(metadata.get("elements", [])),
-        "label": int(metadata["label"])
+        "label": ", ".join(str(l) for l in metadata.get("label", []))
     }
     res = client.insert(
         collection_name=COLLECTION_NAME,
@@ -66,7 +64,7 @@ def search_vector(query_vector, top_k=5):
         collection_name=COLLECTION_NAME,
         data=[query_vector],
         limit=top_k,
-        output_fields=["id", "text", "image_path", "label", "description","elements"]
+        output_fields=["id", "text", "image_path", "label", "description", "elements"]
     )
     return results[0]
 
@@ -114,9 +112,8 @@ def insert_from_jsonl(jsonl_path, img_base_path="./"):
                 print(f"❌ Error inserting ID {img_id}: {e}")
 
 
-
-
-def insert_from_json2(json_path=None, single_meme=None, img_base_path="./", weight_elements=1.0, weight_description=1.0):
+def insert_from_json2(json_path=None, single_meme=None, img_base_path="./", weight_elements=1.0,
+                      weight_description=1.0):
     """
     插入 meme 数据到 Milvus。
     - 如果提供 json_path，则批量插入。
@@ -130,12 +127,17 @@ def insert_from_json2(json_path=None, single_meme=None, img_base_path="./", weig
     else:
         raise ValueError("Either 'json_path' or 'single_meme' must be provided.")
 
-
     for item in data:
         try:
-            img_id = item["id"]
-            img_path = os.path.join(img_base_path, item["img"].replace("\\", "/"))
-            img_label = item.get("label", "")
+            img_id = str(item["id"])
+            img_path = os.path.join(img_base_path, item["img"].replace("\\", "/").replace("img/",""))
+            print("img_path",img_path)
+
+            # 👇 修复 label 类型为非列表的情况
+            img_label = item.get("label", [])
+            if not isinstance(img_label, list):
+                img_label = [img_label]
+
             enhanced_text = build_enhanced_text(item, weight_elements, weight_description)
             img_vec = encode_image_text(img_path, enhanced_text)
 
@@ -153,8 +155,6 @@ def insert_from_json2(json_path=None, single_meme=None, img_base_path="./", weig
             print(f"✅ Inserted ID {img_id}")
         except Exception as e:
             print(f"❌ Error inserting ID {item.get('id', 'N/A')}: {e}")
-
-
 
 
 # 文本查询
@@ -215,10 +215,11 @@ def query_by_image_text2(img_path, text, elements=None, description=None, top_k=
             "text": meta["text"],
             "label": meta["label"],
             "description": meta.get("description", ""),
-            "elements":meta["elements"],
+            "elements": meta["elements"],
             "image_path": meta["image_path"]
         })
-        print(f"🧠 Score: {score:.4f}, ID: {meta['id']}, label:{meta['label']}, Text: {meta['text']},Elements: {meta['elements']},Description: {meta['description']}, Image Path: {meta['image_path']}")
+        print(
+            f"🧠 Score: {score:.4f}, ID: {meta['id']}, label:{meta['label']}, Text: {meta['text']},Elements: {meta['elements']},Description: {meta['description']}, Image Path: {meta['image_path']}")
     return output
 
 
@@ -235,8 +236,14 @@ if __name__ == '__main__':
     # query_by_image_text("/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/42953.png",
     #                     "its their character not their color that matters")
 
-    jsonl_path = "/output/FHM2/FHM/FHM_parsered.json"
+    jsonl_path = "../output/FHM/FHM_parsered.json"
     image_folder = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/FHM"
+
+    # jsonl_path = "../output/HarM/HarM_parsered.json"
+    # image_folder = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img"
+
+    # jsonl_path = "../output/MAMI/MAMI_parsered.json"
+    # image_folder = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/MAMI/img"
 
     # ✅ 插入时使用加权（可调整）
     insert_from_json2(jsonl_path, img_base_path=image_folder, weight_elements=2.0, weight_description=1.5)
@@ -247,8 +254,8 @@ if __name__ == '__main__':
     retrieved = query_by_image_text2(
         img_path="/home/hanlingwang/PythonProject/SymbolEvolver/dataset/FHM/img/42953.png",
         text="its their character not their color that matters",
-        elements=["human face", "text overlay", "contrast between two img"],
-        description="This meme consists of two img of the same person, one showing his normal appearance and the other showing him with a shaved head...",
+        elements=["human face", "text overlay", "contrast between two images"],
+        description="This meme consists of two images of the same person, one showing his normal appearance and the other showing him with a shaved head...",
         weight_elements=2.0,
         weight_description=1.5
     )
