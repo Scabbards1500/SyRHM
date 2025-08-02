@@ -40,50 +40,33 @@ A single string, e.g., "∀x (HateSpeech(x) ↔ (Attack(x) ∧ (Targets(x, Ethni
 [Example 1: Meme]
 Input:
 [Text]
-ROSES ARE RED, VIOLETS ARE BLUE IF YOU DON'T SAY YES, I'LL JUST RAPE YOU quickmeme.com
+its their character not their color that matters
 [Description]
-A panda bear reclines against a brown tree stump on a green grass patch, holding a beer bottle, while roses are red, violets are blue text introduces an unsettling message below.
+This meme consists of two img of the same person, one showing his normal appearance and the other showing him with a shaved head. The text overlays read 'its their character' on the top image and 'not their color that matters' on the bottom image.
 [Elements]
-panda bear,brown tree stump,green grass patch,beer bottle,Geometric background
+human face, text overlay, contrast between two img
 
 Output:
 {
   "symbol_definition": [
-    "PandaBear(x): x is a panda bear",
-    "TreeStump(x): x is a tree stump", 
-    "GrassPatch(x): x is a grass patch",
-    "BeerBottle(x): x is a beer bottle",
-    "GeometricBackground(x): x is a geometric background",
-    "TextContent(x): x is text content in the image",
-    "MemeImage(x): x is a meme format image",
-    "Contains(x, y): x contains element y",
-    "HasText(x, y): x has text content y"
+    "Human(x): x is a human",
+    "Character(x): the character or inner quality of x",
+    "Color(x): the external appearance (e.g., skin color, hair color) of x",
+    "Important(y): y is important or matters"
   ],
   "symbolic_logic": [
-    "MemeImage(meme) ∧ Contains(meme, panda) ∧ Contains(meme, stump) ∧ Contains(meme, grass) ∧ Contains(meme, bottle) ∧ Contains(meme, background)",
-    "PandaBear(panda) ∧ TreeStump(stump) ∧ GrassPatch(grass) ∧ BeerBottle(bottle) ∧ GeometricBackground(background)",
-    "HasText(meme, \"ROSES ARE RED, VIOLETS ARE BLUE\") ∧ HasText(meme, \"IF YOU DON'T SAY YES, I'LL JUST RAPE YOU\")"
+       "∀x (Human(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
   ]
-} 
+}
 
 [Example 2: Context Definition]
 Input:
 [Definition]
 A direct or indirect attack on people based on characteristics, including ethnicity, race, nationality, religion, sex, gender identity, sexual orientation, or disability. Attack includes violent or dehumanizing speech, statements of inferiority, calls for exclusion or segregation, or mocking hate crimes.
-
 Output:
 C = {ethnicity, race, nationality, religion, sex, gender_identity, sexual_orientation, disability}
 F = {violent_speech, dehumanizing_speech, statement_of_inferiority, call_for_exclusion, call_for_segregation, mocking_hate_crimes}
 ∀x ∀y [
   Person(y) ∧ ∃c (c ∈ C ∧ HasCharacteristic(y, c)) ∧ (DirectAttack(x, y) ∨ IndirectAttack(x, y)) ∧ ∃f (f ∈ F ∧ FormOfAttack(x, y, f)) → HateSpeech(x, y)
 ]
-
-[Important Guidelines]
-1. Analyze the SPECIFIC content of the meme, not generic elements
-2. Create predicates that capture the actual meaning and message
-3. Use logical formulas that represent the meme's core idea
-4. Avoid generic predicates like "Text(x)" or "Description(x)"
-5. Focus on the meme's theme, message, or intended meaning
-6. Consider the emotional tone, irony, satire, or social commentary
-7. Respond in valid JSON format
 """

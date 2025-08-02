@@ -1,11 +1,11 @@
 import openai
 import json
 import os
-from prompts.planner.with_retrieved.FHM_planner_prompt import planner_prompt as FHM_prompt
-from prompts.planner.with_retrieved.HarM_planner_prompt import planner_prompt as MMF_prompt
-from prompts.planner.with_retrieved.MAMI_planner_prompt import planner_prompt as MAMI_prompt
+from prompts.planner.FHM_planner_prompt import planner_prompt as FHM_prompt
+from prompts.planner.HarM_planner_prompt import planner_prompt as MMF_prompt
+from prompts.planner.MAMI_planner_prompt import planner_prompt as MAMI_prompt
 from config import Config
-from utils.clean_data import clean_input
+from utils.clean_input import clean_input
 
 
 class PlannerStage:
@@ -32,8 +32,9 @@ class PlannerStage:
     def call_meme_harmful_planner(self, meme_input, planner_prompt,
                                   temperature: float = 0.2,
                                   max_tokens: int = 1024) -> dict:
-        input_data = meme_input
-        input_data["retrieved"] = clean_input(input_data["retrieved"])
+        input_data = {}
+        if "retrieved" in meme_input:
+            input_data["retrieved"] = clean_input(meme_input["retrieved"])
         prompt = planner_prompt + f"""
                 Input:
                 symbolic_description = {input_data.get("symbolic_description", "")}\n
@@ -41,15 +42,6 @@ class PlannerStage:
                 retrieved = {input_data.get("retrieved", "")}\n
                 symbolic_context = {input_data.get("symbolic_context", "")}\n
                 """
-        #
-        # n = f"""
-        #         Input:
-        #         symbolic_description = {input_data.get("symbolic_description", "")}\n
-        #         elements = {input_data.get("elements", "")}\n
-        #         retrieved = {input_data.get("retrieved", "")}\n
-        #         symbolic_context = {input_data.get("symbolic_context", "")}\n
-        #         """
-        # print(n)
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
@@ -58,7 +50,7 @@ class PlannerStage:
                           {"role": "user", "content": prompt}],
                 temperature=temperature,
                 max_tokens=max_tokens,
-                # response_format={"type": "json_object"},
+                response_format={"type": "json_object"},
             )
             raw_text = response.choices[0].message.content
         except Exception as e:
@@ -76,12 +68,14 @@ class PlannerStage:
                 "symbolic_plan": []
             }
 
-    def run(self, dataset_config):
+    def run(self, dataset_config, target_ids=None):
         """执行规划阶段，逐条处理并支持断点续跑"""
         print("--- Running Planner Stage ---")
         print(f"Dataset: {dataset_config.dataset_name}")
         print(f"Input: {dataset_config.translated_output}")
         print(f"Output: {dataset_config.planned_output}")
+        if target_ids:
+            print(f"Target IDs: {target_ids}")
 
         # 确保输出目录存在
         os.makedirs(os.path.dirname(dataset_config.planned_output), exist_ok=True)
@@ -106,6 +100,12 @@ class PlannerStage:
         # 读取翻译结果数据
         with open(dataset_config.translated_output, "r", encoding="utf-8") as f:
             data = json.load(f)
+
+        # 如果指定了target_ids，只处理指定的ID
+        if target_ids:
+            target_ids_set = set(target_ids)
+            data = [item for item in data if item["id"] in target_ids_set]
+            print(f"Filtered to {len(data)} target items")
 
         for idx, item in enumerate(data):
             if item["id"] in finished_ids:
