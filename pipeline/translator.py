@@ -5,8 +5,7 @@ import time
 import openai
 from prompts.translator.translator_prompt import translator_prompt
 from config import Config
-from utils.clean_input import clean_input
-
+from utils.clean_data import clean_input
 
 class TranslatorStage:
     """翻译阶段：将 meme 内容翻译为符号逻辑表达式"""
@@ -23,12 +22,18 @@ class TranslatorStage:
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
-                messages=[{"role": "user", "content": prompt}],
+                messages=[
+                    {"role": "system",
+                     "content": "You are an API. Respond ONLY with a valid JSON object and nothing else."},
+                    {"role": "user", "content": prompt}
+                ],
                 temperature=temperature,
                 max_tokens=max_tokens,
-                response_format={"type": "json_object"},
+                # response_format={"type": "json_object"},
             )
-            return response.choices[0].message.content.strip()
+            raw_text = response.choices[0].message.content
+            # print(f"GPT Raw Response: {repr(raw_text)}")  # 调试信息
+            return raw_text
         except Exception as e:
             print(f"OpenAI error: {e}")
             return json.dumps({
@@ -37,9 +42,7 @@ class TranslatorStage:
             })
 
     def generate_symbolic_description(self, meme_input) -> dict:
-        input_data = {}
-        if "retrieved" in meme_input:
-            input_data["retrieved"] = clean_input(meme_input["retrieved"])
+        input_data = meme_input
         prompt = self.translator_prompt + f"""
             Input:
             [Text]\n{input_data.get('text', '')}\n
@@ -48,61 +51,48 @@ class TranslatorStage:
             [Output]
         """
 
-        gpt_output = self.call_gpt(prompt)
-
-        cleaned = gpt_output.strip()
-
-        if cleaned.startswith("```json"):
-            cleaned = cleaned[7:]
-        if cleaned.endswith("```"):
-            cleaned = cleaned[:-3]
-
-        cleaned = cleaned.replace('\x00', '').replace('\x1a', '').replace('\x1b', '')
+        raw_text = self.call_gpt(prompt)
 
         try:
-            parsed = json.loads(cleaned)
+            parsed = json.loads(raw_text)
             parsed.setdefault("symbol_definition", [])
             parsed.setdefault("symbolic_logic", [])
             return parsed
         except json.JSONDecodeError as e:
             print("\n❌ JSON decode error!")
-            print(f"Original GPT output:\n{gpt_output}")
-            print(f"\nCleaned GPT output:\n{cleaned}")
+            print(f"Raw GPT output:\n{raw_text}")
             print(f"Exception: {e}\n")
-
-            # 尝试从中提取有效部分（简陋修复法）
-            try:
-                partial = cleaned.split('"symbolic_logic":')[0] + '"symbolic_logic": []}'
-                parsed = json.loads(partial)
-                parsed["symbol_definition"] = parsed.get("symbol_definition", []) + ["⚠️ symbolic_logic parse failed"]
-                parsed["symbolic_logic"] = []
-                return parsed
-            except Exception as e2:
-                print("Secondary parse failed too:", e2)
-                return {
-                    "symbol_definition": ["ERROR: Could not parse output"],
-                    "symbolic_logic": []
-                }
+            return {
+                "symbol_definition": ["ERROR: Could not parse output"],
+                "symbolic_logic": []
+            }
 
     def generate_symbolic_context(self, entry: str) -> str:
         input_text = f"[Definition]\n{entry}"
         prompt = self.translator_prompt + f"\n\n[Input]\n{input_text}\n\n[Output]"
-        gpt_output = self.call_gpt(prompt)
-        return gpt_output
+        raw_text = self.call_gpt(prompt)
+        try:
+            return json.loads(raw_text)
+        except json.JSONDecodeError as e:
+            print("\n❌ JSON decode error!")
+            print(f"Raw GPT output:\n{raw_text}")
+            print(f"Exception: {e}\n")
+            item = {
+                "symbol_definition": ["ERROR: Could not parse output"],
+                "symbolic_logic": []
+            }
+            return item
 
-    def run(self, dataset_config, target_ids=None):
-        """执行翻译阶段，逐条处理并支持断点续跑"""
+    def run(self, dataset_config):
+        """执行翻译阶段"""
         print("--- Running Translator Stage ---")
         print(f"Dataset: {dataset_config.dataset_name}")
         print(f"Input: {dataset_config.retrieved_output}")
         print(f"Output: {dataset_config.translated_output}")
-        if target_ids:
-            print(f"Target IDs: {target_ids}")
 
         # 确保输出目录存在
         os.makedirs(os.path.dirname(dataset_config.translated_output), exist_ok=True)
 
-        # 读取已完成的id和已完成的output（支持断点续跑）
         finished_ids = set()
         output = []
         if os.path.exists(dataset_config.translated_output):
@@ -120,15 +110,8 @@ class TranslatorStage:
         with open(dataset_config.retrieved_output, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        # 如果指定了target_ids，只处理指定的ID
-        if target_ids:
-            target_ids_set = set(target_ids)
-            data = [item for item in data if item["id"] in target_ids_set]
-            print(f"Filtered to {len(data)} target items")
-
-        # 生成符号上下文（只需一次）
+        # 生成符号上下文
         symbolic_context = self.generate_symbolic_context(dataset_config.context_definition)
-
         for idx, item in enumerate(data):
             if item["id"] in finished_ids:
                 print(f"跳过已完成: {item['id']}")
@@ -160,7 +143,7 @@ class TranslatorStage:
                     "id": item["id"],
                     "img": item["img"],
                     "elements": item["elements"],
-                    "description": item["description"],
+                    # "description": item["description"],
                     "symbolic_description": {
                         "symbol_definition": root_symbolic_desc["symbol_definition"],
                         "symbolic_logic": root_symbolic_desc["symbolic_logic"]
@@ -168,6 +151,7 @@ class TranslatorStage:
                     "retrieved": retrieved,
                     "symbolic_context": symbolic_context
                 }
+                # print(f"**********************:{output_item}")
                 output.append(output_item)
 
                 # 每处理一条就保存一次，防止崩溃丢失进度
@@ -226,7 +210,7 @@ def generate_symbolic_context(entry: str) -> str:
 if __name__ == "__main__":
     from config import DatasetConfig
 
-    dataset = "FHM"
+    dataset = "MAMI"
     config = DatasetConfig(dataset)
     translator = TranslatorStage()
     translator.run(config)
