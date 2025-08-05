@@ -5,7 +5,7 @@ import time
 import openai
 from prompts.translator.translator_prompt import translator_prompt
 from config import Config
-
+from utils.clean_data import clean_input
 
 class TranslatorStage:
     """翻译阶段：将 meme 内容翻译为符号逻辑表达式"""
@@ -29,10 +29,10 @@ class TranslatorStage:
                 ],
                 temperature=temperature,
                 max_tokens=max_tokens,
-                response_format={"type": "json_object"},
+                # response_format={"type": "json_object"},
             )
             raw_text = response.choices[0].message.content
-            print(f"GPT Raw Response: {repr(raw_text)}")  # 调试信息
+            # print(f"GPT Raw Response: {repr(raw_text)}")  # 调试信息
             return raw_text
         except Exception as e:
             print(f"OpenAI error: {e}")
@@ -41,8 +41,8 @@ class TranslatorStage:
                 "symbolic_logic": []
             })
 
-    def generate_symbolic_description(self, entry: dict) -> dict:
-        input_data = {k: v for k, v in entry.items() if k != "image_path"}
+    def generate_symbolic_description(self, meme_input) -> dict:
+        input_data = meme_input
         prompt = self.translator_prompt + f"""
             Input:
             [Text]\n{input_data.get('text', '')}\n
@@ -77,10 +77,11 @@ class TranslatorStage:
             print("\n❌ JSON decode error!")
             print(f"Raw GPT output:\n{raw_text}")
             print(f"Exception: {e}\n")
-            return {
+            item = {
                 "symbol_definition": ["ERROR: Could not parse output"],
                 "symbolic_logic": []
             }
+            return item
 
     def run(self, dataset_config):
         """执行翻译阶段"""
@@ -92,51 +93,91 @@ class TranslatorStage:
         # 确保输出目录存在
         os.makedirs(os.path.dirname(dataset_config.translated_output), exist_ok=True)
 
+        finished_ids = set()
+        output = []
+        if os.path.exists(dataset_config.translated_output):
+            try:
+                with open(dataset_config.translated_output, "r", encoding="utf-8") as f:
+                    old_data = json.load(f)
+                    for obj in old_data:
+                        finished_ids.add(obj["id"])
+                        output.append(obj)
+                print(f"Found {len(finished_ids)} completed items, will skip them.")
+            except Exception as e:
+                print(f"Warning: Could not read existing output file: {e}")
+
         # 读取检索结果数据
         with open(dataset_config.retrieved_output, "r", encoding="utf-8") as f:
             data = json.load(f)
 
         # 生成符号上下文
         symbolic_context = self.generate_symbolic_context(dataset_config.context_definition)
-        output = []
-
         for idx, item in enumerate(data):
-            print(f"\nProcessing {idx + 1}/{len(data)}")
-            retrieved = []
-            root_text = item.get("text", "")
-            root_description = item.get("description", "")
-            root_elements = item.get("elements", "")
-            root_entry = {"text": root_text, "description": root_description, "elements": root_elements}
-            root_symbolic_desc = self.generate_symbolic_description(root_entry)
+            if item["id"] in finished_ids:
+                print(f"跳过已完成: {item['id']}")
+                continue
 
-            # 处理检索到的相似 meme（跳过第一个，因为是自己）
-            for r in item.get("retrieved", [])[1:]:
-                symbolic_desc = self.generate_symbolic_description(r)
-                retrieved.append({
-                    **r,
+            print(f"\nProcessing {idx + 1}/{len(data)} (id={item['id']})")
+
+            try:
+                retrieved = []
+                root_text = item.get("text", "")
+                root_description = item.get("description", "")
+                root_elements = item.get("elements", "")
+                root_entry = {"text": root_text, "description": root_description, "elements": root_elements}
+                root_symbolic_desc = self.generate_symbolic_description(root_entry)
+
+                # 处理检索到的相似 meme（跳过第一个，因为是自己）
+                for r in item.get("retrieved", [])[1:]:
+                    symbolic_desc = self.generate_symbolic_description(r)
+                    retrieved.append({
+                        **r,
+                        "symbolic_description": {
+                            "symbol_definition": symbolic_desc["symbol_definition"],
+                            "symbolic_logic": symbolic_desc["symbolic_logic"]
+                        }
+                    })
+                    time.sleep(1.5)  # 避免 API 调用频率过高
+
+                output_item = {
+                    "id": item["id"],
+                    "img": item["img"],
+                    "elements": item["elements"],
+                    # "description": item["description"],
                     "symbolic_description": {
-                        "symbol_definition": symbolic_desc["symbol_definition"],
-                        "symbolic_logic": symbolic_desc["symbolic_logic"]
-                    }
-                })
-                time.sleep(1.5)  # 避免 API 调用频率过高
+                        "symbol_definition": root_symbolic_desc["symbol_definition"],
+                        "symbolic_logic": root_symbolic_desc["symbolic_logic"]
+                    },
+                    "retrieved": retrieved,
+                    "symbolic_context": symbolic_context
+                }
+                # print(f"**********************:{output_item}")
+                output.append(output_item)
 
-            output.append({
-                "id": item["id"],
-                "img": item["img"],
-                "elements": item["elements"],
-                "description": item["description"],
-                "symbolic_description": {
-                    "symbol_definition": root_symbolic_desc["symbol_definition"],
-                    "symbolic_logic": root_symbolic_desc["symbolic_logic"]
-                },
-                "retrieved": retrieved,
-                "symbolic_context": symbolic_context
-            })
+                # 每处理一条就保存一次，防止崩溃丢失进度
+                with open(dataset_config.translated_output, "w", encoding="utf-8") as f:
+                    json.dump(output, f, indent=2, ensure_ascii=False)
 
-        # 保存翻译结果
-        with open(dataset_config.translated_output, "w", encoding="utf-8") as f:
-            json.dump(output, f, indent=2, ensure_ascii=False)
+            except Exception as e:
+                print(f"Error processing item {item['id']}: {e}")
+                # 即使失败也要保存空结果，保持数据完整性
+                output_item = {
+                    "id": item["id"],
+                    "img": item["img"],
+                    "elements": item.get("elements", []),
+                    "description": item.get("description", ""),
+                    "symbolic_description": {
+                        "symbol_definition": ["ERROR: Could not translate"],
+                        "symbolic_logic": []
+                    },
+                    "retrieved": item.get("retrieved", []),
+                    "symbolic_context": symbolic_context
+                }
+                output.append(output_item)
+
+                # 保存包含错误信息的结果
+                with open(dataset_config.translated_output, "w", encoding="utf-8") as f:
+                    json.dump(output, f, indent=2, ensure_ascii=False)
 
         print(f"Translator stage completed. Results saved to: {dataset_config.translated_output}")
         print("--- Translator Stage Finished ---\n")

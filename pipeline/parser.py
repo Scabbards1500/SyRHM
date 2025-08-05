@@ -77,7 +77,7 @@ class ParserStage:
 
     def __init__(self, use_openai=False):
         self.use_openai = use_openai
-        self.limit_count = 10
+        self.limit_count = 100
 
         if not self.use_openai:
             self.model_caller = QwenModelCaller(
@@ -99,10 +99,22 @@ class ParserStage:
 
     def call_openai_multimodal(self, base64_image: str, img_text: str) -> dict:
         prompt = (
-            "You are a meme understanding assistant. Extract the visual elements and provide a concise description. "
-            "Answer ONLY with a JSON object in the following format:\n"
-            '{"elements": [...], "description": "..."}'
-        )
+            "Please analyze this meme:Elements: all relevant people, objects, features in the image.Description: describe the content of this image"
+        ) #  """
+            # "You are a meme analysis assistant.Respond in English\n"
+            # "1. Identify the main visual elements in the image (e.g., people, animals, objects, visual style).\n"
+            # "   - Use short, neutral terms like 'dog', 'red bow', 'Hitler', 'monochrome'.\n"
+            # "   - Do NOT include text overlays or abstract ideas.\n"
+            # "\n"
+            # "2. description: write a short, objective description of the image content and its meaning.\n"
+            # "   - Begin with the people or objects shown in the image.\n"
+            # "   - Include any **text visible in the image** as part of the description, and interpret how it relates to the visual content.\n"
+            # "   - Be concise and factual — avoid emotional or subjective words.\n"
+            # "   - Do NOT start with 'The meme' or 'This image'.\n"
+            # "\n"
+            # "Return ONLY a JSON object in the following format:\n"
+            # '{"elements": [...], "description": "..."}'
+            # """
         image_url = f"data:image/png;base64,{base64_image}"
         try:
             response = self.openai_client.chat.completions.create(
@@ -124,16 +136,48 @@ class ParserStage:
             print(f"OpenAI call failed: {e}")
             return {"elements": [], "description": ""}
 
-    def generate_image_description(self, base64_image: str, img_text: str) -> dict:
+    def generate_image_description(self, base64_image: str, img_text: str,id) -> dict:
         if self.use_openai:
             return self.call_openai_multimodal(base64_image, img_text)
-
+        # system_prompt = (
+        #     "You are a meme analysis assistant. You will be given a meme image and must extract its meaningful visual elements and describe its implied meaning. "
+        #     "Your goal is to identify not only literal objects but also symbolic, humorous, or culturally suggestive references, especially those arising from interaction between text and image. "
+        #     "Return only a JSON object with this structure:\n\n"
+        #     '{"elements": [str] "description": "str" '
+        #     "Rules:\n"
+        #     "- literal in naming visual elements \n"
+        #     "- Capture visual mislabeling or disguise if it contributes to theme \n"
+        #     "- In the description, infer meaning from the *interaction between image and text*, especially if the combination of image and text creates suggestive, subversive, provocative, or culturally meaningful interpretations \n"
+        #     "- Use concise, factual phrasing with cultural awareness\n"
+        # )
         system_prompt = (
-            "You are a meme analysis assistant. Extract elements and summarize meaning. "
-            "Return JSON with {elements: list[str], description: str}"
+            "You are a meme analysis assistant. Your task is to analyze meme images and extract both visual elements AND their dynamic interactions, actions, and implied meanings. "
+            "Focus on capturing the complete narrative, emotional context, and cultural significance of the meme.\n\n"
+            "Return only a JSON object with this structure:\n"
+            '{"elements": [str], "description": "str"}\n\n'
+            "Analysis Guidelines:\n"
+            "1. VISUAL ELEMENTS: Extract ALL relevant components including:\n"
+            "   - Objects, people, animals, text overlays\n"
+            "   - Actions, gestures, facial expressions, body language\n"
+            "   - Spatial relationships, positioning, composition\n"
+            "   - Visual effects, lighting, colors, mood\n"
+            "   - Contextual details (background, setting, props)\n\n"
+            "2. DESCRIPTION: Explain the complete meme narrative including:\n"
+            "   - What is happening in the scene (actions, interactions)\n"
+            "   - Emotional tone and atmosphere\n"
+            "   - How text and image work together to create meaning\n"
+            "   - Cultural references, humor, irony, or subversion\n"
+            "   - Implied messages, social commentary, or hidden meanings\n"
+            "   - Target audience and intended emotional response\n\n"
+            "3. ANALYSIS APPROACH:\n"
+            "   - Describe the scene as if explaining to someone who can't see it\n"
+            "   - Capture both literal content AND symbolic/emotional significance\n"
+            "   - Explain how visual elements contribute to the overall message\n"
+            "   - Identify any cultural, political, or social commentary\n"
+            "   - Note if the meme uses irony, satire, or unexpected juxtapositions\n\n"
         )
         user_content = [
-            {"type": "text", "text": "Analyze meme. Elements: people, objects, symbols. Description: meaning."},
+            {"type": "text", "text": "Please analyze this meme carefully. Elements: extract relevant objects, especially those that contribute to the theme . Description: explain the meaning of the meme and hidden intent clearly."},
             {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{base64_image}"}},
             {"type": "text", "text": img_text}
         ]
@@ -149,7 +193,7 @@ class ParserStage:
                 "description": result["description"]
             }
         except Exception as e:
-            print(f"Qwen call failed: {e}")
+            print(f"Qwen call failed: {e},id:{id}")
             return {"elements": [], "description": ""}
 
     def run(self, dataset_config):
@@ -160,24 +204,45 @@ class ParserStage:
         print(f"Output: {dataset_config.parsed_output}")
         os.makedirs(os.path.dirname(dataset_config.parsed_output), exist_ok=True)
 
+        # 读取输入数据
         with open(dataset_config.input_path, "r", encoding="utf-8") as f:
             data = [json.loads(line) for line in f if line.strip()]
 
+        # 读取已处理的输出文件（如果存在）
+        finished_ids = set()
         output = []
+        if os.path.exists(dataset_config.parsed_output):
+            try:
+                with open(dataset_config.parsed_output, "r", encoding="utf-8") as f:
+                    output = json.load(f)
+                finished_ids = {item["id"] for item in output}
+                print(f"Found existing output with {len(finished_ids)} processed items")
+            except Exception as e:
+                print(f"Error reading existing output: {e}")
+                output = []
+
+        # 过滤出未处理的数据
+        unprocessed_data = [item for item in data if item["id"] not in finished_ids]
+        print(f"Total items: {len(data)}, Already processed: {len(finished_ids)}, To process: {len(unprocessed_data)}")
+
+        if not unprocessed_data:
+            print("All items already processed. Parser stage completed.")
+            return
         count = 0
-        for item in data:
+        # 处理未处理的数据
+        for i, item in enumerate(unprocessed_data):
             img_filename = os.path.basename(item["image"] if dataset_config.dataset_name == "HarM" else item["img"])
             img_path = os.path.join(dataset_config.image_dir, img_filename)
             if not os.path.exists(img_path):
                 print(f"Missing image: {img_path}")
                 continue
 
-            print(f"Processing image: {img_path}")
+            print(f"Processing image {i+1}/{len(unprocessed_data)}: {img_path}")
             base64_img = self.encode_image_to_base64(img_path)
             img_text = item["text"]
 
-            result = self.generate_image_description(base64_img, img_text)
-            print(f"Generated description: {result['description'][:80]}...")
+            result = self.generate_image_description(base64_img, img_text,item["id"])
+            # print(f"Generated description: {result['description'][:80]}...")
 
             output_item = {
                 "id": item["id"],
@@ -189,15 +254,16 @@ class ParserStage:
             }
             output.append(output_item)
 
+            # 实时保存，避免数据丢失
             with open(dataset_config.parsed_output, "w", encoding="utf-8") as f:
                 json.dump(output, f, indent=2, ensure_ascii=False)
-
             count += 1
             if count >= self.limit_count:
                 print(f"Limit reached: {count} items")
                 break
 
-        print(f"Parser stage completed. Output saved to: {dataset_config.parsed_output}")
+        print(f"Parser stage completed. Total processed: {len(output)} items")
+        print(f"Output saved to: {dataset_config.parsed_output}")
         print("--- Parser Stage Finished ---\n")
 
 # CLI 使用
