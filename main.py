@@ -28,15 +28,15 @@ from pipeline import (ParserStage,
 class SymbolEvolverPipeline:
     """SymbolEvolver 主控制器"""
 
-    def __init__(self, dataset_name: str, mode: str):
+    def __init__(self, dataset_name: str, mode: str, use_openai_vl: bool = False, use_openai_llm: bool = True):
         self.mode = mode
         self.dataset_config = DatasetConfig(dataset_name, mode)
-        self.parser = ParserStage(use_openai=False)
+        self.parser = ParserStage(use_openai=use_openai_vl)
         # self.insertion = InsertionStage()
         # self.retrieval = RetrievalStage()
-        self.translator = TranslatorStage()
-        self.planner = PlannerStage()
-        self.solver = SolverStage()
+        self.translator = TranslatorStage(use_openai=use_openai_llm)
+        self.planner = PlannerStage(use_openai=use_openai_llm)
+        self.solver = SolverStage(use_openai=use_openai_vl)
 
     def run_pipeline(self, stages=None):
         """运行完整的处理流水线
@@ -134,11 +134,23 @@ def main():
     )
 
     arg_parser.add_argument(
+        '--use_openai_vl',
+        action='store_true',
+        help='为VL任务使用OpenAI模型'
+    )
+
+    arg_parser.add_argument(
+        '--use_openai_llm',
+        action='store_true',
+        help='为LLM任务使用OpenAI模型'
+    )
+
+    arg_parser.add_argument(
         '--stages',
         nargs='+',
         choices=['parser', 'insertion', 'retrieval', 'translator', 'planner', 'solver'],
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
-        default=['solver'],
+        default=['translator', 'planner', 'solver'],
         # default=['parser', 'insertion'],  #train
         # default=['parser', 'retrieval', 'translator', 'planner', 'solver'], #test
     )
@@ -146,7 +158,7 @@ def main():
     args = arg_parser.parse_args()
 
     # 创建并运行pipeline
-    pipeline = SymbolEvolverPipeline(args.dataset, args.mode)
+    pipeline = SymbolEvolverPipeline(args.dataset, args.mode, args.use_openai_vl, args.use_openai_llm)
     pipeline.run_pipeline(args.stages)
 
 
