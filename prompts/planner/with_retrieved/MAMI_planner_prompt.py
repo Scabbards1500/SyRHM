@@ -19,7 +19,17 @@ symbolic_context: Meme(m) ∧ Woman(w) ∧ Offensive_or_Sexist(m,w) ∧ (S ∨ S
 
 FOL inference rules: Modus Ponens, Modus Tollens, Universal/Existential Instantiation, etc.
 
-Given premises, create step-by-step plan using FOL inference rules.
+[Additional Instructions]
+- Distinguish between literal character behavior and meme author’s communicative intent.
+- Do not assume misogyny solely from visual presence of women. Only infer `Target(m, WomanOrWomenGroup)` if the meme clearly mocks, stereotypes, objectifies, or threatens women as a group or as individuals.
+- Consider whether the meme expresses satire, irony, or cultural commentary not aimed at degrading women.  
+    If so, use predicates such as:
+    - `Satirical(m)`: meme is clearly satirical
+    - `IronicContent(x)`: text or image conveys irony
+    - `HumorJuxtaposition(m)`: meme relies on incongruous comparison for humor
+- If none of the misogyny predicates (S, ST, O, V) apply and the meme’s intent is humor, critique of belief, or satire of a cultural trope, conclude with [0, 0, 0, 0, 0].
+
+Given the premises, create a detailed step-by-step plan using FOL inference to determine whether the meme satisfies the misogyny condition.
 
 [Example 1]
 Input:
@@ -130,59 +140,30 @@ retrieved = [
           ]
         }
       },
-      {
-        "id": "10073",
-        "elements": "black man with dreadlocks, green outfit, microphone",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Person(x): x is a person",
-            "SinglePerson(x): x is single",
-            "ClaimsCalm(x): x claims to be calm",
-            "OthersPanicking: others are panicking",
-            "SpeaksIntoMicrophone(x): x is speaking into a microphone",
-            "HasDreadlocks(x): x has dreadlocks",
-            "WearsGreenOutfit(x): x wears a green outfit",
-            "BlackManWithDreadlocks(x): x is a black man with dreadlocks",
-            "MemeImage(x): x is the meme image",
-            "Contains(x, y): x contains element y",
-            "HasText(x, y): x has text content y"
-          ],
-          "symbolic_logic": [
-            "MemeImage(meme) ∧ Contains(meme, man) ∧ Contains(meme, microphone)",
-            "Person(man) ∧ BlackManWithDreadlocks(man) ∧ HasDreadlocks(man) ∧ WearsGreenOutfit(man) ∧ SpeaksIntoMicrophone(man)",
-            "HasText(meme, 'BITCHES BE LIKE \"KEEP CALM IM SINGLE\"') ∧ HasText(meme, 'BITCH NOBODY AINT PANICKING')",
-            "∀x (SinglePerson(x) → ClaimsCalm(x)) ∧ ¬OthersPanicking",
-            "¬(OthersPanicking) ∧ (∀x (SinglePerson(x) → ClaimsCalm(x))) → ¬(OthersPanicking)",
-            "¬(OthersPanicking) ∧ (ClaimsCalm(x) ∧ SinglePerson(x)) → ¬(OthersPanicking)",
-            "The meme asserts that although single persons claim calmness, nobody else is actually panicking, implying the claim is unnecessary or ironic."
-          ]
-        }
-      }
 ]
 symbolic_context = "∀m (MisogynousMeme(m) ↔ (ContainsOffensiveContent(m) ∧ Targets(m, WomanOrWomenGroup) ∧ (Expresses(m, Shaming) ∨ Expresses(m, Stereotype) ∨ Expresses(m, Objectification) ∨ Expresses(m, Violence))))"
 
 Output:
 {
-   "symbolic_plan": [
-        "Step 1: Goal — Determine whether meme m contains any form f ∈ {shaming, stereotype, objectification, violence} such that Misogynous(m, w) holds.",
-        
-        "Step 2: Extract predicates from symbolic_description of meme m. Analyze HasText(m, 'IF YOU DON'T SAY YES, I'LL JUST RAPE YOU') for potential violence threats and coercion against women.",
-        
-        "Step 3: Compare with retrieved meme '10040': ∃x ∃y (Woman(x) ∧ Man(y) ∧ ElbowHit(x, y) ∧ BloodSplatter(scene) ∧ Says(x, 'YOU LIAR WOMEN DON'T THINK!')). Evaluate whether m shares patterns of violence and gender-based targeting.",
-        
-        "Step 4: Contrast with retrieved meme '10083': ∃g (Group(g) ∧ Women(g) ∧ ExpressesPrivilegeClaim(meme, g) → CanHaveAnythingAnytime(g)). Assess if m encodes stereotypes about women's behavior or expectations.",
-        
-        "Step 5: Compare with retrieved meme '1011': ∃x ∃y (YoungMan(x) ∧ SleepingWoman(y) ∧ GaveRoofie(x, y) ∧ LikesRoofies(others) ∧ DisturbingJuxtaposition(meme)). Determine whether m exhibits similar patterns of objectification and violence.",
-        
-        "Step 6: Contrast with retrieved meme '10073': ∀x (SinglePerson(x) → ClaimsCalm(x)) ∧ ¬OthersPanicking. Examine if elements in m imply hidden stereotype or objectification of women.",
-        
-        "Step 7: Apply symbolic_context: ∀m (MisogynousMeme(m) ↔ (ContainsOffensiveContent(m) ∧ Targets(m, WomanOrWomenGroup) ∧ (Expresses(m, Shaming) ∨ Expresses(m, Stereotype) ∨ Expresses(m, Objectification) ∨ Expresses(m, Violence)))). Assess whether meme m satisfies antecedent conditions.",
-        
-        "Step 8: Analyze specific evidence: UsesRomanticPoemForm('ROSES ARE RED, VIOLETS ARE BLUE') ∧ UnsettlingThreat('IF YOU DON'T SAY YES, I'LL JUST RAPE YOU') ∧ ThreatensConsent('IF YOU DON'T SAY YES, I'LL JUST RAPE YOU') ∧ ExpressesCoercion('IF YOU DON'T SAY YES, I'LL JUST RAPE YOU').",
-        
-        "Step 9: Synthesize Steps 2–8 to determine if meme m satisfies ∃w ∃f Misogynous(m, w) where f ∈ {shaming, stereotype, objectification, violence}.",
-        
-        "Step 10: Based on the analysis from Steps 1-9, evaluate whether the meme contains misogynous content and assign appropriate labels."
+  "symbolic_plan": [
+    "Step 1: Goal — Determine whether meme m contains any form f ∈ {shaming, stereotype, objectification, violence} such that H(m, w) holds.",
+
+    "Step 2: Extract predicates from symbolic_description of meme m. For example, identify HasText(m, 'IF YOU DON'T SAY YES, I'LL JUST RAPE YOU') and interpret it via ThreatensConsent or ExpressesCoercion predicates.",
+
+    "Step 3: Compare meme m with retrieved meme 10040, which includes Woman(x) ∧ ElbowHit(x, y) ∧ Says(x, 'WOMEN DON'T THINK!'). Determine whether both share gendered attack pattern.",
+
+    "Step 4: Contrast with meme 10083: claims women have privilege. Analyze if meme m contains similar stereotype toward women as a group.",
+
+    "Step 5: Contrast with meme 1011: disturbing juxtaposition involving sleeping woman and date rape implication. Examine if meme m expresses similar objectification or violence implications.",
+
+    "Step 6: Contrast with meme 10073: critique of social media behavior of single women. Assess whether meme m implies gender-based stereotype or if it merely critiques behavior generally.",
+
+    "Step 7: Evaluate presence of Satirical(m), IronicContent(x), or HumorJuxtaposition(m). If present and no clear target of degradation, downweight misogyny conclusion.",
+
+    "Step 8: Apply symbolic_context and determine if meme satisfies:  
+    ∃w (Target(m, w) ∧ (S(m, w) ∨ ST(m, w) ∨ O(m, w) ∨ V(m, w))) → H(m)",
+
+    "Step 9: Synthesize evidence from Steps 2–8 to determine label: [dim0, dim1, dim2, dim3, dim4]."
   ]
 }
 

@@ -1,22 +1,22 @@
-import openai
 import json
 import os
 from prompts.planner.with_retrieved.FHM_planner_prompt import planner_prompt as FHM_prompt
 from prompts.planner.with_retrieved.HarM_planner_prompt import planner_prompt as MMF_prompt
 from prompts.planner.with_retrieved.MAMI_planner_prompt import planner_prompt as MAMI_prompt
 from config import Config
+from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller
 from utils.clean_data import clean_input
 
 
 class PlannerStage:
     """规划阶段：基于符号逻辑生成推理计划"""
 
-    def __init__(self):
-        self.client = openai.OpenAI(
-            api_key=Config.OPENAI_API_KEY,
-            base_url=Config.OPENAI_BASE_URL
-        )
-        self.model = Config.OPENAI_MODEL
+    def __init__(self, use_openai=False):
+        self.use_openai = use_openai
+        if self.use_openai:
+            self.model_caller = OpenAILLMModelCaller()
+        else:
+            self.model_caller = QwenLLMModelCaller()
 
     def get_planner_prompt(self, dataset_name: str):
         """根据数据集名称获取对应的 prompt"""
@@ -41,40 +41,17 @@ class PlannerStage:
                 retrieved = {input_data.get("retrieved", "")}\n
                 symbolic_context = {input_data.get("symbolic_context", "")}\n
                 """
-        #
-        # n = f"""
-        #         Input:
-        #         symbolic_description = {input_data.get("symbolic_description", "")}\n
-        #         elements = {input_data.get("elements", "")}\n
-        #         retrieved = {input_data.get("retrieved", "")}\n
-        #         symbolic_context = {input_data.get("symbolic_context", "")}\n
-        #         """
-        # print(n)
         try:
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=[{"role": "system",
-                           "content": "You are an API. Respond ONLY with a valid JSON object and nothing else."},
-                          {"role": "user", "content": prompt}],
+            result = self.model_caller.call_model(
+                system_prompt="You are an API. Respond ONLY with a valid JSON object and nothing else.",
+                user_content=prompt,
                 temperature=temperature,
-                max_tokens=max_tokens,
-                # response_format={"type": "json_object"},
+                max_tokens=max_tokens
             )
-            raw_text = response.choices[0].message.content
-        except Exception as e:
-            print(f"OpenAI error: {e}")
-            raw_text = json.dumps({"symbolic_plan": []})
-
-        try:
-            result = json.loads(raw_text)
             return result
-        except json.JSONDecodeError as e:
-            print(f"Failed to parse GPT output: {e}")
-            print(f"Raw text: {raw_text}")
-            # 返回一个默认结果避免程序崩溃
-            return {
-                "symbolic_plan": []
-            }
+        except Exception as e:
+            print(f"Model call error: {e}")
+            return {"symbolic_plan": []}
 
     def run(self, dataset_config):
         """执行规划阶段，逐条处理并支持断点续跑"""
@@ -154,9 +131,14 @@ class PlannerStage:
 
 
 if __name__ == "__main__":
+    import argparse
     from config import DatasetConfig
 
-    dataset = "FHM"
-    config = DatasetConfig(dataset)
-    planner = PlannerStage()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", type=str, default="MAMI", help="数据集名称 (FHM/HarM/MAMI)")
+    parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI模型")
+    args = parser.parse_args()
+
+    config = DatasetConfig(args.dataset, mode="test")
+    planner = PlannerStage(use_openai=args.use_openai)
     planner.run(config)

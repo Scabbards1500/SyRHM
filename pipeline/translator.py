@@ -2,40 +2,34 @@
 import json
 import os
 import time
-import openai
 from prompts.translator.translator_prompt import translator_prompt
 from config import Config
-from utils.clean_data import clean_input
+from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller
+
 
 class TranslatorStage:
     """翻译阶段：将 meme 内容翻译为符号逻辑表达式"""
 
-    def __init__(self):
-        self.client = openai.OpenAI(
-            api_key=Config.OPENAI_API_KEY,
-            base_url=Config.OPENAI_BASE_URL
-        )
-        self.model = Config.OPENAI_MODEL
+    def __init__(self, use_openai=False):
+        self.use_openai = use_openai
+        if self.use_openai:
+            self.model_caller = OpenAILLMModelCaller()
+        else:
+            self.model_caller = QwenLLMModelCaller()
         self.translator_prompt = translator_prompt
 
-    def call_gpt(self, prompt: str, max_tokens: int = 1024, temperature: float = 0.2) -> str:
+    def call_model(self, prompt: str, max_tokens: int = 4096, temperature: float = 0.2) -> str:
         try:
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {"role": "system",
-                     "content": "You are an API. Respond ONLY with a valid JSON object and nothing else."},
-                    {"role": "user", "content": prompt}
-                ],
+            # response_format={"type": "json_object"} 会导致Qwen API报错
+            result = self.model_caller.call_model(
+                system_prompt="You are an API. Respond ONLY with a valid JSON object and nothing else.",
+                user_content=prompt,
                 temperature=temperature,
                 max_tokens=max_tokens,
-                # response_format={"type": "json_object"},
             )
-            raw_text = response.choices[0].message.content
-            # print(f"GPT Raw Response: {repr(raw_text)}")  # 调试信息
-            return raw_text
+            return json.dumps(result)  # 确保返回的是字符串
         except Exception as e:
-            print(f"OpenAI error: {e}")
+            print(f"Error calling model: {e}")
             return json.dumps({
                 "symbol_definition": ["ERROR: Could not parse output"],
                 "symbolic_logic": []
@@ -51,7 +45,7 @@ class TranslatorStage:
             [Output]
         """
 
-        raw_text = self.call_gpt(prompt)
+        raw_text = self.call_model(prompt)
 
         try:
             parsed = json.loads(raw_text)
@@ -70,7 +64,7 @@ class TranslatorStage:
     def generate_symbolic_context(self, entry: str) -> str:
         input_text = f"[Definition]\n{entry}"
         prompt = self.translator_prompt + f"\n\n[Input]\n{input_text}\n\n[Output]"
-        raw_text = self.call_gpt(prompt)
+        raw_text = self.call_model(prompt)
         try:
             return json.loads(raw_text)
         except json.JSONDecodeError as e:
@@ -183,34 +177,17 @@ class TranslatorStage:
         print("--- Translator Stage Finished ---\n")
 
 
-# 保持向后兼容的函数接口
-client = openai.OpenAI(
-    api_key=Config.OPENAI_API_KEY,
-    base_url=Config.OPENAI_BASE_URL
-)
-
-TRANSLATOR_PROMPT = translator_prompt
-
-
-def call_gpt(prompt: str, model: str = "gpt-4", max_tokens: int = 1024, temperature: float = 0.2) -> str:
-    translator = TranslatorStage()
-    return translator.call_gpt(prompt, model, max_tokens, temperature)
-
-
-def generate_symbolic_description(entry: dict) -> dict:
-    translator = TranslatorStage()
-    return translator.generate_symbolic_description(entry)
-
-
-def generate_symbolic_context(entry: str) -> str:
-    translator = TranslatorStage()
-    return translator.generate_symbolic_context(entry)
 
 
 if __name__ == "__main__":
+    import argparse
     from config import DatasetConfig
 
-    dataset = "MAMI"
-    config = DatasetConfig(dataset)
-    translator = TranslatorStage()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", type=str, default="MAMI", help="数据集名称 (FHM/HarM/MAMI)")
+    parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI GPT-4o模型")
+    args = parser.parse_args()
+
+    config = DatasetConfig(args.dataset, mode="test")
+    translator = TranslatorStage(use_openai=args.use_openai)
     translator.run(config)

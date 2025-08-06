@@ -6,12 +6,23 @@ load_dotenv(override=True)
 
 
 class Config:
-    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-    OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL")
-    OPENAI_MODEL = os.getenv("OPENAI_MODEL")
-    QWEN_API_KEY = os.getenv("QWEN_API_KEY")
-    QWEN_BASE_URL = os.getenv("QWEN_BASE_URL")
-    QWEN_MODEL = os.getenv("QWEN_MODEL")
+    # OpenAI VL
+    OPENAI_VL_API_KEY = os.getenv("OPENAI_VL_API_KEY")
+    OPENAI_VL_MODEL = os.getenv("OPENAI_VL_MODEL")
+
+    # OpenAI LLM
+    OPENAI_LLM_API_KEY = os.getenv("OPENAI_LLM_API_KEY")
+    OPENAI_LLM_MODEL = os.getenv("OPENAI_LLM_MODEL")
+
+    # QWEN VL
+    QWEN_VL_API_KEY = os.getenv("QWEN_VL_API_KEY")
+    QWEN_VL_BASE_URL = os.getenv("QWEN_VL_BASE_URL")
+    QWEN_VL_MODEL = os.getenv("QWEN_VL_MODEL")
+
+    # QWEN LLM
+    QWEN_LLM_API_KEY = os.getenv("QWEN_LLM_API_KEY")
+    QWEN_LLM_BASE_URL = os.getenv("QWEN_LLM_BASE_URL")
+    QWEN_LLM_MODEL = os.getenv("QWEN_LLM_MODEL")
 
 
 class DatasetConfig:
