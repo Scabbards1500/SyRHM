@@ -34,6 +34,11 @@ class OpenAIVLModelCaller:
         response_content = ""
         try:
             response = self.client.chat.completions.create(**create_params)
+            
+            # 检查响应内容是否为空
+            if not response.choices or not response.choices[0].message or not response.choices[0].message.content:
+                raise Exception("OpenAI API returned empty response content")
+            
             response_content = response.choices[0].message.content.strip()
             if response_content.startswith("```json\n"):
                 response_content = response_content[7:-3].strip()
@@ -73,6 +78,11 @@ class OpenAILLMModelCaller:
         response_content = ""
         try:
             response = self.client.chat.completions.create(**create_params)
+            
+            # 检查响应内容是否为空
+            if not response.choices or not response.choices[0].message or not response.choices[0].message.content:
+                raise Exception("OpenAI API returned empty response content")
+            
             response_content = response.choices[0].message.content.strip()
             if response_content.startswith("```json\n"):
                 response_content = response_content[7:-3].strip()
@@ -138,6 +148,11 @@ class QwenVLModelCaller:
             response = requests.post(self.base_url, headers=self.headers, json=data)
             response.raise_for_status()
             result = response.json()
+            
+            # 检查响应内容是否为空
+            if not result.get("choices") or not result["choices"][0].get("message") or not result["choices"][0]["message"].get("content"):
+                raise Exception("API returned empty response content")
+            
             response_content = result["choices"][0]["message"]["content"].strip()
             if response_content.startswith("```json\n"):
                 response_content = response_content[7:-3].strip()
@@ -190,6 +205,11 @@ class QwenLLMModelCaller:
             response = requests.post(self.base_url, headers=self.headers, json=data)
             response.raise_for_status()
             result = response.json()
+            
+            # 检查响应内容是否为空
+            if not result.get("choices") or not result["choices"][0].get("message") or not result["choices"][0]["message"].get("content"):
+                raise Exception("API returned empty response content")
+            
             response_content = result["choices"][0]["message"]["content"].strip()
             if response_content.startswith("```json\n"):
                 response_content = response_content[7:-3].strip()

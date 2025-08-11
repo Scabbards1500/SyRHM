@@ -4,47 +4,48 @@ import numpy as np
 from sklearn.metrics import roc_auc_score, accuracy_score, confusion_matrix, multilabel_confusion_matrix
 import re
 
+
 def safe_json_parse(json_str, default_result=None):
     """
     安全解析JSON字符串，处理各种格式错误
-    
+
     Args:
         json_str: 要解析的JSON字符串
         default_result: 解析失败时的默认返回值
-    
+
     Returns:
         解析后的JSON对象，如果解析失败返回default_result
     """
     if not json_str or not isinstance(json_str, str):
         return default_result
-    
+
     try:
         # 首先尝试直接解析
         return json.loads(json_str)
     except json.JSONDecodeError as e:
         print(f"JSON解析错误: {e}")
-        
+
         # 尝试修复常见的JSON格式问题
         try:
             # 修复1: 处理未转义的换行符和引号
             fixed_json = json_str
-            
+
             # 修复换行符问题
             fixed_json = re.sub(r'\n(?=[^"]*"[^"]*"[^"]*$)', '\\n', fixed_json)
             fixed_json = re.sub(r'\r(?=[^"]*"[^"]*"[^"]*$)', '\\r', fixed_json)
-            
+
             # 修复引号问题 - 在字符串内部的双引号前加转义
             fixed_json = re.sub(r'(?<!\\)"(?=.*"[^"]*$)', '\\"', fixed_json)
-            
+
             # 修复无效的转义字符
             fixed_json = re.sub(r'\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})', r'\\\\', fixed_json)
-            
+
             # 尝试解析修复后的JSON
             return json.loads(fixed_json)
-            
+
         except json.JSONDecodeError as e2:
             print(f"修复后仍然无法解析JSON: {e2}")
-            
+
             # 尝试提取关键信息
             try:
                 # 提取label信息
@@ -56,40 +57,42 @@ def safe_json_parse(json_str, default_result=None):
                     if label_parts:
                         label = [int(x) for x in label_parts]
                         return {"label": label, "symbolic_solution": ["JSON解析失败，但提取到label信息"]}
-                
+
                 # 如果无法提取label，返回默认值
                 return default_result
-                
+
             except Exception as e3:
                 print(f"提取关键信息失败: {e3}")
                 return default_result
 
+
 def clean_json_string(json_str):
     """
     清理JSON字符串中的问题字符
-    
+
     Args:
         json_str: 原始JSON字符串
-    
+
     Returns:
         清理后的JSON字符串
     """
     if not json_str:
         return json_str
-    
+
     # 移除可能导致问题的字符
     cleaned = json_str
-    
+
     # 移除控制字符（除了换行符和制表符）
     cleaned = re.sub(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]', '', cleaned)
-    
+
     # 修复常见的转义问题
     cleaned = re.sub(r'\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})', r'\\\\', cleaned)
-    
+
     # 确保字符串内的引号正确转义
     cleaned = re.sub(r'(?<!\\)"(?=.*"[^"]*$)', '\\"', cleaned)
-    
+
     return cleaned
+
 
 def calculate_auc(y_true, y_pred_proba):
     """计算AUC分数"""
@@ -97,6 +100,7 @@ def calculate_auc(y_true, y_pred_proba):
         return roc_auc_score(y_true, y_pred_proba)
     except:
         return 0.0
+
 
 def convert_harM_str_to_num(label_str):
     """
@@ -157,6 +161,7 @@ def convert_harM_str_to_num(label_str):
     # 如果输入不是预期的格式，返回默认值
     return [0, 0]
 
+
 def load_original_dataset(dataset_name, mode='train'):
     """
     加载原始数据集（train.jsonl或test.jsonl）
@@ -175,44 +180,45 @@ def load_original_dataset(dataset_name, mode='train'):
 
     return data
 
+
 def load_solver_output_with_error_handling(file_path):
     """
     加载solver输出文件，处理JSON解析错误
-    
+
     Args:
         file_path: solver输出文件路径
-    
+
     Returns:
         解析后的数据列表，包含错误处理
     """
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
             content = f.read()
-        
+
         # 尝试直接解析
         try:
             return json.loads(content)
         except json.JSONDecodeError as e:
             print(f"JSON解析错误: {e}")
-            
+
             # 尝试清理和修复JSON
             cleaned_content = clean_json_string(content)
-            
+
             try:
                 return json.loads(cleaned_content)
             except json.JSONDecodeError as e2:
                 print(f"清理后仍然无法解析: {e2}")
-                
+
                 # 尝试逐行解析，跳过有问题的条目
                 lines = content.split('\n')
                 valid_items = []
                 error_count = 0
-                
+
                 for i, line in enumerate(lines):
                     line = line.strip()
                     if not line:
                         continue
-                    
+
                     # 尝试解析单行JSON
                     try:
                         item = json.loads(line)
@@ -224,11 +230,11 @@ def load_solver_output_with_error_handling(file_path):
                             valid_items.append(parsed_item)
                         else:
                             error_count += 1
-                            print(f"跳过第{i+1}行，无法解析: {line[:100]}...")
-                
+                            print(f"跳过第{i + 1}行，无法解析: {line[:100]}...")
+
                 print(f"成功解析 {len(valid_items)} 项，跳过 {error_count} 项")
                 return valid_items
-                
+
     except FileNotFoundError:
         print(f"文件未找到: {file_path}")
         return []
@@ -236,13 +242,14 @@ def load_solver_output_with_error_handling(file_path):
         print(f"读取文件时发生错误: {e}")
         return []
 
+
 def extract_label_from_text(text):
     """
     从文本中提取label信息
-    
+
     Args:
         text: 包含label信息的文本
-    
+
     Returns:
         提取到的label，如果无法提取返回None
     """
@@ -255,18 +262,19 @@ def extract_label_from_text(text):
             label_parts = re.findall(r'\d+', label_str)
             if label_parts:
                 return [int(x) for x in label_parts]
-        
+
         # 尝试提取单个label
         label_match = re.search(r'"label":\s*(\d+)', text)
         if label_match:
             return [int(label_match.group(1))]
-        
+
         return None
     except Exception as e:
         print(f"提取label失败: {e}")
         return None
 
-def evaluate_FHM(mode:str,model="openai"):
+
+def evaluate_FHM(mode: str, model="openai"):
     """
     使用原始数据集作为ground truth评估FHM数据集
     """
@@ -279,10 +287,10 @@ def evaluate_FHM(mode:str,model="openai"):
     else:
         print("wrong mode")
         return
-    
+
     # 使用新的错误处理函数加载预测数据
     solver_data = load_solver_output_with_error_handling(file_path)
-    
+
     if not solver_data:
         print(f"无法加载solver数据: {file_path}")
         return
@@ -290,7 +298,7 @@ def evaluate_FHM(mode:str,model="openai"):
     # 准备数据用于sklearn计算
     y_true = []
     y_pred = []
-    
+
     print("开始评估FHM数据集（使用原始数据集作为ground truth）...")
 
     for item in solver_data:
@@ -314,12 +322,12 @@ def evaluate_FHM(mode:str,model="openai"):
     acc = accuracy_score(y_true, y_pred)
     tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
     auc_score = calculate_auc(y_true, y_pred)
-    
+
     # 计算其他指标
     precision = tp / (tp + fp) if (tp + fp) > 0 else 0
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0
     f1_score = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0
-    
+
     # 输出结果
     print(f"\n=== FHM数据集评估结果 ===")
     print(f"ACC: {acc * 100:.2f}%")
@@ -343,7 +351,8 @@ def evaluate_FHM(mode:str,model="openai"):
         "fn": int(fn)
     }
 
-def evaluate_HarM(mode:str,model="openai"):
+
+def evaluate_HarM(mode: str, model="openai"):
     """
     使用原始数据集作为ground truth评估HarM数据集
     """
@@ -356,10 +365,10 @@ def evaluate_HarM(mode:str,model="openai"):
     else:
         print("wrong mode")
         return
-    
+
     # 使用新的错误处理函数加载预测数据
     solver_data = load_solver_output_with_error_handling(file_path)
-    
+
     if not solver_data:
         print(f"无法加载solver数据: {file_path}")
         return
@@ -369,7 +378,7 @@ def evaluate_HarM(mode:str,model="openai"):
     y_pred_harm = []
     y_true_target = []
     y_pred_target = []
-    
+
     print("开始评估HarM数据集（使用原始数据集作为ground truth）...")
 
     for item in solver_data:
@@ -402,7 +411,7 @@ def evaluate_HarM(mode:str,model="openai"):
         # 收集harm level数据（二分类：harmful vs not harmful）
         y_true_harm.append(1 if ground_truth_num[0] > 0 else 0)
         y_pred_harm.append(1 if predicted_num[0] > 0 else 0)
-        
+
         # 收集target type数据（仅对harmful memes）
         if ground_truth_num[0] > 0 and predicted_num[0] > 0:
             y_true_target.append(ground_truth_num[1])
@@ -411,12 +420,12 @@ def evaluate_HarM(mode:str,model="openai"):
     # 转换为numpy数组
     y_true_harm = np.array(y_true_harm)
     y_pred_harm = np.array(y_pred_harm)
-    
+
     # 计算harm level指标
     harm_acc = accuracy_score(y_true_harm, y_pred_harm)
     harm_tn, harm_fp, harm_fn, harm_tp = confusion_matrix(y_true_harm, y_pred_harm).ravel()
     harm_auc = calculate_auc(y_true_harm, y_pred_harm)
-    
+
     # 计算target type指标（如果有数据）
     target_acc = 0
     target_cm = None
@@ -425,13 +434,13 @@ def evaluate_HarM(mode:str,model="openai"):
         y_pred_target = np.array(y_pred_target)
         target_acc = accuracy_score(y_true_target, y_pred_target)
         target_cm = confusion_matrix(y_true_target, y_pred_target)
-    
+
     # 输出结果
     print(f"\n=== HarM数据集评估结果 ===")
     print(f"Harm Level ACC: {harm_acc * 100:.2f}%")
     print(f"Harm Level AUC: {harm_auc * 100:.2f}%")
     print(f"Harm Level - TP: {int(harm_tp)}, FP: {int(harm_fp)}, FN: {int(harm_fn)}, TN: {int(harm_tn)}")
-    
+
     if len(y_true_target) > 0:
         print(f"Target Type ACC: {target_acc * 100:.2f}%")
         print(f"Target Type Confusion Matrix:")
@@ -456,7 +465,8 @@ def evaluate_HarM(mode:str,model="openai"):
         }
     }
 
-def evaluate_MAMI(mode:str,model="openai"):
+
+def evaluate_MAMI(mode: str, model="openai"):
     """
     使用原始数据集作为ground truth评估MAMI数据集
     """
@@ -469,10 +479,10 @@ def evaluate_MAMI(mode:str,model="openai"):
     else:
         print("wrong mode")
         return
-    
+
     # 使用新的错误处理函数加载预测数据
     solver_data = load_solver_output_with_error_handling(file_path)
-    
+
     if not solver_data:
         print(f"无法加载solver数据: {file_path}")
         return
@@ -480,7 +490,7 @@ def evaluate_MAMI(mode:str,model="openai"):
     # 准备数据用于sklearn计算
     y_true_all = []
     y_pred_all = []
-    
+
     print("开始评估MAMI数据集（使用原始数据集作为ground truth）...")
 
     for item in solver_data:
@@ -520,7 +530,7 @@ def evaluate_MAMI(mode:str,model="openai"):
     subtype_stats = []
     if len(subtype_true) > 0:
         mcm = multilabel_confusion_matrix(subtype_true, subtype_pred)
-        
+
         for i in range(subtype_true.shape[1]):
             acc = accuracy_score(subtype_true[:, i], subtype_pred[:, i])
             tn, fp, fn, tp = mcm[i].ravel()
@@ -530,24 +540,25 @@ def evaluate_MAMI(mode:str,model="openai"):
                 "tp": int(tp), "tn": int(tn),
                 "fp": int(fp), "fn": int(fn)
             })
-        
+
         macro_acc = np.mean([s["accuracy"] for s in subtype_stats])
     else:
         macro_acc = 0
         subtype_stats = []
-    
+
     # 输出结果
     print(f"\n=== MAMI数据集评估结果 ===")
     print(f"Misogynous ACC: {miso_acc * 100:.2f}%")
     print(f"Misogynous AUC: {miso_auc * 100:.2f}%")
     print(f"Misogynous - TP: {int(miso_tp)}, FP: {int(miso_fp)}, FN: {int(miso_fn)}, TN: {int(miso_tn)}")
-    
+
     if len(subtype_true) > 0:
         print(f"Subtypes Macro ACC: {macro_acc * 100:.2f}%")
         print(f"Subtypes per label:")
         dimension_names = ["Shaming", "Stereotype", "Objectification", "Violence"]
         for i, stats in enumerate(subtype_stats):
-            print(f"  {dimension_names[i]}: ACC {stats['accuracy'] * 100:.2f}%, TP {stats['tp']}, FP {stats['fp']}, FN {stats['fn']}, TN {stats['tn']}")
+            print(
+                f"  {dimension_names[i]}: ACC {stats['accuracy'] * 100:.2f}%, TP {stats['tp']}, FP {stats['fp']}, FN {stats['fn']}, TN {stats['tn']}")
     else:
         print("Subtypes: 没有positive misogynous样本")
 
@@ -568,12 +579,13 @@ def evaluate_MAMI(mode:str,model="openai"):
         }
     }
 
+
 if __name__ == "__main__":
     # 使用原始数据集作为ground truth的评估方法
     # mode = "judgments"
     mode = "SymbolEvolver"
     # model = "openai"
     model = "qwen"
-    evaluate_FHM(mode=mode,model=model)
-    evaluate_HarM(mode=mode,model=model)
-    evaluate_MAMI(mode=mode,model=model)
+    evaluate_FHM(mode=mode, model=model)
+    evaluate_HarM(mode=mode, model=model)
+    evaluate_MAMI(mode=mode, model=model)

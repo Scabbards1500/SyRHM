@@ -7,9 +7,10 @@ SymbolEvolver Main Pipeline Controller
 1. Parser: 解析图片，提取元素和描述
 2. Insertion: 将解析后的训练数据插入向量数据库
 3. Retrieval: 对测试数据进行召回
-4. Translator: 翻译为符号逻辑表达式
-5. Planner: 生成推理计划
-6. Solver: 生成最终解决方案和标签
+4. Extractor: 提取 Premise 和 Statement
+5. Translator: 翻译为符号逻辑表达式
+6. Planner: 生成推理计划
+7. Solver: 生成最终解决方案和标签
 """
 import json
 
@@ -20,6 +21,7 @@ from config import DatasetConfig
 from pipeline import (ParserStage,
                       # InsertionStage,
                       # RetrievalStage,
+                      ExtractorStage,
                       TranslatorStage,
                       PlannerStage,
                       SolverStage)
@@ -34,9 +36,10 @@ class SymbolEvolverPipeline:
         self.parser = ParserStage(use_openai=use_openai_vl)
         # self.insertion = InsertionStage()
         # self.retrieval = RetrievalStage()
+        self.extractor = ExtractorStage(use_openai=True,use_llm=True)
         self.translator = TranslatorStage(use_openai=use_openai_llm)
         self.planner = PlannerStage(use_openai=use_openai_llm)
-        self.solver = SolverStage(use_openai=use_openai_vl)
+        self.solver = SolverStage(use_openai=True,use_vlm=True)
 
     def run_pipeline(self, stages=None):
         """运行完整的处理流水线
@@ -46,7 +49,7 @@ class SymbolEvolverPipeline:
             target_ids: 要处理的特定ID列表，如果为 None 则处理所有数据
         """
         if stages is None:
-            stages = ['parser', 'insertion', 'retrieval', 'translator', 'planner', 'solver']
+            stages = ['parser', 'insertion', 'retrieval', 'extractor', 'translator', 'planner', 'solver']
 
         print("=" * 60)
         print(f"SymbolEvolver Pipeline Started")
@@ -75,15 +78,23 @@ class SymbolEvolverPipeline:
         #     else:
         #         self.retrieval.run(self.dataset_config)
 
-        # 4. Translator 阶段
-        if 'translator' in stages:
+        # 4. Extractor 阶段
+        if 'extractor' in stages:
             if not os.path.exists(self.dataset_config.retrieved_output):
                 print(f"Warning: Retrieved results file not found: {self.dataset_config.retrieved_output}")
-                print("Skipping translator stage. Please run retrieval first.")
+                print("Skipping extractor stage. Please run retrieval first.")
+            else:
+                self.extractor.run(self.dataset_config)
+
+        # 5. Translator 阶段
+        if 'translator' in stages:
+            if not os.path.exists(self.dataset_config.extracted_output):
+                print(f"Warning: Extracted results file not found: {self.dataset_config.extracted_output}")
+                print("Skipping translator stage. Please run extractor first.")
             else:
                 self.translator.run(self.dataset_config)
 
-        # 5. Planner 阶段
+        # 6. Planner 阶段
         if 'planner' in stages:
             if not os.path.exists(self.dataset_config.translated_output):
                 print(f"Warning: Translated results file not found: {self.dataset_config.translated_output}")
@@ -91,7 +102,7 @@ class SymbolEvolverPipeline:
             else:
                 self.planner.run(self.dataset_config)
 
-        # 6. Solver 阶段
+        # 7. Solver 阶段
         if 'solver' in stages:
             if not os.path.exists(self.dataset_config.planned_output):
                 print(f"Warning: Planned results file not found: {self.dataset_config.planned_output}")
@@ -148,11 +159,11 @@ def main():
     arg_parser.add_argument(
         '--stages',
         nargs='+',
-        choices=['parser', 'insertion', 'retrieval', 'translator', 'planner', 'solver'],
+        choices=['parser', 'insertion', 'retrieval', 'extractor', 'translator', 'planner', 'solver'],
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
-        default=['translator', 'planner', 'solver'],
+        default=['solver'],
         # default=['parser', 'insertion'],  #train
-        # default=['parser', 'retrieval', 'translator', 'planner', 'solver'], #test
+        # default=['parser', 'retrieval', 'extractor', 'translator', 'planner', 'solver'], #test
     )
 
     args = arg_parser.parse_args()

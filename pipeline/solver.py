@@ -27,22 +27,26 @@ def extract_label_from_text(text):
         if label_match:
             return [int(label_match.group(1))]
         
-        return None
+        # 如果没有找到label，返回默认的5维数组
+        return [0, 0, 0, 0, 0]
     except Exception as e:
         print(f"提取label失败: {e}")
-        return None
+        return [0, 0, 0, 0, 0]
 
 class SolverStage:
 
-    def __init__(self, use_openai=False):
+    def __init__(self, use_openai=False, use_vlm=False):
         self.use_openai = use_openai
+        self.use_vlm = use_vlm
         if self.use_openai:
             self.model_caller = OpenAIVLModelCaller()
         else:
             self.model_caller = QwenVLModelCaller()
+    
     def encode_image_to_base64(self, image_path: str) -> str:
         with open(image_path, "rb") as image_file:
             return base64.b64encode(image_file.read()).decode("utf-8")
+    
     def get_solver_prompt(self, dataset_name: str):
         if dataset_name == "FHM":
             return FHM_prompt
@@ -83,12 +87,21 @@ class SolverStage:
                 max_tokens=max_tokens,
                 response_format={"type": "json_object"} if self.use_openai else None,
             )
-            raw_text = result.choices[0].message.content
+            
+            # 处理不同的返回格式
+            if hasattr(result, 'choices'):
+                raw_text = result.choices[0].message.content
+            elif isinstance(result, dict) and 'choices' in result:
+                raw_text = result['choices'][0]['message']['content']
+            else:
+                # 如果返回格式不同，尝试直接使用
+                raw_text = str(result)
+                
         except Exception as e:
             print(f"Model call error: {e}")
             return {
                 "reasoning": "Failed to call model",
-                "label": 0,
+                "label": [0, 0, 0, 0, 0],
                 "confidence": 0.0,
                 "symbolic_solution": []
             }
@@ -97,10 +110,44 @@ class SolverStage:
         try:
             # 首先尝试直接解析
             raw_text = raw_text.replace(""", "\"").replace(""", "\"").replace("'", "'")
-            result = json.loads(raw_text)
+            
+            # 尝试解析标准JSON
+            try:
+                result = json.loads(raw_text)
+            except json.JSONDecodeError:
+                # 如果标准JSON解析失败，尝试解析Python字典格式
+                try:
+                    # 将Python字典格式转换为标准JSON格式
+                    import ast
+                    result = ast.literal_eval(raw_text)
+                except (ValueError, SyntaxError):
+                    # 如果都失败，尝试安全解析
+                    result = safe_json_parse(raw_text, None)
+                    if not result:
+                        raise json.JSONDecodeError("Failed to parse both JSON and Python dict", raw_text, 0)
+            
+            # 确保label格式正确
+            if isinstance(result, dict) and 'label' in result:
+                label = result['label']
+                if not isinstance(label, list):
+                    # 如果label不是数组，尝试转换
+                    if isinstance(label, int):
+                        result['label'] = [label]
+                    elif isinstance(label, str):
+                        # 尝试从字符串中提取数字
+                        import re
+                        numbers = re.findall(r'\d+', label)
+                        if numbers:
+                            result['label'] = [int(x) for x in numbers]
+                        else:
+                            result['label'] = [0]
+                    else:
+                        result['label'] = [0]
+            
             return result
-        except json.JSONDecodeError as e:
-            print(f"Failed to parse GPT output: {e}")
+            
+        except Exception as e:
+            print(f"Failed to parse output: {e}")
             print(f"Raw text: {raw_text}")
 
             # 尝试使用安全解析
@@ -108,6 +155,14 @@ class SolverStage:
                 result = safe_json_parse(raw_text, None)
                 if result:
                     print("使用安全解析成功")
+                    # 确保label格式正确
+                    if isinstance(result, dict) and 'label' in result:
+                        label = result['label']
+                        if not isinstance(label, list):
+                            if isinstance(label, int):
+                                result['label'] = [label]
+                            else:
+                                result['label'] = [0]
                     return result
             except Exception as e2:
                 print(f"安全解析也失败: {e2}")
@@ -118,8 +173,8 @@ class SolverStage:
                 if label:
                     print(f"从文本中提取到label: {label}")
                     return {
-                        "reasoning": "Failed to parse GPT response, but extracted label from text",
-                        "label": label,
+                        "reasoning": "Failed to parse response, but extracted label from text",
+                        "label": label if isinstance(label, list) else [label],
                         "confidence": 0.0,
                         "symbolic_solution": ["JSON解析失败，但提取到label信息"]
                     }
@@ -128,12 +183,174 @@ class SolverStage:
 
             # 返回一个默认结果避免程序崩溃
             return {
-                "reasoning": "Failed to parse GPT response",
+                "reasoning": "Failed to parse response",
+                "label": [0, 0, 0, 0, 0],
+                "confidence": 0.0,
+                "symbolic_solution": []
+            }
+
+    def call_meme_harmful_solver_vlm(self, meme_input, solver_prompt,
+                                     base64_img: str,
+                                     temperature: float = 0.2,
+                                     max_tokens: int = 4096) -> dict:
+        """
+        VLM版本的meme有害性判断，允许模型直接参考图片做出最终判断
+        保持与LLM版本相同的输入输出格式
+        """
+        input_data = meme_input
+        input_data["retrieved"] = clean_input(input_data["retrieved"])
+        image_url = f"data:image/png;base64,{base64_img}"
+        
+        # VLM版本的提示词，保持与LLM版本相同的格式，只是强调模型需要参考图片
+        vlm_prompt = solver_prompt + f"""
+                Input:
+                symbolic_description = {input_data.get("symbolic_description", "")}\n
+                elements = {input_data.get("elements", "")}\n
+                retrieved = {input_data.get("retrieved", "")}\n
+                symbolic_context = {input_data.get("symbolic_context", "")}\n
+                symbolic_plan = {input_data.get("symbolic_plan", "")}\n
+                
+                Note: You now have direct access to the image. Please examine the image content 
+                and use it to enhance your analysis while following the symbolic_plan step by step.
+                """
+
+        user_content = [
+            {"type": "text", "text": vlm_prompt},
+            {"type": "image_url", "image_url": {"url": image_url}},
+        ]
+
+        try:
+            result = self.model_caller.call_model(
+                system_prompt="You are an API. Please analyze the provided image and text. Respond ONLY with a valid JSON object and nothing else (In English).",
+                user_content=user_content,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                response_format={"type": "json_object"} if self.use_openai else None,
+            )
+            
+            # 处理不同的返回格式
+            if hasattr(result, 'choices'):
+                raw_text = result.choices[0].message.content
+            elif isinstance(result, dict) and 'choices' in result:
+                raw_text = result['choices'][0]['message']['content']
+            else:
+                # 如果返回格式不同，尝试直接使用
+                raw_text = str(result)
+                
+        except Exception as e:
+            print(f"VLM Model call error: {e}")
+            return {
+                "reasoning": "Failed to call VLM model",
                 "label": 0,
                 "confidence": 0.0,
                 "symbolic_solution": []
             }
 
+        try:
+            # 首先尝试直接解析
+            raw_text = raw_text.replace(""", "\"").replace(""", "\"").replace("'", "'")
+            
+            # 尝试解析标准JSON
+            try:
+                result = json.loads(raw_text)
+            except json.JSONDecodeError:
+                # 如果标准JSON解析失败，尝试解析Python字典格式
+                try:
+                    # 将Python字典格式转换为标准JSON格式
+                    import ast
+                    result = ast.literal_eval(raw_text)
+                except (ValueError, SyntaxError):
+                    # 如果都失败，尝试安全解析
+                    result = safe_json_parse(raw_text, None)
+                    if not result:
+                        raise json.JSONDecodeError("Failed to parse both JSON and Python dict", raw_text, 0)
+            
+            # 确保label格式正确
+            if isinstance(result, dict) and 'label' in result:
+                label = result['label']
+                if not isinstance(label, list):
+                    # 如果label不是数组，尝试转换
+                    if isinstance(label, int):
+                        result['label'] = [label]
+                    elif isinstance(label, str):
+                        # 尝试从字符串中提取数字
+                        import re
+                        numbers = re.findall(r'\d+', label)
+                        if numbers:
+                            result['label'] = [int(x) for x in numbers]
+                        else:
+                            result['label'] = [0]
+                    else:
+                        result['label'] = [0]
+            
+            return result
+            
+        except Exception as e:
+            print(f"Failed to parse VLM output: {e}")
+            print(f"Raw text: {raw_text}")
+
+            # 尝试使用安全解析
+            try:
+                result = safe_json_parse(raw_text, None)
+                if result:
+                    print("使用安全解析成功")
+                    # 确保label格式正确
+                    if isinstance(result, dict) and 'label' in result:
+                        label = result['label']
+                        if not isinstance(label, list):
+                            if isinstance(label, int):
+                                result['label'] = [label]
+                            else:
+                                result['label'] = [0]
+                    return result
+            except Exception as e2:
+                print(f"安全解析也失败: {e2}")
+
+            # 尝试提取label信息
+            try:
+                label = extract_label_from_text(raw_text)
+                if label:
+                    print(f"从VLM文本中提取到label: {label}")
+                    return {
+                        "reasoning": "Failed to parse VLM response, but extracted label from text",
+                        "label": label if isinstance(label, list) else [label],
+                        "confidence": 0.0,
+                        "symbolic_solution": ["VLM JSON解析失败，但提取到label信息"]
+                    }
+            except Exception as e3:
+                print(f"提取VLM label失败: {e3}")
+
+            # 返回一个默认结果避免程序崩溃
+            return {
+                "reasoning": "Failed to parse VLM response",
+                "label": [0, 0, 0, 0, 0],
+                "confidence": 0.0,
+                "symbolic_solution": []
+            }
+
+    def call_meme_harmful_solver_with_retry(self, meme_input, solver_prompt, base64_img, 
+                                           temperature: float = 0.2, max_tokens: int = 4096, 
+                                           max_retries: int = 3) -> dict:
+        """带重试机制的meme有害性判断"""
+        for attempt in range(max_retries):
+            try:
+                if self.use_vlm:
+                    return self.call_meme_harmful_solver_vlm(meme_input, solver_prompt, base64_img, temperature, max_tokens)
+                else:
+                    return self.call_meme_harmful_solver(meme_input, solver_prompt, base64_img, temperature, max_tokens)
+            except Exception as e:
+                print(f"Attempt {attempt + 1} failed: {e}")
+                if attempt == max_retries - 1:
+                    # 最后一次尝试失败，返回默认结果
+                    return {
+                        "reasoning": f"All {max_retries} attempts failed: {str(e)}",
+                        "label": [0, 0, 0, 0, 0],
+                        "confidence": 0.0,
+                        "symbolic_solution": [f"API调用失败，已重试{max_retries}次"]
+                    }
+                print(f"Retrying in 2 seconds...")
+                import time
+                time.sleep(2)  # 等待2秒后重试
 
     def run(self, dataset_config):
         """执行解决阶段，逐条处理并支持断点续跑"""
@@ -141,6 +358,8 @@ class SolverStage:
         print(f"Dataset: {dataset_config.dataset_name}")
         print(f"Input: {dataset_config.planned_output}")
         print(f"Output: {dataset_config.solved_output}")
+        print(f"Mode: {'VLM' if self.use_vlm else 'LLM'}")
+        
         # 确保输出目录存在
         os.makedirs(os.path.dirname(dataset_config.solved_output), exist_ok=True)
 
@@ -176,9 +395,12 @@ class SolverStage:
                 print(f"Missing image: {img_path}")
                 continue
 
-            print(f"\nProcessing {idx + 1}/{len(data)} (id={item['id']})")
+            print(f"\nProcessing {idx + 1}/{len(data)} (id={item['id']}) - {'VLM' if self.use_vlm else 'LLM'} mode")
             base64_img = self.encode_image_to_base64(img_path)
-            result = self.call_meme_harmful_solver(item, solver_prompt,base64_img)
+            
+            # 根据模式选择不同的调用方法，使用重试机制
+            result = self.call_meme_harmful_solver_with_retry(item, solver_prompt, base64_img)
+            
             # print(f"result:{result}\n")
             output_item = {
                 "id": item["id"],
@@ -187,7 +409,8 @@ class SolverStage:
                 "symbolic_description": item["symbolic_description"],
                 "symbolic_solution": result["symbolic_solution"],
                 "retrieved": item["retrieved"],
-                "symbolic_context": item["symbolic_context"]
+                "symbolic_context": item["symbolic_context"],
+                "mode": "VLM" if self.use_vlm else "LLM"  # 添加模式标识
             }
             output.append(output_item)
 
@@ -207,8 +430,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", type=str, default="MAMI", help="数据集名称 (FHM/HarM/MAMI)")
     parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI模型")
+    parser.add_argument("--use_vlm", action="store_true", help="是否使用VLM模式（直接参考图片）")
     args = parser.parse_args()
 
     config = DatasetConfig(args.dataset, mode="test")
-    solver = SolverStage(use_openai=args.use_openai)
+    solver = SolverStage(use_openai=args.use_openai, use_vlm=args.use_vlm)
     solver.run(config)
