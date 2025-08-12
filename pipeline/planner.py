@@ -5,7 +5,7 @@ from prompts.planner.with_retrieved.HarM_planner_prompt import planner_prompt as
 from prompts.planner.with_retrieved.MAMI_planner_prompt import planner_prompt as MAMI_prompt
 from config import Config
 from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller
-from utils.clean_data import clean_input
+# clean_input 不再需要，因为我们现在直接处理新的数据结构
 
 
 class PlannerStage:
@@ -33,13 +33,13 @@ class PlannerStage:
                                   temperature: float = 0.2,
                                   max_tokens: int = 1024) -> dict:
         input_data = meme_input
-        input_data["retrieved"] = clean_input(input_data["retrieved"])
+        
+        # 构建新的输入格式，包含 Symbolic Definition, Translated Premise, Translated Statement
         prompt = planner_prompt + f"""
                 Input:
-                symbolic_description = {input_data.get("symbolic_description", "")}\n
-                elements = {input_data.get("elements", "")}\n
-                retrieved = {input_data.get("retrieved", "")}\n
-                symbolic_context = {input_data.get("symbolic_context", "")}\n
+                Symbolic Definition = {json.dumps(input_data.get("Symbolic Definition", []), indent=2, ensure_ascii=False)}\n
+                Translated Premise = {json.dumps(input_data.get("Translated Premise", {}), indent=2, ensure_ascii=False)}\n
+                Translated Statement = {json.dumps(input_data.get("Translated Statement", {}), indent=2, ensure_ascii=False)}\n
                 """
         try:
             result = self.model_caller.call_model(
@@ -51,7 +51,105 @@ class PlannerStage:
             return result
         except Exception as e:
             print(f"Model call error: {e}")
-            return {"symbolic_plan": []}
+            return {"step_by_step_plan": []}
+
+    def generate_step_by_step_plan(self, item_data, planner_prompt) -> dict:
+        """生成 step-by-step 计划，分析 query image 中的内容"""
+        try:
+            # 构建专门用于生成 step-by-step 计划的提示词
+            prompt = f"""
+            Based on the following symbolic information, generate a detailed step-by-step plan to analyze the query image content and determine if it contains harmful content.
+            
+            Input Data:
+            {json.dumps(item_data, indent=2, ensure_ascii=False)}
+            
+            Requirements:
+            1. Analyze the query image step by step
+            2. Consider the symbolic definitions and translated logic
+            3. Examine the premise information and related images
+            4. Evaluate the statement against the context
+            5. Provide clear, logical reasoning steps
+            6. Each step should build upon the previous one
+            
+            IMPORTANT: You must respond with ONLY a valid JSON object. Do not include any other text, explanations, or markdown formatting.
+            
+            Expected Output Format (copy this exactly and fill in your steps):
+            {{
+                "step_by_step_plan": [
+                    "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+                    "Step 2: Examine the translated premise to understand the context and related information",
+                    "Step 3: Analyze the translated statement to understand what we're evaluating",
+                    "Step 4: Compare the statement against the premise using symbolic logic",
+                    "Step 5: Apply the symbolic definitions to interpret the relationships",
+                    "Step 6: Make a reasoned conclusion based on the symbolic analysis"
+                ]
+            }}
+            
+            Generate 6-8 logical steps that systematically analyze the query image content.
+            """
+            
+            result = self.model_caller.call_model(
+                system_prompt="You are an API that generates step-by-step analysis plans. You must respond ONLY with a valid JSON object in the exact format specified. Do not include any explanations, markdown, or additional text outside the JSON object.",
+                user_content=prompt,
+                temperature=0.1,  # 降低温度以获得更一致的输出
+                max_tokens=1024
+            )
+            
+            try:
+                if hasattr(result, 'choices'):
+                    raw_text = result.choices[0].message.content
+                elif isinstance(result, dict) and 'choices' in result:
+                    raw_text = result['choices'][0]['message']['content']
+                else:
+                    raw_text = str(result)
+                
+                # 清理和修复 JSON 格式
+                raw_text = raw_text.strip()
+                
+                # 尝试直接解析
+                try:
+                    parsed = json.loads(raw_text)
+                    return parsed
+                except json.JSONDecodeError:
+                    # 如果标准 JSON 解析失败，尝试修复常见问题
+                    try:
+                        # 替换常见的 JSON 问题
+                        fixed_text = raw_text.replace("'", '"')  # 单引号替换为双引号
+                        fixed_text = fixed_text.replace(""", '"').replace(""", '"')  # 智能引号
+                        fixed_text = fixed_text.replace("'", "'").replace("'", "'")  # 智能单引号
+                        
+                        parsed = json.loads(fixed_text)
+                        return parsed
+                    except json.JSONDecodeError:
+                        # 如果还是失败，尝试使用 ast.literal_eval
+                        try:
+                            import ast
+                            parsed = ast.literal_eval(raw_text)
+                            if isinstance(parsed, dict) and "step_by_step_plan" in parsed:
+                                return parsed
+                            else:
+                                # 如果不是期望的格式，尝试构造
+                                return {"step_by_step_plan": [str(parsed)] if parsed else ["ERROR: Invalid format"]}
+                        except (ValueError, SyntaxError):
+                            # 最后尝试安全解析
+                            from utils.clean_data import safe_json_parse
+                            parsed = safe_json_parse(raw_text, None)
+                            if parsed and isinstance(parsed, dict) and "step_by_step_plan" in parsed:
+                                return parsed
+                            else:
+                                # 如果都失败，返回错误信息
+                                print(f"\n❌ JSON decode error in step-by-step plan generation!")
+                                print(f"Raw LLM output:\n{raw_text}")
+                                print(f"Exception: {e}\n")
+                                return {"step_by_step_plan": ["ERROR: Could not parse step-by-step plan"]}
+                                
+            except Exception as e:
+                print(f"Error parsing step-by-step plan: {e}")
+                return {"step_by_step_plan": ["ERROR: Could not parse step-by-step plan"]}
+                
+        except Exception as e:
+            print(f"Error generating step-by-step plan: {e}")
+            return {"step_by_step_plan": ["ERROR: Could not generate step-by-step plan"]}
 
     def run(self, dataset_config):
         """执行规划阶段，逐条处理并支持断点续跑"""
@@ -92,15 +190,15 @@ class PlannerStage:
             print(f"\nProcessing {idx + 1}/{len(data)} (id={item['id']})")
 
             try:
-                result = self.call_meme_harmful_planner(item, planner_prompt)
+                # 生成 step-by-step 计划
+                result = self.generate_step_by_step_plan(item, planner_prompt)
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
-                    "symbolic_description": item["symbolic_description"],
-                    "symbolic_plan": result.get("symbolic_plan", []),
-                    "elements": item.get("elements", []),
-                    "retrieved": item["retrieved"],
-                    "symbolic_context": item["symbolic_context"]
+                    "Symbolic Definition": item.get("Symbolic Definition", []),
+                    "Translated Premise": item.get("Translated Premise", {}),
+                    "Translated Statement": item.get("Translated Statement", {}),
+                    "Step by Step Plan": result.get("step_by_step_plan", [])
                 }
                 output.append(output_item)
 
@@ -114,11 +212,10 @@ class PlannerStage:
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
-                    "symbolic_description": item.get("symbolic_description", {}),
-                    "symbolic_plan": [],
-                    "elements": item.get("elements", []),
-                    "retrieved": item.get("retrieved", []),
-                    "symbolic_context": item.get("symbolic_context", "")
+                    "Symbolic Definition": item.get("Symbolic Definition", []),
+                    "Translated Premise": item.get("Translated Premise", {}),
+                    "Translated Statement": item.get("Translated Statement", {}),
+                    "Step by Step Plan": ["ERROR: Could not generate plan"]
                 }
                 output.append(output_item)
 

@@ -57,22 +57,40 @@ class SolverStage:
         else:
             raise ValueError(f"Unsupported dataset: {dataset_name}")
 
+    def _build_solver_input_text(self, input_data: dict) -> str:
+        # 基于新的 Planner/Translator 输出构建输入文本
+        return f"""
+New Input (Canonical):
+- SymbolicDefinition:
+{json.dumps(input_data.get("Symbolic Definition", []), indent=2, ensure_ascii=False)}
+
+- TranslatedPremise:
+{json.dumps(input_data.get("Translated Premise", {}), indent=2, ensure_ascii=False)}
+
+- TranslatedStatement:
+{json.dumps(input_data.get("Translated Statement", {}), indent=2, ensure_ascii=False)}
+
+- StepByStepPlan:
+{json.dumps(input_data.get("Step by Step Plan", []), indent=2, ensure_ascii=False)}
+
+Instructions:
+Follow StepByStepPlan strictly. Use SymbolicDefinition and TranslatedPremise to ground facts. Evaluate TranslatedStatement against context using FOL operators (∧, ∨, →, ∀, ∃, ¬). Decide MAMI 5-d label [dim0,dim1,dim2,dim3,dim4].
+
+Return ONLY valid JSON with fields exactly:
+{{
+  "solution": ["Step 1: ...", "Step 2: ..."],
+  "label": [0,0,0,0,0]
+}}
+"""
+
     def call_meme_harmful_solver(self, meme_input, solver_prompt,
                                  base64_img: str,
                                  temperature: float = 0.2,
                                  max_tokens: int = 4096) -> dict:
         input_data = meme_input
-        input_data["retrieved"] = clean_input(input_data["retrieved"])
         image_url = f"data:image/png;base64,{base64_img}"
         
-        prompt = solver_prompt + f"""
-                Input:
-                symbolic_description = {input_data.get("symbolic_description", "")}\n
-                elements = {input_data.get("elements", "")}\n
-                retrieved = {input_data.get("retrieved", "")}\n
-                symbolic_context = {input_data.get("symbolic_context", "")}\n
-                symbolic_plan = {input_data.get("symbolic_plan", "")}\n
-                """
+        prompt = solver_prompt + "\n" + self._build_solver_input_text(input_data)
 
         user_content = [
             {"type": "text", "text": prompt},
@@ -103,13 +121,13 @@ class SolverStage:
                 "reasoning": "Failed to call model",
                 "label": [0, 0, 0, 0, 0],
                 "confidence": 0.0,
-                "symbolic_solution": []
+                "solution": []
             }
 
         # print(f"GPT Raw Response: {repr(raw_text)}")  # 调试信息
         try:
             # 首先尝试直接解析
-            raw_text = raw_text.replace(""", "\"").replace(""", "\"").replace("'", "'")
+            raw_text = raw_text.replace("”", "\"").replace("“", "\"").replace("'", "'")
             
             # 尝试解析标准JSON
             try:
@@ -140,9 +158,17 @@ class SolverStage:
                         if numbers:
                             result['label'] = [int(x) for x in numbers]
                         else:
-                            result['label'] = [0]
+                            result['label'] = [0, 0, 0, 0, 0]
                     else:
-                        result['label'] = [0]
+                        result['label'] = [0, 0, 0, 0, 0]
+            else:
+                result['label'] = [0, 0, 0, 0, 0]
+            
+            # 兼容 solution 字段
+            if 'solution' not in result and 'symbolic_solution' in result:
+                result['solution'] = result.get('symbolic_solution', [])
+            if 'solution' not in result or not isinstance(result['solution'], list):
+                result['solution'] = []
             
             return result
             
@@ -162,7 +188,13 @@ class SolverStage:
                             if isinstance(label, int):
                                 result['label'] = [label]
                             else:
-                                result['label'] = [0]
+                                result['label'] = ["n", 0, 0, 0, 0]
+                    else:
+                        result['label'] = ["n", 0, 0, 0, 0]
+                    if 'solution' not in result and 'symbolic_solution' in result:
+                        result['solution'] = result.get('symbolic_solution', [])
+                    if 'solution' not in result or not isinstance(result['solution'], list):
+                        result['solution'] = []
                     return result
             except Exception as e2:
                 print(f"安全解析也失败: {e2}")
@@ -176,7 +208,7 @@ class SolverStage:
                         "reasoning": "Failed to parse response, but extracted label from text",
                         "label": label if isinstance(label, list) else [label],
                         "confidence": 0.0,
-                        "symbolic_solution": ["JSON解析失败，但提取到label信息"]
+                        "solution": ["JSON解析失败，但提取到label信息"]
                     }
             except Exception as e3:
                 print(f"提取label失败: {e3}")
@@ -186,7 +218,7 @@ class SolverStage:
                 "reasoning": "Failed to parse response",
                 "label": [0, 0, 0, 0, 0],
                 "confidence": 0.0,
-                "symbolic_solution": []
+                "solution": []
             }
 
     def call_meme_harmful_solver_vlm(self, meme_input, solver_prompt,
@@ -198,21 +230,10 @@ class SolverStage:
         保持与LLM版本相同的输入输出格式
         """
         input_data = meme_input
-        input_data["retrieved"] = clean_input(input_data["retrieved"])
         image_url = f"data:image/png;base64,{base64_img}"
         
-        # VLM版本的提示词，保持与LLM版本相同的格式，只是强调模型需要参考图片
-        vlm_prompt = solver_prompt + f"""
-                Input:
-                symbolic_description = {input_data.get("symbolic_description", "")}\n
-                elements = {input_data.get("elements", "")}\n
-                retrieved = {input_data.get("retrieved", "")}\n
-                symbolic_context = {input_data.get("symbolic_context", "")}\n
-                symbolic_plan = {input_data.get("symbolic_plan", "")}\n
-                
-                Note: You now have direct access to the image. Please examine the image content 
-                and use it to enhance your analysis while following the symbolic_plan step by step.
-                """
+        # VLM版本的提示词，传入新的结构，并强调需要参考图片
+        vlm_prompt = solver_prompt + "\n" + self._build_solver_input_text(input_data) + "\nNote: You now have direct access to the image. Please examine the image content and use it to enhance your analysis while following the StepByStepPlan."
 
         user_content = [
             {"type": "text", "text": vlm_prompt},
@@ -241,14 +262,14 @@ class SolverStage:
             print(f"VLM Model call error: {e}")
             return {
                 "reasoning": "Failed to call VLM model",
-                "label": 0,
+                "label": [0, 0, 0, 0, 0],
                 "confidence": 0.0,
-                "symbolic_solution": []
+                "solution": []
             }
 
         try:
             # 首先尝试直接解析
-            raw_text = raw_text.replace(""", "\"").replace(""", "\"").replace("'", "'")
+            raw_text = raw_text.replace("”", "\"").replace("“", "\"").replace("'", "'")
             
             # 尝试解析标准JSON
             try:
@@ -279,9 +300,17 @@ class SolverStage:
                         if numbers:
                             result['label'] = [int(x) for x in numbers]
                         else:
-                            result['label'] = [0]
+                            result['label'] = [0, 0, 0, 0, 0]
                     else:
-                        result['label'] = [0]
+                        result['label'] = [0, 0, 0, 0, 0]
+            else:
+                result['label'] = [0, 0, 0, 0, 0]
+            
+            # 兼容 solution 字段
+            if 'solution' not in result and 'symbolic_solution' in result:
+                result['solution'] = result.get('symbolic_solution', [])
+            if 'solution' not in result or not isinstance(result['solution'], list):
+                result['solution'] = []
             
             return result
             
@@ -301,7 +330,13 @@ class SolverStage:
                             if isinstance(label, int):
                                 result['label'] = [label]
                             else:
-                                result['label'] = [0]
+                                result['label'] = [0, 0, 0, 0, 0]
+                    else:
+                        result['label'] = [0, 0, 0, 0, 0]
+                    if 'solution' not in result and 'symbolic_solution' in result:
+                        result['solution'] = result.get('symbolic_solution', [])
+                    if 'solution' not in result or not isinstance(result['solution'], list):
+                        result['solution'] = []
                     return result
             except Exception as e2:
                 print(f"安全解析也失败: {e2}")
@@ -315,7 +350,7 @@ class SolverStage:
                         "reasoning": "Failed to parse VLM response, but extracted label from text",
                         "label": label if isinstance(label, list) else [label],
                         "confidence": 0.0,
-                        "symbolic_solution": ["VLM JSON解析失败，但提取到label信息"]
+                        "solution": ["VLM JSON解析失败，但提取到label信息"]
                     }
             except Exception as e3:
                 print(f"提取VLM label失败: {e3}")
@@ -325,7 +360,7 @@ class SolverStage:
                 "reasoning": "Failed to parse VLM response",
                 "label": [0, 0, 0, 0, 0],
                 "confidence": 0.0,
-                "symbolic_solution": []
+                "solution": []
             }
 
     def call_meme_harmful_solver_with_retry(self, meme_input, solver_prompt, base64_img, 
@@ -346,7 +381,7 @@ class SolverStage:
                         "reasoning": f"All {max_retries} attempts failed: {str(e)}",
                         "label": [0, 0, 0, 0, 0],
                         "confidence": 0.0,
-                        "symbolic_solution": [f"API调用失败，已重试{max_retries}次"]
+                        "solution": [f"API调用失败，已重试{max_retries}次"]
                     }
                 print(f"Retrying in 2 seconds...")
                 import time
@@ -401,23 +436,18 @@ class SolverStage:
             # 根据模式选择不同的调用方法，使用重试机制
             result = self.call_meme_harmful_solver_with_retry(item, solver_prompt, base64_img)
             
-            # print(f"result:{result}\n")
+            # 构建最终输出
             output_item = {
                 "id": item["id"],
                 "img": item["img"],
-                "label": result["label"],
-                "symbolic_description": item["symbolic_description"],
-                "symbolic_solution": result["symbolic_solution"],
-                "retrieved": item["retrieved"],
-                "symbolic_context": item["symbolic_context"],
-                "mode": "VLM" if self.use_vlm else "LLM"  # 添加模式标识
+                "label": result.get("label", [0,0,0,0,0]),
+                "solution": result.get("solution", []),
             }
             output.append(output_item)
 
             # 每处理一条就保存一次，防止崩溃丢失进度
             with open(dataset_config.solved_output, "w", encoding="utf-8") as f:
                 json.dump(output, f, indent=2, ensure_ascii=False)
-
 
         print(f"Solver stage completed. Results saved to: {dataset_config.solved_output}")
         print("--- Solver Stage Finished ---\n")

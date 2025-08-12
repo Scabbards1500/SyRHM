@@ -61,6 +61,159 @@ class TranslatorStage:
                 "symbolic_logic": []
             }
 
+    def translate_premise_to_symbolic(self, premise_data) -> dict:
+        """将 Premise 翻译成符号语言"""
+        try:
+            # 构建翻译提示词
+            prompt = f"""
+            Please translate the following premise information into symbolic logic expressions.
+            
+            Input Premise:
+            {json.dumps(premise_data, indent=2, ensure_ascii=False)}
+            
+            Requirements:
+            1. Translate dataset_content into symbolic logic
+            2. Translate each related_img into symbolic logic
+            3. Use clear, concise symbolic notation
+            4. Return in JSON format with translated_dataset_content and translated_related_imgs
+            
+            Output format:
+            {{
+                "translated_dataset_content": [
+                    "symbolic logic expression 1",
+                    "symbolic logic expression 2",
+                    "symbolic logic expression 3"
+                ],
+                "translated_related_imgs": {{
+                    "related_img1": [
+                        "symbolic logic expression 1",
+                        "symbolic logic expression 2",
+                        "symbolic logic expression 3"
+                    ],
+                    "related_img2": [
+                        "symbolic logic expression 1",
+                        "symbolic logic expression 2",
+                        "symbolic logic expression 3"
+                    ],
+                    "related_img3": [
+                        "symbolic logic expression 1",
+                        "symbolic logic expression 2",
+                        "symbolic logic expression 3"
+                    ]
+                }}
+            }}
+            """
+            
+            raw_text = self.call_model(prompt)
+            parsed = json.loads(raw_text)
+            return parsed
+        except Exception as e:
+            print(f"Error translating premise: {e}")
+            return {
+                "translated_dataset_content": "ERROR: Could not translate premise",
+                "translated_related_imgs": {
+                    "related_img1": "ERROR: Could not translate",
+                    "related_img2": "ERROR: Could not translate",
+                    "related_img3": "ERROR: Could not translate"
+                }
+            }
+
+    def translate_statement_to_symbolic(self, statement_data) -> dict:
+        """将 Statement 翻译成符号语言"""
+        try:
+            # 构建翻译提示词
+            prompt = f"""
+            Please translate the following statement information into symbolic logic expressions.
+            
+            Input Statement:
+            {json.dumps(statement_data, indent=2, ensure_ascii=False)}
+            
+            Requirements:
+            1. Translate query_meme information into symbolic logic
+            2. Translate question into symbolic logic
+            3. Use clear, concise symbolic notation
+            4. Return in JSON format with translated_query_meme and translated_question
+            
+            Output format:
+            {{
+                "translated_query_meme": {{
+                    "text": "symbolic logic expression",
+                    "elements": [
+                        "symbolic logic expression 1",
+                        "symbolic logic expression 2"
+                    ],
+                    "description": [
+                        "symbolic logic expression 1",
+                        "symbolic logic expression 2",
+                        "symbolic logic expression 3"
+                    ]
+                }},
+                "translated_question": "symbolic logic expression"
+            }}
+            """
+            
+            raw_text = self.call_model(prompt)
+            parsed = json.loads(raw_text)
+            return parsed
+        except Exception as e:
+            print(f"Error translating statement: {e}")
+            return {
+                "translated_query_meme": {
+                    "text": "ERROR: Could not translate",
+                    "elements": "ERROR: Could not translate",
+                    "description": "ERROR: Could not translate"
+                },
+                "translated_question": "ERROR: Could not translate"
+            }
+
+    def generate_symbolic_definition(self, premise_data: dict, statement_data: dict) -> list:
+        """生成符号定义，介绍形式语言"""
+        try:
+            # 构建符号定义提示词
+            prompt = f"""
+            Please generate symbolic definitions for the following premise and statement data.
+            
+            Premise Data:
+            {json.dumps(premise_data, indent=2, ensure_ascii=False)}
+            
+            Statement Data:
+            {json.dumps(statement_data, indent=2, ensure_ascii=False)}
+            
+            Requirements:
+            1. Generate clear, concise symbolic definitions
+            2. Use the format: "Symbol(x): x is description"
+            3. Only include definitions that are not obvious or need clarification
+            4. Skip very simple concepts to save tokens
+            5. Focus on domain-specific terms and relationships
+            
+            Examples:
+            - "Contains(x, y): x contains element y"
+            - "MemeImage(x): x is the meme image"
+            
+            Return as a list of strings.
+            """
+            
+            raw_text = self.call_model(prompt)
+            try:
+                parsed = json.loads(raw_text)
+                if isinstance(parsed, list):
+                    return parsed
+                elif isinstance(parsed, dict) and "symbolic_definitions" in parsed:
+                    return parsed["symbolic_definitions"]
+                else:
+                    return ["ERROR: Invalid symbolic definition format"]
+            except json.JSONDecodeError:
+                # 尝试解析为列表格式
+                try:
+                    import ast
+                    return ast.literal_eval(raw_text)
+                except:
+                    return ["ERROR: Could not parse symbolic definitions"]
+                    
+        except Exception as e:
+            print(f"Error generating symbolic definition: {e}")
+            return ["ERROR: Could not generate symbolic definition"]
+
     def generate_symbolic_context(self, entry: str) -> str:
         input_text = f"[Definition]\n{entry}"
         prompt = self.translator_prompt + f"\n\n[Input]\n{input_text}\n\n[Output]"
@@ -81,7 +234,7 @@ class TranslatorStage:
         """执行翻译阶段"""
         print("--- Running Translator Stage ---")
         print(f"Dataset: {dataset_config.dataset_name}")
-        print(f"Input: {dataset_config.retrieved_output}")
+        print(f"Input: {dataset_config.extracted_output}")
         print(f"Output: {dataset_config.translated_output}")
 
         # 确保输出目录存在
@@ -100,12 +253,12 @@ class TranslatorStage:
             except Exception as e:
                 print(f"Warning: Could not read existing output file: {e}")
 
-        # 读取检索结果数据
-        with open(dataset_config.retrieved_output, "r", encoding="utf-8") as f:
+        # 读取提取结果数据（包含 Premise 和 Statement）
+        with open(dataset_config.extracted_output, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        # 生成符号上下文
-        symbolic_context = self.generate_symbolic_context(dataset_config.context_definition)
+        # 不再需要生成符号上下文，因为我们现在直接翻译 Premise 和 Statement
+        
         for idx, item in enumerate(data):
             if item["id"] in finished_ids:
                 print(f"跳过已完成: {item['id']}")
@@ -114,43 +267,48 @@ class TranslatorStage:
             print(f"\nProcessing {idx + 1}/{len(data)} (id={item['id']})")
 
             try:
-                retrieved = []
-                root_text = item.get("text", "")
-                root_description = item.get("description", "")
-                root_elements = item.get("elements", "")
-                root_entry = {"text": root_text, "description": root_description, "elements": root_elements}
-                root_symbolic_desc = self.generate_symbolic_description(root_entry)
-
-                # 处理检索到的相似 meme（跳过第一个，因为是自己）
-                for r in item.get("retrieved", [])[1:]:
-                    symbolic_desc = self.generate_symbolic_description(r)
-                    retrieved.append({
-                        **r,
-                        "symbolic_description": {
-                            "symbol_definition": symbolic_desc["symbol_definition"],
-                            "symbolic_logic": symbolic_desc["symbolic_logic"]
-                        }
-                    })
-                    time.sleep(1.5)  # 避免 API 调用频率过高
-
+                # 获取 Premise 和 Statement 数据
+                premise_data = item.get("Premise", {})
+                statement_data = item.get("Statement", {})
+                
+                # 翻译 Premise 为符号语言
+                translated_premise = self.translate_premise_to_symbolic(premise_data)
+                
+                # 翻译 Statement 为符号语言
+                translated_statement = self.translate_statement_to_symbolic(statement_data)
+                
+                # 生成符号定义（介绍形式语言）
+                symbolic_definition = self.generate_symbolic_definition(premise_data, statement_data)
+                
+                # 构建输出项
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
-                    "elements": item["elements"],
-                    # "description": item["description"],
-                    "symbolic_description": {
-                        "symbol_definition": root_symbolic_desc["symbol_definition"],
-                        "symbolic_logic": root_symbolic_desc["symbolic_logic"]
+                    "Symbolic Definition": symbolic_definition,
+                    "Translated Premise": {
+                        "dataset_content": translated_premise.get("translated_dataset_content", ["ERROR: Could not translate"]),
+                        "related_img1": translated_premise.get("translated_related_imgs", {}).get("related_img1", ["ERROR: Could not translate"]),
+                        "related_img2": translated_premise.get("translated_related_imgs", {}).get("related_img2", ["ERROR: Could not translate"]),
+                        "related_img3": translated_premise.get("translated_related_imgs", {}).get("related_img3", ["ERROR: Could not translate"])
                     },
-                    "retrieved": retrieved,
-                    "symbolic_context": symbolic_context
+                    "Translated Statement": {
+                        "query_meme": {
+                            "text": translated_statement.get("translated_query_meme", {}).get("text", "ERROR: Could not translate"),
+                            "elements": translated_statement.get("translated_query_meme", {}).get("elements", ["ERROR: Could not translate"]),
+                            "description": translated_statement.get("translated_query_meme", {}).get("description", ["ERROR: Could not translate"])
+                        },
+                        "question": translated_statement.get("translated_question", "ERROR: Could not translate")
+                    }
                 }
-                # print(f"**********************:{output_item}")
+                
                 output.append(output_item)
 
                 # 每处理一条就保存一次，防止崩溃丢失进度
                 with open(dataset_config.translated_output, "w", encoding="utf-8") as f:
                     json.dump(output, f, indent=2, ensure_ascii=False)
+                
+                # 避免 API 调用频率过高
+                time.sleep(1.5)
 
             except Exception as e:
                 print(f"Error processing item {item['id']}: {e}")
@@ -158,14 +316,21 @@ class TranslatorStage:
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
-                    "elements": item.get("elements", []),
-                    "description": item.get("description", ""),
-                    "symbolic_description": {
-                        "symbol_definition": ["ERROR: Could not translate"],
-                        "symbolic_logic": []
+                    "Symbolic Definition": ["ERROR: Could not generate symbolic definition"],
+                    "Translated Premise": {
+                        "dataset_content": ["ERROR: Could not translate premise"],
+                        "related_img1": ["ERROR: Could not translate"],
+                        "related_img2": ["ERROR: Could not translate"],
+                        "related_img3": ["ERROR: Could not translate"]
                     },
-                    "retrieved": item.get("retrieved", []),
-                    "symbolic_context": symbolic_context
+                    "Translated Statement": {
+                        "query_meme": {
+                            "text": "ERROR: Could not translate",
+                            "elements": ["ERROR: Could not translate"],
+                            "description": ["ERROR: Could not translate"]
+                        },
+                        "question": "ERROR: Could not translate"
+                    }
                 }
                 output.append(output_item)
 
