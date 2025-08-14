@@ -58,30 +58,29 @@ class PlannerStage:
         try:
             # 构建专门用于生成 step-by-step 计划的提示词
             prompt = f"""
-            Based on the following symbolic information, generate a detailed step-by-step plan to analyze the query image content and determine if it contains harmful content.
+            Please derive a step-by-step plan using the First-OrderLogic rule for determining the conclusion based on the context.
+            
             
             Input Data:
             {json.dumps(item_data, indent=2, ensure_ascii=False)}
             
             Requirements:
-            1. Analyze the query image step by step
-            2. Consider the symbolic definitions and translated logic
-            3. Examine the premise information and related images
-            4. Evaluate the statement against the context
-            5. Provide clear, logical reasoning steps
-            6. Each step should build upon the previous one
+            1. Begin with an analysis of the symbolic definitions and what concepts or stereotypes they represent.
+            2. Then, analyze the logical structure of the translated premise (e.g., implications, contradictions).
+            3. Examine the query image in relation to the premise, focusing on symbolic alignment or violations.
+            4. Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?
+            5. Build your steps in a way that each step logically leads to the next.
+            6. Emphasize first-order logic concepts such as implication, negation, conjunction, and quantifiers when appropriate.
+
             
             IMPORTANT: You must respond with ONLY a valid JSON object. Do not include any other text, explanations, or markdown formatting.
             
-            Expected Output Format (copy this exactly and fill in your steps):
+            Expected Output Format:
             {{
                 "step_by_step_plan": [
                     "Step 1: Analyze the symbolic definitions to understand the domain concepts",
                     "Step 2: Examine the translated premise to understand the context and related information",
-                    "Step 3: Analyze the translated statement to understand what we're evaluating",
-                    "Step 4: Compare the statement against the premise using symbolic logic",
-                    "Step 5: Apply the symbolic definitions to interpret the relationships",
-                    "Step 6: Make a reasoned conclusion based on the symbolic analysis"
+                    "Step 3: ..."
                 ]
             }}
             
@@ -140,7 +139,6 @@ class PlannerStage:
                                 # 如果都失败，返回错误信息
                                 print(f"\n❌ JSON decode error in step-by-step plan generation!")
                                 print(f"Raw LLM output:\n{raw_text}")
-                                print(f"Exception: {e}\n")
                                 return {"step_by_step_plan": ["ERROR: Could not parse step-by-step plan"]}
                                 
             except Exception as e:

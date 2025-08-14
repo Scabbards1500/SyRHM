@@ -60,27 +60,41 @@ class SolverStage:
     def _build_solver_input_text(self, input_data: dict) -> str:
         # 基于新的 Planner/Translator 输出构建输入文本
         return f"""
-New Input (Canonical):
-- SymbolicDefinition:
-{json.dumps(input_data.get("Symbolic Definition", []), indent=2, ensure_ascii=False)}
-
-- TranslatedPremise:
-{json.dumps(input_data.get("Translated Premise", {}), indent=2, ensure_ascii=False)}
-
-- TranslatedStatement:
-{json.dumps(input_data.get("Translated Statement", {}), indent=2, ensure_ascii=False)}
-
-- StepByStepPlan:
-{json.dumps(input_data.get("Step by Step Plan", []), indent=2, ensure_ascii=False)}
-
-Instructions:
-Follow StepByStepPlan strictly. Use SymbolicDefinition and TranslatedPremise to ground facts. Evaluate TranslatedStatement against context using FOL operators (∧, ∨, →, ∀, ∃, ¬). Decide MAMI 5-d label [dim0,dim1,dim2,dim3,dim4].
-
-Return ONLY valid JSON with fields exactly:
-{{
-  "solution": ["Step 1: ...", "Step 2: ..."],
-  "label": [0,0,0,0,0]
-}}
+        New Input (Canonical):
+        - SymbolicDefinition:
+        {json.dumps(input_data.get("Symbolic Definition", []), indent=2, ensure_ascii=False)}
+        
+        - TranslatedPremise:
+        {json.dumps(input_data.get("Translated Premise", {}), indent=2, ensure_ascii=False)}
+        
+        - TranslatedStatement:
+        {json.dumps(input_data.get("Translated Statement", {}), indent=2, ensure_ascii=False)}
+        
+        - StepByStepPlan:
+        {json.dumps(input_data.get("Step by Step Plan", []), indent=2, ensure_ascii=False)}
+        
+        Instructions:
+        Your task is to carry out a logical analysis based on the StepByStepPlan.
+        
+        Requirements:
+        1. **Do not repeat the plan**. Each step in your solution must apply reasoning grounded in the symbolic definitions and the translated premise.
+        2. In each step, refer to **specific parts of the translated statement and premise**, and reason using formal logic operators (e.g., ∧, ∨, →, ∀, ∃, ¬).
+        3. Identify whether the conditions defined in the premise are satisfied by the image’s description (e.g., whether a stereotype or objectification occurs).
+        4. When referencing symbolic terms (e.g., “dishwasher”, “touching chest”), map them to higher-level social constructs (e.g., stereotype, sexual objectification) based on the definitions.
+        5. After the steps, return a **MAMI-style label**: a 5-dimensional binary vector, where each dimension corresponds to [Shaming, Stereotype, Objectification, Violence, Misogyny].
+        The five-dimensional label:[dim0,dim1,dim2,dim3,dim4]
+        **Misogynous (label_dim0=1): If FOL inference shows meme constitutes misogynous content with any of:
+            - Shaming (label_dim1=1): humiliates/mocks/degrades women
+            - Stereotype (label_dim2=1): reinforces negative stereotypes about women  
+            - Objectification (label_dim3=1): treats women as objects
+            - Violence (label_dim4=1): depicts/threatens violence against women
+        **Not Misogynous (label_dim0=0): All dimensions are 0 [0,0,0,0,0]
+        
+        Return ONLY valid JSON with fields exactly:
+        {{
+          "solution": ["Step 1: ...", "Step 2: ..."],
+          "label": [0,0,0,0,0]
+        }}
 """
 
     def call_meme_harmful_solver(self, meme_input, solver_prompt,

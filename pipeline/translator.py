@@ -35,45 +35,20 @@ class TranslatorStage:
                 "symbolic_logic": []
             })
 
-    def generate_symbolic_description(self, meme_input) -> dict:
-        input_data = meme_input
-        prompt = self.translator_prompt + f"""
-            Input:
-            [Text]\n{input_data.get('text', '')}\n
-            [Description]\n{input_data.get('description', '')}\n
-            [Elements]\n{input_data.get('elements', '')}\n
-            [Output]
-        """
-
-        raw_text = self.call_model(prompt)
-
-        try:
-            parsed = json.loads(raw_text)
-            parsed.setdefault("symbol_definition", [])
-            parsed.setdefault("symbolic_logic", [])
-            return parsed
-        except json.JSONDecodeError as e:
-            print("\n❌ JSON decode error!")
-            print(f"Raw GPT output:\n{raw_text}")
-            print(f"Exception: {e}\n")
-            return {
-                "symbol_definition": ["ERROR: Could not parse output"],
-                "symbolic_logic": []
-            }
 
     def translate_premise_to_symbolic(self, premise_data) -> dict:
         """将 Premise 翻译成符号语言"""
         try:
             # 构建翻译提示词
             prompt = f"""
-            Please translate the following premise information into symbolic logic expressions.
+            Please translate the following premise information into First-Order Logic Formula expressions.
             
             Input Premise:
             {json.dumps(premise_data, indent=2, ensure_ascii=False)}
             
             Requirements:
-            1. Translate dataset_content into symbolic logic
-            2. Translate each related_img into symbolic logic
+            1. Translate dataset_content into  First-Order Logic Formula
+            2. Translate each related_img into  First-Order Logic Formula
             3. Use clear, concise symbolic notation
             4. Return in JSON format with translated_dataset_content and translated_related_imgs
             
@@ -82,24 +57,20 @@ class TranslatorStage:
                 "translated_dataset_content": [
                     "symbolic logic expression 1",
                     "symbolic logic expression 2",
-                    "symbolic logic expression 3"
+                    ...
                 ],
                 "translated_related_imgs": {{
                     "related_img1": [
                         "symbolic logic expression 1",
                         "symbolic logic expression 2",
-                        "symbolic logic expression 3"
+                        ...
                     ],
                     "related_img2": [
                         "symbolic logic expression 1",
                         "symbolic logic expression 2",
-                        "symbolic logic expression 3"
+                        ...
                     ],
-                    "related_img3": [
-                        "symbolic logic expression 1",
-                        "symbolic logic expression 2",
-                        "symbolic logic expression 3"
-                    ]
+                    ...
                 }}
             }}
             """
@@ -123,14 +94,14 @@ class TranslatorStage:
         try:
             # 构建翻译提示词
             prompt = f"""
-            Please translate the following statement information into symbolic logic expressions.
+            Please translate the following statement information into  First-Order Logic Formula expressions.
             
             Input Statement:
             {json.dumps(statement_data, indent=2, ensure_ascii=False)}
             
             Requirements:
-            1. Translate query_meme information into symbolic logic
-            2. Translate question into symbolic logic
+            1. Translate query_meme information into  First-Order Logic Formula
+            2. Translate question into  First-Order Logic Formula
             3. Use clear, concise symbolic notation
             4. Return in JSON format with translated_query_meme and translated_question
             
@@ -187,8 +158,8 @@ class TranslatorStage:
             5. Focus on domain-specific terms and relationships
             
             Examples:
-            - "Contains(x, y): x contains element y"
-            - "MemeImage(x): x is the meme image"
+            - "ContainsCharacter(m, c): meme m contains character c"
+            - "Dishwasher(m): meme m refers to a woman as a dishwasher, implying gender stereotypes about domestic roles"
             
             Return as a list of strings.
             """
@@ -213,22 +184,6 @@ class TranslatorStage:
         except Exception as e:
             print(f"Error generating symbolic definition: {e}")
             return ["ERROR: Could not generate symbolic definition"]
-
-    def generate_symbolic_context(self, entry: str) -> str:
-        input_text = f"[Definition]\n{entry}"
-        prompt = self.translator_prompt + f"\n\n[Input]\n{input_text}\n\n[Output]"
-        raw_text = self.call_model(prompt)
-        try:
-            return json.loads(raw_text)
-        except json.JSONDecodeError as e:
-            print("\n❌ JSON decode error!")
-            print(f"Raw GPT output:\n{raw_text}")
-            print(f"Exception: {e}\n")
-            item = {
-                "symbol_definition": ["ERROR: Could not parse output"],
-                "symbolic_logic": []
-            }
-            return item
 
     def run(self, dataset_config):
         """执行翻译阶段"""

@@ -99,8 +99,8 @@ def main():
     """
     # 配置路径
     img_folder_path = r"D:\python\SymbolEvolver\dataset\MAMI\img"
-    mami_file_path = r"D:\python\SymbolEvolver\output\MAMI_ori\MAMI_planner_output.json"
-    output_file_path = r"D:\python\SymbolEvolver\output\MAMI\MAMI_planner_output.json"
+    mami_file_path = r"D:\python\SymbolEvolver\output\MAMI_ori\MAMI_retrieved_results.json"
+    output_file_path = r"D:\python\SymbolEvolver\output\MAMI\MAMI_retrieved_results.json"
 
     print("开始执行图片过滤任务...")
     print(f"图片文件夹：{img_folder_path}")

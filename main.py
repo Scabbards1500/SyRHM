@@ -36,7 +36,7 @@ class SymbolEvolverPipeline:
         self.parser = ParserStage(use_openai=use_openai_vl)
         # self.insertion = InsertionStage()
         # self.retrieval = RetrievalStage()
-        self.extractor = ExtractorStage(use_openai=False,use_vlm=False,use_llm=False)
+        self.extractor = ExtractorStage(use_openai=True,use_vlm=True,use_llm=False)
         self.translator = TranslatorStage(use_openai=True)
         self.planner = PlannerStage(use_openai=True)
         self.solver = SolverStage(use_openai=True,use_vlm=True)
@@ -161,7 +161,7 @@ def main():
         nargs='+',
         choices=['parser', 'insertion', 'retrieval', 'extractor', 'translator', 'planner', 'solver'],
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
-        default=['solver'],
+        default=['extractor', 'translator', 'planner', 'solver'],
         # default=['parser', 'insertion'],  #train
         # default=['parser', 'retrieval', 'extractor', 'translator', 'planner', 'solver'], #test
     )

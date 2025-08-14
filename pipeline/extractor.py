@@ -100,8 +100,10 @@ class ExtractorStage:
             # VLM模式的提示词，强调直接参考图片内容
             prompt = f"""
             You are tasked with analyzing visual and textual information to extract factual and reasoning-relevant content. You now have direct access to the query image. Please examine the image content directly and use it to enhance your analysis while following the extraction guidelines below.
+
+            Avoid emotional evaluations or unsupported personal opinions. However, if communicative strategies (e.g., irony, sarcasm, exaggeration, self-deprecation) or socially charged visual signals (e.g., sexualized posture, objectification cues, stereotypes) are clearly implied by the content, you are encouraged to identify and describe them explicitly.
             
-            Do not make any subjective interpretations or emotional evaluations. Focus strictly on what is visually and contextually present.
+            Focus on visual elements, textual content, and the relationships or contrasts among them. Where relevant, infer expressive intent and humor mechanisms to aid accurate downstream reasoning.
 
             ---
 
@@ -137,13 +139,13 @@ class ExtractorStage:
                 "dataset_content": "A concise description of the dataset's context.",
                 "related_img1": "Key factual content from first retrieved image (if any).",
                 "related_img2": "Key factual content from second retrieved image (if any).",
-                "related_img3": "Key factual content from third retrieved image (if any)."
+                ...
               }},
               "statement": {{
                 "query_meme": {{
                   "text": "Image name or identifier",
                   "elements": ["element1", "element2"],
-                  "description": "A fact-based description that combines the query image content with the question, without reusing the original description. Avoid subjective phrases or evaluations. Focus on objective relationships or contrasts between the image elements, the dataset context, and the question."
+                  "description": "A fact-based description that integrates the query image content with the question. In addition to describing visual and textual elements, you may infer clearly implied expressive intent (e.g., self-deprecating, ironic, mocking others) and humor mechanisms (e.g., contrast, exaggeration, stereotype reversal) when relevant. Avoid unsupported emotional judgments or speculative interpretations."
                 }},
                 "question": "{question}"
               }}
@@ -188,7 +190,7 @@ class ExtractorStage:
                 "dataset_content": "A concise description of the dataset's context.",
                 "related_img1": "Key factual content from first retrieved image (if any).",
                 "related_img2": "Key factual content from second retrieved image (if any).",
-                "related_img3": "Key factual content from third retrieved image (if any)."
+                ...
               }},
               "statement": {{
                 "query_meme": {{
