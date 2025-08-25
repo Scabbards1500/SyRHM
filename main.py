@@ -19,27 +19,59 @@ import sys
 import os
 from config import DatasetConfig
 from pipeline import (ParserStage,
-                      # InsertionStage,
-                      # RetrievalStage,
+                      InsertionStage,
+                      RetrievalStage,
                       ExtractorStage,
                       TranslatorStage,
                       PlannerStage,
-                      SolverStage)
+                      SolverStage
+                      )
+from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller, LocalLLMModelCaller_VLLM,LocalVLMModelCaller_VLLM
+import multiprocessing as mp
 
 
 class SymbolEvolverPipeline:
     """SymbolEvolver 主控制器"""
-
-    def __init__(self, dataset_name: str, mode: str, use_openai_vl: bool = False, use_openai_llm: bool = True):
+    def __init__(self, dataset_name: str, mode: str, use_openai_vl: bool = False, use_openai_llm: bool = True,
+                 use_local_model: bool = False, use_vllm = True):
         self.mode = mode
         self.dataset_config = DatasetConfig(dataset_name, mode)
-        self.parser = ParserStage(use_openai=use_openai_vl)
-        # self.insertion = InsertionStage()
-        # self.retrieval = RetrievalStage()
-        self.extractor = ExtractorStage(use_openai=True,use_vlm=True,use_llm=False)
-        self.translator = TranslatorStage(use_openai=True)
-        self.planner = PlannerStage(use_openai=True)
-        self.solver = SolverStage(use_openai=True,use_vlm=True)
+        self.use_local_model = use_local_model
+
+        # ✅ 只在 use_local_model=True 且 use_vllm=False 时加载两个模型
+        self.local_vlm_model = None
+        self.local_llm_model = None
+
+        if use_local_model:
+            if use_vllm:
+                # ✅ 我们的硬件只支持加载一个模型（比如只加载 local_vlm_model）
+                self.local_vlm_model = LocalVLMModelCaller_VLLM()
+                # self.local_llm_model = LocalLLMModelCaller_VLLM()
+            else:
+                # ✅ 正常加载两个模型
+                self.local_vlm_model = LocalVLMModelCaller()
+                self.local_llm_model = LocalLLMModelCaller()
+
+
+        self.parser = ParserStage(use_openai=use_openai_vl,
+                                  use_local_model=use_local_model,
+                                  local_vlm_model=self.local_vlm_model)
+        self.insertion = InsertionStage()
+        self.retrieval = RetrievalStage()
+        self.extractor = ExtractorStage(use_openai=False, use_vlm=False, use_llm=False,
+                                        use_local_model=use_local_model,
+                                        local_vlm_model=self.local_vlm_model,
+                                        local_llm_model=self.local_llm_model)
+        self.translator = TranslatorStage(use_openai=False,
+                                          use_local_model=use_local_model,
+                                          local_llm_model=self.local_llm_model)
+        self.planner = PlannerStage(use_openai=False,
+                                    use_local_model=use_local_model,
+                                    local_llm_model=self.local_llm_model)
+        self.solver = SolverStage(use_openai=False, use_vlm=True,
+                                  use_local_model=use_local_model,
+                                  local_vlm_model=self.local_vlm_model,
+                                  local_llm_model=self.local_llm_model)
 
     def run_pipeline(self, stages=None):
         """运行完整的处理流水线
@@ -61,22 +93,22 @@ class SymbolEvolverPipeline:
         if 'parser' in stages:
             self.parser.run(self.dataset_config)
 
-        # # 2. Insertion 阶段
-        # if 'insertion' in stages:
+        # 2. Insertion 阶段
+        if 'insertion' in stages:
 
-        #     if not os.path.exists(self.dataset_config.parsed_output):
-        #         print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
-        #         print("Skipping insertion stage. Please run parser first.")
-        #     else:
-        #         self.insertion.run(self.dataset_config)
-        #
-        # # 3. Retrieval 阶段
-        # if 'retrieval' in stages:
-        #     if not os.path.exists(self.dataset_config.parsed_output):
-        #         print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
-        #         print("Skipping retrieval stage. Please run parser first.")
-        #     else:
-        #         self.retrieval.run(self.dataset_config)
+            if not os.path.exists(self.dataset_config.parsed_output):
+                print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
+                print("Skipping insertion stage. Please run parser first.")
+            else:
+                self.insertion.run(self.dataset_config)
+
+        # 3. Retrieval 阶段
+        if 'retrieval' in stages:
+            if not os.path.exists(self.dataset_config.parsed_output):
+                print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
+                print("Skipping retrieval stage. Please run parser first.")
+            else:
+                self.retrieval.run(self.dataset_config)
 
         # 4. Extractor 阶段
         if 'extractor' in stages:
@@ -127,6 +159,7 @@ def main():
             python main.py --dataset MAMI                           # 运行完整流水线
             python main.py --dataset FHM --stages parser           # 只运行解析阶段
             python main.py --dataset HarM --stages insertion retrieval  # 运行指定阶段
+            python main.py --dataset MAMI --use_local_model --local_vlm_path /path/to/vlm --local_llm_path /path/to/llm  # 使用本地模型
         """
     )
 
@@ -134,7 +167,7 @@ def main():
         '--dataset',
         choices=['FHM', 'HarM', 'MAMI'],
         help='要处理的数据集名称',
-        default='MAMI'
+        default='FHM'
     )
 
     arg_parser.add_argument(
@@ -147,13 +180,22 @@ def main():
     arg_parser.add_argument(
         '--use_openai_vl',
         action='store_true',
+        default=False,
         help='为VL任务使用OpenAI模型'
     )
 
     arg_parser.add_argument(
         '--use_openai_llm',
         action='store_true',
+        default=False,
         help='为LLM任务使用OpenAI模型'
+    )
+
+    arg_parser.add_argument(
+        '--use_local_model',
+        action='store_true',
+        default=False,
+        help='使用本地模型进行推理'
     )
 
     arg_parser.add_argument(
@@ -161,17 +203,24 @@ def main():
         nargs='+',
         choices=['parser', 'insertion', 'retrieval', 'extractor', 'translator', 'planner', 'solver'],
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
-        default=['extractor', 'translator', 'planner', 'solver'],
-        # default=['parser', 'insertion'],  #train
-        # default=['parser', 'retrieval', 'extractor', 'translator', 'planner', 'solver'], #test
+        # default=['parser'],
+        # default=['insertion','retrieval'],
+        default=['extractor'],
+        # default=['translator','planner'],
+        # default=['planner', 'solver'],
+        # default=['solver'],
+        # default=['insertion', 'retrieval']
+        # default=['extractor', 'translator', 'planner'],
     )
 
     args = arg_parser.parse_args()
 
     # 创建并运行pipeline
-    pipeline = SymbolEvolverPipeline(args.dataset, args.mode, args.use_openai_vl, args.use_openai_llm)
+    pipeline = SymbolEvolverPipeline(args.dataset, args.mode, args.use_openai_vl, args.use_openai_llm,
+                                     args.use_local_model)
     pipeline.run_pipeline(args.stages)
 
 
 if __name__ == "__main__":
+    # mp.set_start_method("spawn", force=True)
     main()

@@ -3,18 +3,22 @@ import json
 import base64
 import argparse
 from config import Config
-from utils.modle_caller import QwenVLModelCaller, OpenAIVLModelCaller
+from utils.modle_caller import QwenVLModelCaller, OpenAIVLModelCaller, LocalVLMModelCaller
 from prompts.parser.parser_prompt import system_prompt
-
+from io import BytesIO
+from PIL import Image
 
 class ParserStage:
     """解析阶段：使用 Qwen 或 OpenAI 模型解析图片"""
 
-    def __init__(self, use_openai=False):
+    def __init__(self, use_openai=False, use_local_model=False,local_vlm_model = None):
         self.use_openai = use_openai
+        self.use_local_model = use_local_model
         self.limit_count = 100
 
-        if self.use_openai:
+        if self.use_local_model:
+            self.model_caller = local_vlm_model
+        elif self.use_openai:
             self.model_caller = OpenAIVLModelCaller()
         else:
             self.model_caller = QwenVLModelCaller()
@@ -23,17 +27,30 @@ class ParserStage:
         with open(image_path, "rb") as image_file:
             return base64.b64encode(image_file.read()).decode("utf-8")
 
-    def generate_image_description(self, base64_image: str, img_text: str, id) -> dict:
-        image_url = f"data:image/png;base64,{base64_image}"
-
-        user_content = [
-            {"type": "text",
-             "text": "Please analyze this meme carefully. Elements: extract relevant objects, especially those that contribute to the theme . Description: explain the meaning of the meme and hidden intent clearly."},
-            {"type": "image_url", "image_url": {"url": image_url}},
-            {"type": "text", "text": img_text}
-        ]
+    def generate_image_description(self, img_input, img_text: str, id) -> dict:
+        schema={
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["elements", "description"],
+            "properties": {
+                "elements": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "minItems": 1,
+                    "maxItems": 8,
+                },
+                "description": {"type": "string"}
+            }
+        }
 
         if self.use_openai:
+            image_url = f"data:image/png;base64,{img_input}"
+            user_content = [
+                {"type": "text",
+                 "text": "Please analyze this meme carefully. Elements: extract relevant objects, especially those that contribute to the theme . Description: explain the meaning of the meme and hidden intent clearly."},
+                {"type": "image_url", "image_url": {"url": image_url}},
+                {"type": "text", "text": img_text}
+            ]
             try:
                 result = self.model_caller.call_model(
                     system_prompt=system_prompt,
@@ -50,25 +67,37 @@ class ParserStage:
                 print(f"OpenAI call failed: {e}, id:{id}")
                 return {"elements": [], "description": ""}
         else:
+            user_content = [
+                {"type": "text",
+                 "text": "Please analyze this meme carefully. Elements: extract relevant objects, especially those that contribute to the theme . Description: explain the meaning of the meme and hidden intent clearly."},
+                {"type": "image", "image": img_input},  # ← 路径或 PIL.Image，绝对不要传 base64
+                {"type": "text", "text": img_text}
+            ]
             try:
                 result = self.model_caller.call_model(
+                    schema=schema,
                     system_prompt=system_prompt,
                     user_content=user_content,
-                    temperature=1.0,
+                    temperature=0.3,
                     response_format={"type": "json_object"}
                 )
+                result = json.loads(result)
                 return {
                     "elements": result.get("elements", []),
                     "description": result.get("description", "")
                 }
             except Exception as e:
+                print(f"result: {result}")
                 print(f"Qwen call failed: {e},id:{id}")
                 return {"elements": [], "description": ""}
 
     def run(self, dataset_config):
         print("--- Running Parser Stage ---")
         print(f"Dataset: {dataset_config.dataset_name}")
-        print(f"Using model: {'OpenAI GPT-4o' if self.use_openai else 'Qwen'}")
+        if self.use_local_model:
+            print(f"Using model: Local VLM ({Config.LOCAL_VLM_PATH})")
+        else:
+            print(f"Using model: {'OpenAI GPT-4o' if self.use_openai else 'Qwen'}")
         print(f"Input: {dataset_config.input_path}")
         print(f"Output: {dataset_config.parsed_output}")
         os.makedirs(os.path.dirname(dataset_config.parsed_output), exist_ok=True)
@@ -109,8 +138,15 @@ class ParserStage:
             print(f"Processing image {i + 1}/{len(unprocessed_data)}: {img_path}")
             base64_img = self.encode_image_to_base64(img_path)
             img_text = item["text"]
-
-            result = self.generate_image_description(base64_img, img_text, item["id"])
+            if self.use_openai:
+                base64_img = self.encode_image_to_base64(img_path)  # ✅ 只有 OpenAI 需要 base64
+                img_input = base64_img
+            else:
+                # ✅ Qwen/本地：直接传路径或 PIL.Image
+                # 如果你喜欢 PIL.Image，也可以改成：
+                # img_input = Image.open(img_path).convert("RGB")
+                img_input = img_path
+            result = self.generate_image_description(img_input, img_text, item["id"])
             # print(f"Generated description: {result['description'][:80]}...")
 
             output_item = {
@@ -136,7 +172,7 @@ class ParserStage:
         print("--- Parser Stage Finished ---\n")
 
 
-# CLI 使用
+# CLI 使用a
 if __name__ == "__main__":
     from config import DatasetConfig
 

@@ -4,16 +4,20 @@ from prompts.planner.with_retrieved.FHM_planner_prompt import planner_prompt as 
 from prompts.planner.with_retrieved.HarM_planner_prompt import planner_prompt as MMF_prompt
 from prompts.planner.with_retrieved.MAMI_planner_prompt import planner_prompt as MAMI_prompt
 from config import Config
-from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller
+from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, LocalLLMModelCaller
 # clean_input 不再需要，因为我们现在直接处理新的数据结构
 
 
 class PlannerStage:
     """规划阶段：基于符号逻辑生成推理计划"""
 
-    def __init__(self, use_openai=False):
+    def __init__(self, use_openai=False, use_local_model=False, local_llm_model=None,local_vlm_model=None):
         self.use_openai = use_openai
-        if self.use_openai:
+        self.use_local_model = use_local_model
+
+        if self.use_local_model:
+            self.model_caller = local_llm_model
+        elif self.use_openai:
             self.model_caller = OpenAILLMModelCaller()
         else:
             self.model_caller = QwenLLMModelCaller()
@@ -28,33 +32,22 @@ class PlannerStage:
             return MAMI_prompt
         else:
             raise ValueError(f"Unsupported dataset: {dataset_name}")
-
-    def call_meme_harmful_planner(self, meme_input, planner_prompt,
-                                  temperature: float = 0.2,
-                                  max_tokens: int = 1024) -> dict:
-        input_data = meme_input
-        
-        # 构建新的输入格式，包含 Symbolic Definition, Translated Premise, Translated Statement
-        prompt = planner_prompt + f"""
-                Input:
-                Symbolic Definition = {json.dumps(input_data.get("Symbolic Definition", []), indent=2, ensure_ascii=False)}\n
-                Translated Premise = {json.dumps(input_data.get("Translated Premise", {}), indent=2, ensure_ascii=False)}\n
-                Translated Statement = {json.dumps(input_data.get("Translated Statement", {}), indent=2, ensure_ascii=False)}\n
-                """
-        try:
-            result = self.model_caller.call_model(
-                system_prompt="You are an API. Respond ONLY with a valid JSON object and nothing else.",
-                user_content=prompt,
-                temperature=temperature,
-                max_tokens=max_tokens
-            )
-            return result
-        except Exception as e:
-            print(f"Model call error: {e}")
-            return {"step_by_step_plan": []}
-
-    def generate_step_by_step_plan(self, item_data, planner_prompt) -> dict:
+    def generate_step_by_step_plan(self, item_data, planner_prompt,temperature=0.7,max_tokens=2048) -> dict:
         """生成 step-by-step 计划，分析 query image 中的内容"""
+        schema = {
+            "type": "object",
+            "properties": {
+                "step_by_step_plan": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "minItems": 6,
+                    "maxItems": 10
+                }
+            },
+            "required": ["step_by_step_plan"],
+            "additionalProperties": False
+        }
+
         try:
             # 构建专门用于生成 step-by-step 计划的提示词
             prompt = f"""
@@ -85,66 +78,19 @@ class PlannerStage:
             }}
             
             Generate 6-8 logical steps that systematically analyze the query image content.
+            Always use consistent FOL notation (∀, ∃, ∧, ∨, →).
+            The contents should be logical sentences.
             """
             
             result = self.model_caller.call_model(
+                schema=schema,
                 system_prompt="You are an API that generates step-by-step analysis plans. You must respond ONLY with a valid JSON object in the exact format specified. Do not include any explanations, markdown, or additional text outside the JSON object.",
                 user_content=prompt,
-                temperature=0.1,  # 降低温度以获得更一致的输出
-                max_tokens=1024
+                temperature=temperature,  # 降低温度以获得更一致的输出
+                max_tokens=max_tokens
             )
-            
-            try:
-                if hasattr(result, 'choices'):
-                    raw_text = result.choices[0].message.content
-                elif isinstance(result, dict) and 'choices' in result:
-                    raw_text = result['choices'][0]['message']['content']
-                else:
-                    raw_text = str(result)
-                
-                # 清理和修复 JSON 格式
-                raw_text = raw_text.strip()
-                
-                # 尝试直接解析
-                try:
-                    parsed = json.loads(raw_text)
-                    return parsed
-                except json.JSONDecodeError:
-                    # 如果标准 JSON 解析失败，尝试修复常见问题
-                    try:
-                        # 替换常见的 JSON 问题
-                        fixed_text = raw_text.replace("'", '"')  # 单引号替换为双引号
-                        fixed_text = fixed_text.replace(""", '"').replace(""", '"')  # 智能引号
-                        fixed_text = fixed_text.replace("'", "'").replace("'", "'")  # 智能单引号
-                        
-                        parsed = json.loads(fixed_text)
-                        return parsed
-                    except json.JSONDecodeError:
-                        # 如果还是失败，尝试使用 ast.literal_eval
-                        try:
-                            import ast
-                            parsed = ast.literal_eval(raw_text)
-                            if isinstance(parsed, dict) and "step_by_step_plan" in parsed:
-                                return parsed
-                            else:
-                                # 如果不是期望的格式，尝试构造
-                                return {"step_by_step_plan": [str(parsed)] if parsed else ["ERROR: Invalid format"]}
-                        except (ValueError, SyntaxError):
-                            # 最后尝试安全解析
-                            from utils.clean_data import safe_json_parse
-                            parsed = safe_json_parse(raw_text, None)
-                            if parsed and isinstance(parsed, dict) and "step_by_step_plan" in parsed:
-                                return parsed
-                            else:
-                                # 如果都失败，返回错误信息
-                                print(f"\n❌ JSON decode error in step-by-step plan generation!")
-                                print(f"Raw LLM output:\n{raw_text}")
-                                return {"step_by_step_plan": ["ERROR: Could not parse step-by-step plan"]}
-                                
-            except Exception as e:
-                print(f"Error parsing step-by-step plan: {e}")
-                return {"step_by_step_plan": ["ERROR: Could not parse step-by-step plan"]}
-                
+            parsed = json.loads(result)
+            return parsed
         except Exception as e:
             print(f"Error generating step-by-step plan: {e}")
             return {"step_by_step_plan": ["ERROR: Could not generate step-by-step plan"]}
@@ -153,6 +99,10 @@ class PlannerStage:
         """执行规划阶段，逐条处理并支持断点续跑"""
         print("--- Running Planner Stage ---")
         print(f"Dataset: {dataset_config.dataset_name}")
+        if self.use_local_model:
+            print(f"Using model: Local LLM ({Config.LOCAL_LLM_PATH})")
+        else:
+            print(f"Using model: {'OpenAI' if self.use_openai else 'Qwen'}")
         print(f"Input: {dataset_config.translated_output}")
         print(f"Output: {dataset_config.planned_output}")
 

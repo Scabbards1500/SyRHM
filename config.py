@@ -24,6 +24,14 @@ class Config:
     QWEN_LLM_BASE_URL = os.getenv("QWEN_LLM_BASE_URL")
     QWEN_LLM_MODEL = os.getenv("QWEN_LLM_MODEL")
 
+    # Local Models
+    LOCAL_VLM_PATH = os.getenv("LOCAL_VLM_PATH")
+    LOCAL_LLM_PATH = os.getenv("LOCAL_LLM_PATH")
+    LOCAL_MODEL_TYPE = os.getenv("LOCAL_MODEL_TYPE", "transformers")  # 支持 ollama, vllm, transformers 等
+
+    # Local Clip
+    LOCAL_CLIP_PATH = os.getenv("LOCAL_CLIP_PATH")
+
 
 class DatasetConfig:
     """数据集配置类，统一管理不同数据集的路径和参数"""
@@ -38,9 +46,10 @@ class DatasetConfig:
         """初始化数据集相关的路径"""
         base_dataset_dir = "dataset"
         base_output_dir = "output"
-        self.input_path = f"./{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
-        self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/img"
-
+        # self.input_path = f"./{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
+        # self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/img"
+        self.input_path = f"/mnt/sda/minyu/Dataset/full/{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
+        self.image_dir = f"/mnt/sda/minyu/Dataset/full/{base_dataset_dir}/{self.dataset_name}/img"
         # 定义各阶段的输出路径
         self.parsed_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_parsered.json"
         self.retrieved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_retrieved_results.json"

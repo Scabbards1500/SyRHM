@@ -8,10 +8,10 @@ from embedding.clip_embedding import encode_text, encode_img, encode_image_text,
 
 COLLECTION_NAME = "demo_collection"
 DIMENSION = 512
-client = MilvusClient("milvus_demo.db")
+# client = MilvusClient("milvus_demo.db")
 
 
-def create_collection():
+def create_collection(client):
     if client.has_collection(COLLECTION_NAME):
         client.drop_collection(COLLECTION_NAME)  # 确保删除旧 schema 的 collection
 
@@ -36,7 +36,7 @@ def create_collection():
 
 
 # 插入向量
-def insert_vector(embedding, metadata):
+def insert_vector(client, embedding, metadata):
     entity = {
         "id": metadata["id"],
         "embedding": embedding,
@@ -59,7 +59,7 @@ def insert_vector(embedding, metadata):
 
 
 # 搜索向量
-def search_vector(query_vector, top_k=5):
+def search_vector(client, query_vector, top_k=5):
     results = client.search(
         collection_name=COLLECTION_NAME,
         data=[query_vector],
@@ -69,7 +69,7 @@ def search_vector(query_vector, top_k=5):
     return results[0]
 
 
-def create_index(collection_name):
+def create_index(client, collection_name):
     index_params = client.prepare_index_params()
     index_params.add_index(
         index_name="IVF_FLAT",
@@ -86,33 +86,8 @@ def create_index(collection_name):
     print("✅ Index created.")
 
 
-# 从 JSONL 批量导入
-def insert_from_jsonl(jsonl_path, img_base_path="./"):
-    with open(jsonl_path, 'r', encoding='utf-8') as f:
-        for line in f:
-            if not line.strip():
-                continue
-            item = json.loads(line)
-            img_path = os.path.join(img_base_path, item["img"].replace("\\", "/"))
-            text = item["text"]
-            img_id = item["id"]
-            try:
-                img_vec = encode_img(img_path)
-                insert_vector(
-                    embedding=img_vec,
-                    metadata={
-                        "id": img_id,
-                        "image_path": img_path,
-                        "text": text,
-                        # "label": item.get("label", 0)
-                    }
-                )
-                print(f"✅ Inserted ID {img_id}")
-            except Exception as e:
-                print(f"❌ Error inserting ID {img_id}: {e}")
 
-
-def insert_from_json2(json_path=None, single_meme=None, img_base_path="./", weight_elements=1.0,
+def insert_from_json2( client, json_path=None, single_meme=None, img_base_path="./", weight_elements=1.0,
                       weight_description=1.0):
     """
     插入 meme 数据到 Milvus。
@@ -142,6 +117,7 @@ def insert_from_json2(json_path=None, single_meme=None, img_base_path="./", weig
             img_vec = encode_image_text(img_path, enhanced_text)
 
             insert_vector(
+                client = client ,
                 embedding=img_vec,
                 metadata={
                     "id": img_id,
@@ -158,9 +134,9 @@ def insert_from_json2(json_path=None, single_meme=None, img_base_path="./", weig
 
 
 # 文本查询
-def query_by_text(text_query, top_k=5):
+def query_by_text(client, text_query, top_k=5, ):
     vec = encode_text(text_query)[0]
-    results = search_vector(vec, top_k=top_k)
+    results = search_vector(client=client, query_vector=vec, top_k=top_k)
     output = []
     for res in results:
         score = res.score
@@ -177,9 +153,9 @@ def query_by_text(text_query, top_k=5):
 
 
 # 文本和图像查询
-def query_by_image_text(img_path, text_input, top_k=5):
+def query_by_image_text(client, img_path, text_input, top_k=5):
     vec = encode_image_text(img_path, text_input)
-    results = search_vector(vec, top_k=top_k)
+    results = search_vector(client=client, query_vector=vec, top_k=top_k)
     output = []
     for res in results:
         score = res.score
@@ -194,7 +170,7 @@ def query_by_image_text(img_path, text_input, top_k=5):
     return output
 
 
-def query_by_image_text2(img_path, text, elements=None, description=None, top_k=5,
+def query_by_image_text2(client, img_path, text, elements=None, description=None, top_k=5,
                          weight_elements=1.0, weight_description=1.0):
     # 拼接临时的 item dict 来复用 build_enhanced_text
     dummy_item = {
@@ -204,7 +180,7 @@ def query_by_image_text2(img_path, text, elements=None, description=None, top_k=
     }
     enhanced_text = build_enhanced_text(dummy_item, weight_elements, weight_description)
     vec = encode_image_text(img_path, enhanced_text)
-    results = search_vector(vec, top_k=top_k)
+    results = search_vector(client=client, query_vector=vec, top_k=top_k)
     output = []
     for res in results:
         score = res.score
@@ -222,42 +198,3 @@ def query_by_image_text2(img_path, text, elements=None, description=None, top_k=
             f"🧠 Score: {score:.4f}, ID: {meta['id']}, label:{meta['label']}, Text: {meta['text']},Elements: {meta['elements']},Description: {meta['description']}, Image Path: {meta['image_path']}")
     return output
 
-
-# 入口
-if __name__ == '__main__':
-    create_collection()
-    # jsonl_path = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/train.jsonl"
-    # image_folder = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset"
-    # insert_from_jsonl(jsonl_path, img_base_path=image_folder)
-    # create_index(COLLECTION_NAME)
-    # print("text")
-    # query_by_text("two black men")
-    # print("img_text")
-    # query_by_image_text("/home/hanlingwang/PythonProject/SymbolEvolver/dataset/img/42953.png",
-    #                     "its their character not their color that matters")
-
-    jsonl_path = "../output/FHM/FHM_parsered.json"
-    image_folder = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/FHM"
-
-    # jsonl_path = "../output/HarM/HarM_parsered.json"
-    # image_folder = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img"
-
-    # jsonl_path = "../output/MAMI/MAMI_parsered.json"
-    # image_folder = "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/MAMI/img"
-
-    # ✅ 插入时使用加权（可调整）
-    insert_from_json2(jsonl_path, img_base_path=image_folder, weight_elements=2.0, weight_description=1.5)
-    create_index(COLLECTION_NAME)
-
-    query_by_text("two black men")
-
-    retrieved = query_by_image_text2(
-        img_path="/home/hanlingwang/PythonProject/SymbolEvolver/dataset/FHM/img/42953.png",
-        text="its their character not their color that matters",
-        elements=["human face", "text overlay", "contrast between two images"],
-        description="This meme consists of two images of the same person, one showing his normal appearance and the other showing him with a shaved head...",
-        weight_elements=2.0,
-        weight_description=1.5
-    )
-
-    print(retrieved)

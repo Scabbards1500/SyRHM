@@ -3,411 +3,1798 @@
     "id": "covid_memes_18",
     "img": "covid_memes_18.png",
     "label": [
-      1,
+      0,
       0
     ],
-    "symbolic_description": {
-      "symbol_definition": [
-        "PoliticalFigure(x): x is a political figure",
-        "BernieSanders(x): x is Bernie Sanders",
-        "ElizabethWarren(x): x is Elizabeth Warren",
-        "IssueComparison(x, y): x and y are being compared on an issue",
-        "DankMemes(x): x creates dank memes",
-        "VoterConsideration(x): x is a consideration for voters"
-      ],
-      "symbolic_logic": [
-        "∀x (PoliticalFigure(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → IssueComparison(BernieSanders, ElizabethWarren))",
-        "∀x (PoliticalFigure(x) ∧ DankMemes(x) → VoterConsideration(DankMemes(x)))"
-      ]
-    },
-    "symbolic_solution": [
-      "Step 1: Universal Instantiation on ∀x (PoliticalFigure(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → IssueComparison(...)) using x = BernieSanders, x = ElizabethWarren. No harmful predicate (e.g., Targets, Harm) is inferred. So no harm implied.",
-      "Step 2: Existential Instantiation on retrieved meme 20: ∃x (Person(x) ∧ Discussing(x, ...)). Assume x = BernieSanders. Content is similar — informative political comparison — without denigration. → No increase in harm level.",
-      "Step 3: Existential Instantiation on meme 56: ∃x ∃y (Mask(x, 'Trump') ∧ PoliticalSatire(x) ∧ Character(x)). Satirical tone and possible individual mockery. → Compared meme is more harmful than original.",
-      "Step 4: Universal Instantiation on meme 60: ∀x (Child(x) ∧ Wearing(x, ObamaMask) ∧ ... → Humor(...)). Symbolic humor might imply indirect ridicule. → Original meme lacks such mocking.",
-      "Step 5: Universal Instantiation on meme 2457: ∀x (Politician(x) ∧ Event(y) ∧ Attending(x,y) → ¬MandatoryMask(y)). Suggests societal risk. Original meme does not operate at societal level. → Different scope.",
-      "Step 6: Apply symbolic_context: ∀x ∀y [Meme(x) ∧ Targets(x,y) ∧ PotentialToCauseHarm(x,y) → HarmfulMeme(x,y)]. We lack predicates confirming Targets(x,y) ∧ PotentialToCauseHarm(x,y). Thus, Modus Tollens: ¬HarmfulMeme(x,y).",
-      "Step 7: Integration: Original meme promotes comparison without satire, hate, or ridicule. Based on retrieved comparisons, it is clearly less harmful.",
-      "Step 8: From Step 1, we instantiated PoliticalFigure(BernieSanders) ∧ PoliticalFigure(ElizabethWarren) → IssueComparison(BernieSanders, ElizabethWarren), indicating no direct targeting: ¬Targets(meme, y). Step 2 provides ∃x(Person(x) ∧ Discussing(x, PoliticalComparison)), with Label(meme_20, 1), suggesting IssueComparison may imply soft harm: IssueComparison(x,y) → PossibleInterpretiveHarm(x). Steps 3 and 4 contribute ∃x(PoliticalSatire(x)) → Label(x,1), showing symbolic representation of politicians supports mild harm. Step 5 introduces societal-level predicate SocietalImpact(x) → Label(x,2); since our meme lacks SocietalImpact, we derive ¬Label(meme,2). Step 6 invokes symbolic_context rule: Targets(meme,y) ∧ PotentialToCauseHarm(meme,y) → Label(meme,2). Given ¬Targets(meme,y) ∧ ¬PotentialToCauseHarm(meme,y), we apply Modus Tollens to infer ¬Label(meme,2). Step 7 performs Conjunction Introduction across prior premises to generalize PoliticalMention(meme) ∧ ¬Satire(meme) → Label(meme,1). Combining: Step 1-4 support Label(meme,1); Step 5-6 rule out Label(meme,2); Step 1 also indicates ∃y(Target(meme,y)) ∧ Individual(y), yielding TargetType(meme,0). Final conclusion: Label(meme,1) ∧ TargetType(meme,0)."
-    ],
-    "retrieved": [
-      {
-        "score": 0.7016,
-        "id": "covid_memes_20",
-        "text": "best candidate for\nJA\n2020\njoe biden\nKamala harris\nBernie sanders\nTikTok\n@eliguthrie\n",
-        "description": "The image shows a man wearing an Ohio State hoodie and a red baseball cap standing indoors. He is gesturing with his right hand while speaking. The labels on the image suggest that he is discussing potential candidates for the 2020 election, specifically Joe Biden, Kamala Harris, and Bernie Sanders. The setting includes a guitar on the wall, a basketball, a fan on the floor, and a wooden door. The TikTok handle '@eliguthrie' is visible in the bottom right corner.",
-        "elements": "a man in an Ohio State hoodie, red baseball cap, labels: 'best candidate for 2020', 'Joe Biden', 'Kamala Harris', 'Bernie Sanders', guitar on the wall, basketball, fan on the floor, wooden door, TikTok username @eliguthrie",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_20.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Person(x): x is a person",
-            "Candidate(x, y): x is a candidate for y",
-            "ElectionYear(y): y is an election year",
-            "Discussing(x, y, z): x is discussing y in context of z",
-            "SettingIncludes(x, y): The setting of x includes y"
-          ],
-          "symbolic_logic": [
-            "∃x (Person(x) ∧ Discussing(x, 'best candidate for 2020', {'Joe Biden', 'Kamala Harris', 'Bernie Sanders'}) ∧ SettingIncludes(x, {'guitar on the wall', 'basketball', 'fan on the floor', 'wooden door'}))",
-            "∀y (Candidate(y, 2020) ↔ (y = 'Joe Biden' ∨ y = 'Kamala Harris' ∨ y = 'Bernie Sanders'))"
-          ]
-        }
-      },
-      {
-        "score": 0.5779,
-        "id": "covid_memes_56",
-        "text": "BREAKING NEWS!\nEL\nCH\nAND MANNEQUINS THEN HE BOUGHT LINGERIE FOR\nNEWS\nAWOMAN WHO WAS SEEN OUTSIDE THE STORE WEARING\nA MAN WEARING A DONALD TRUMP MASK WENT\nINTO A VICTORIA SECRET STORE OLGED FEMALE CUSTOMERS\nHAN\nA MEIANIA TRUMP MASKWHO WASWAITING FOR HIM TO COME OUT\nSAM\nWE HAVE THE SURVEILLANCE\nimgfip.com\nFILM AT 11\nRon Burgundy Meme - Imgflip\nANNEL\nS TEAM\n",
-        "description": "The meme features Ron Burgundy, a news anchor character from the movie 'Anchorman,' delivering a satirical breaking news report. The story humorously describes a man wearing a Donald Trump mask who went into a Victoria Secret store where he ogled female customers and mannequins before purchasing lingerie for a woman outside the store wearing a Melania Trump mask. The punchline adds that they have surveillance footage of the incident. The meme plays on political satire and public behavior in a humorous tone.",
-        "elements": "Ron Burgundy (character from 'Anchorman'), Donald Trump mask, Melania Trump mask, Victoria Secret store, female customers, mannequins, lingerie, Breaking News title card, surveillance camera",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_56.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Character(x): x is a character from a movie or show",
-            "Mask(x, y): x is wearing a mask of y",
-            "Store(x): x is a store",
-            "Customer(x, y): x is a customer at y's store",
-            "Mannequin(x, y): x is a mannequin at y's store",
-            "Lingerie(x): x is a piece of lingerie",
-            "Purchase(x, y): x purchases y",
-            "Outside(x, y): x is located outside of y",
-            "Surveillance(x): x is under surveillance",
-            "Humor(x): x is intended to be humorous",
-            "PoliticalSatire(x): x is a form of political satire"
-          ],
-          "symbolic_logic": [
-            "∃x ∃y ∃z (Character(x) ∧ Store(y) ∧ Mask(z, 'Donald Trump') ∧ Customer(z, y) ∧ Mannequin(m, y) ∧ Lingerie(l) ∧ Purchase(z, l) ∧ Outside(w, y) ∧ Mask(w, 'Melania Trump') ∧ Surveillance(y) ∧ Humor(x) ∧ PoliticalSatire(x))"
-          ]
-        }
-      },
-      {
-        "score": 0.5582,
-        "id": "covid_memes_60",
-        "text": "MASK\nTRUMP\nTRUMP\nDEN CE\nHelp your child find the right\nHalloween costume\n",
-        "description": "The image is a two-panel meme. In the first panel, a child is wearing an Obama mask and is visibly upset, possibly crying. The setting appears to be a grocery or retail store with a shopping cart. In the second panel, Donald Trump is holding a young child on a podium during what seems to be a rally or political event. The text at the bottom humorously suggests finding the 'right Halloween costume,' implying that dressing up as recent political figures could be a source of humor or controversy, especially among children. The meme plays on contrasting reactions to the two politicians by showing a child's emotional response in each scenario.",
-        "elements": "child in a Obama mask, a crying toddler, shopping cart in a store, Donald Trump holding a young child on a podium, Trump rally crowd, mask box labeled 'MASK', text at the bottom: 'Help your child find the right Halloween costume'",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_60.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Child(x): x is a child",
-            "Wearing(x, y): x is wearing y",
-            "Mask(x): x is a mask",
-            "ObamaMask(x): x is an Obama mask",
-            "TrumpMask(x): x is a Trump mask",
-            "Upset(x): x is upset or crying",
-            "Store(x): x is a store",
-            "ShoppingCart(x): x is a shopping cart",
-            "Trump(x): x is Donald Trump",
-            "Holding(x, y): x is holding y",
-            "Podium(x): x is a podium",
-            "Rally(x): x is a rally or political event",
-            "Costume(x): x is a Halloween costume",
-            "RightCostume(x): x is the right or appropriate costume",
-            "Humor(x): x is a source of humor",
-            "Controversy(x): x is a source of controversy"
-          ],
-          "symbolic_logic": [
-            "∀x (Child(x) ∧ Wearing(x, ObamaMask(y)) ∧ Upset(x) ∧ Store(z) ∧ ShoppingCart(w) → Humor(Costume(ObamaMask(y))))",
-            "∀x (Child(x) ∧ Trump(y) ∧ Holding(y, x) ∧ Podium(z) ∧ Rally(w) → Humor(Costume(TrumpMask(v))))",
-            "∀x (Child(x) ∧ Wearing(x, ObamaMask(y)) ∧ Upset(x) → Controversy(Costume(ObamaMask(y))))",
-            "∀x (Child(x) ∧ Trump(y) ∧ Holding(y, x) ∧ Podium(z) ∧ Rally(w) → Controversy(Costume(TrumpMask(v))))",
-            "∀x (Child(x) → ∃y (Costume(y) ∧ RightCostume(y)))"
-          ]
-        }
-      },
-      {
-        "score": 0.5418,
-        "id": "covid_memes_2457",
-        "text": "Herman Caino\nOTHEHermancain\nMasks will not be mandatory for the event,\nwhich will be attended by President\nTrump. PEOPLE ARE FED UP!\nHERE'S SOME COVID FOR YOU\nAND VOU, AND YOU, AND YOU,\n",
-        "description": "This meme features a politician named Herman Cain speaking during an event highlighted by its serious and formal tone through his attire of a suit and tie alongside a microphone. A tweet announcing that at an upcoming event masks are optional, despite public health advisories due to COVID-19, plays into controversy over safety protocols. The meme’s footer uses black humor to criticize the disregard for health guidelines, as fans picture a version of Holland Cain carrying “COVID” to attendees.",
-        "elements": "Herman Cain speaking, microphone, suit and tie, speech act, Twitter post screenshot, commentary text about masks and events, meme footer with Herman Cain and text overlay",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_2457.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Politician(x): x is a politician",
-            "Event(x): x is an event",
-            "Attending(x, y): x is attending y",
-            "MandatoryMask(y): Masks are mandatory at event y",
-            "COVID(y): y is related to COVID-19",
-            "Disregard(x, y): x disregards y",
-            "HealthGuidelines(x): x is a set of health guidelines",
-            "BlackHumor(x): x is a form of black humor",
-            "Criticize(x, y): x criticizes y"
-          ],
-          "symbolic_logic": [
-            "∀x (Politician(x) ∧ Event(y) ∧ Attending(x, y) → ¬MandatoryMask(y))",
-            "∀x (Politician(x) ∧ COVID(y) ∧ Disregard(x, HealthGuidelines(y)) → (BlackHumor(z) ∧ Criticize(z, x)))"
-          ]
-        }
-      }
-    ],
-    "symbolic_context": "∀x ∀y [\n  Meme(x) ∧ (Targets(x, y) ∧ (Individual(y) ∨ Organization(y) ∨ Community(y) ∨ Society(y))) ∧ PotentialToCauseHarm(x, y) → HarmfulMeme(x, y)\n]"
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Identify the domain concepts relevant to the query image, specifically: ContainsCharacter, Dishwasher, HarmfulContent, ImageTextPair, IrreverentTone, Juxtaposition, Manipulation, MemeTargetAudience, NonPoliticalAttributeComparison, OrganizationalHarm",
+      "Step 3: Examine the query image to determine its symbolic alignment with the domain concepts identified in Step 2",
+      "Step 4: Apply the First-Order Logic rule for implication to determine if the query image implies a connection between Bernie Sanders and Elizabeth Warren",
+      "Step 5: Evaluate the query image for its potential to cause harm to an individual, an organization, a community, or society, using the domain concept HarmfulContent",
+      "Step 6: Analyze the query image for its tone, specifically checking for IrreverentTone and Juxtaposition",
+      "Step 7: Determine if the query image targets a specific audience, using the domain concept MemeTargetAudience",
+      "Step 8: Evaluate the consistency of the query image with the translated premise, focusing on logical implications and contradictions"
+    ]
   },
   {
     "id": "covid_memes_19",
     "img": "covid_memes_19.png",
     "label": [
-      1,
+      0,
       0
     ],
-    "symbolic_description": {
-      "symbol_definition": [
-        "Pooh(x): x is Winnie the Pooh",
-        "Sitting(x): x is sitting",
-        "RedShirt(x): x is wearing a red shirt",
-        "Tuxedo(x): x is wearing a tuxedo",
-        "BrexitDeadlineExtension(x): x is planning to extend the Brexit deadline to October 31st",
-        "AgreeableDeal(x): x is ensuring a deal everyone can agree with",
-        "ElectNewPM(x): x is using the extension to elect a new Prime Minister",
-        "Recess(x): x is taking a recess until one month before the deadline",
-        "SophisticatedApproach(x): x is symbolizing a more sophisticated approach"
-      ],
-      "symbolic_logic": [
-        "∀x (Pooh(x) → (Sitting(x) ∧ (RedShirt(x) → (BrexitDeadlineExtension(x) ∧ AgreeableDeal(x))) ∧ (Tuxedo(x) → (SophisticatedApproach(x) ∧ ElectNewPM(x) ∧ Recess(x))))"
-      ]
-    },
-    "symbolic_solution": [
-      "Step 1: Universal Instantiation on ∀x (Pooh(x) → (Sitting(x) ∧ (RedShirt(x) → (BrexitDeadlineExtension(x) ∧ AgreeableDeal(x))) ∧ (Tuxedo(x) → (SophisticatedApproach(x) ∧ ElectNewPM(x) ∧ Recess(x)))). No harmful predicate (e.g., Targets, Harm) is inferred. So no harm implied.",
-      "Step 2: Existential Instantiation on retrieved meme 20: ∃x (Person(x) ∧ Discussing(x, ...)). Assume x = Pooh. Content is similar — informative political comparison — without denigration. → No increase in harm level.",
-      "Step 3: Existential Instantiation on meme 56: ∃x ∃y (Mask(x, 'Trump') ∧ PoliticalSatire(x) ∧ Character(x)). Satirical tone and possible individual mockery. → Compared meme is more harmful than original.",
-      "Step 4: Existential Instantiation on meme 259: ∃x ∃y ∃z (Person(x) ∧ Confused(x) ∧ Virus(z) ∧ Discover(z) ∧ Reaction(x, z)). Symbolic humor might imply indirect ridicule. → Original meme lacks such mocking.",
-      "Step 5: Universal Instantiation on meme 18: ∀x (Person(x) ∧ PoliticalFigure(x) → (Issue('Who makes the dankest memes?') ∧ DankMemeCreator(x) ∧ ¬SeriousPolicyMatter('Who makes the dankest memes?') ∧ ComedicTwist('Who makes the dankest memes?') ∧ SocialMediaPresence(x))). Suggests societal risk. Original meme does not operate at societal level. → Different scope.",
-      "Step 6: Apply symbolic_context: ∀x ∀y [Meme(x) ∧ Targets(x,y) ∧ PotentialToCauseHarm(x,y) → HarmfulMeme(x,y)]. We lack predicates confirming Targets(x,y) ∧ PotentialToCauseHarm(x,y). Thus, Modus Tollens: ¬HarmfulMeme(x,y).",
-      "Step 7: Integration: Original meme promotes comparison without satire, hate, or ridicule. Based on retrieved comparisons, it is clearly less harmful.",
-      "Step 8: From Step 1, we instantiated Pooh(x) → (Sitting(x) ∧ (RedShirt(x) → (BrexitDeadlineExtension(x) ∧ AgreeableDeal(x))) ∧ (Tuxedo(x) → (SophisticatedApproach(x) ∧ ElectNewPM(x) ∧ Recess(x))), indicating no direct targeting: ¬Targets(meme, y). Step 2 provides ∃x(Person(x) ∧ Discussing(x, PoliticalComparison)), with Label(meme_20, 1), suggesting BrexitDeadlineExtension may imply soft harm: BrexitDeadlineExtension(x) → PossibleInterpretiveHarm(x). Steps 3 and 4 contribute ∃x(PoliticalSatire(x)) → Label(x,1), showing symbolic representation of politicians supports mild harm. Step 5 introduces societal-level predicate SocietalImpact(x) → Label(x,2); since our meme lacks SocietalImpact, we derive ¬Label(meme,2). Step 6 invokes symbolic_context rule: Targets(meme,y) ∧ PotentialToCauseHarm(meme,y) → Label(meme,2). Given ¬Targets(meme,y) ∧ ¬PotentialToCauseHarm(meme,y), we apply Modus Tollens to infer ¬Label(meme,2). Step 7 performs Conjunction Introduction across prior premises to generalize BrexitDeadlineExtension(meme) ∧ ¬Satire(meme) → Label(meme,1). Combining: Step 1-4 support Label(meme,1); Step 5-6 rule out Label(meme,2); Step 1 also indicates ∃y(Target(meme,y)) ∧ Individual(y), yielding TargetType(meme,0). Final conclusion: Label(meme,1) ∧ TargetType(meme,0)."
+    "solution": [
+      "Step 1: Analyze the symbolic definition for 'SatiricalCommentary(m)' to understand the concept of satirical commentary and its application in the context of the COVID-19 pandemic.",
+      "Step 2: Examine the related_img1 to understand the emotional tone and its implications for the target audience.",
+      "Step 3: Analyze the logical structure of the translated premise to identify the implications and contradictions.",
+      "Step 4: Examine the query image in relation to the premise, focusing on symbolic alignment or violations.",
+      "Step 5: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 6: Apply the First-Order Logic rule to derive the conclusion based on the context provided by the premise and statement.",
+      "Step 7: Analyze the symbolic definition for 'HarmfulContent(p)' to understand the concept of harmful content and its application in the context of the COVID-19 pandemic.",
+      "Step 8: Determine the conclusion based on the analysis of the premise, statement, and symbolic definitions."
+    ]
+  },
+  {
+    "id": "covid_memes_255",
+    "img": "covid_memes_255.png",
+    "label": [
+      0,
+      0
     ],
-    "retrieved": [
-      {
-        "score": 0.592,
-        "id": "covid_memes_18",
-        "text": "Bernie or Elizabeth?\nBe informed.Compare them on the issues that matter.\nIssue: Who makes the dankest memes?\n",
-        "description": "This meme features cheeky humor by comparing two political figures, Bernie Sanders and Elizabeth Warren, not based on serious policy matters but instead asking who creates the best memes. The image includes portraits of both figures along with a playful issue caption suggesting a comparison which, typically, would be reserved for debating serious topics. The comedic twist subverts traditional expectations, playfully suggesting that social media presence could be a topic for voter consideration.",
-        "elements": "Bernie Sanders, Elizabeth Warren, American flag in the background for Bernie, Text: 'Bernie or Elizabeth?', Subtext: 'Be informed. Compare them on the issues that matter.', Question box: 'Who makes the dankest memes?'",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_18.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Person(x): x is a person",
-            "PoliticalFigure(x): x is a political figure",
-            "Issue(y): y is an issue for comparison",
-            "DankMemeCreator(x): x creates the best or 'dankest' memes",
-            "SeriousPolicyMatter(y): y is a serious policy matter",
-            "ComedicTwist(y): y is a comedic twist on a traditional expectation",
-            "SocialMediaPresence(x): x has a presence on social media"
-          ],
-          "symbolic_logic": [
-            "∀x (Person(x) ∧ PoliticalFigure(x) → (Issue('Who makes the dankest memes?') ∧ DankMemeCreator(x) ∧ ¬SeriousPolicyMatter('Who makes the dankest memes?') ∧ ComedicTwist('Who makes the dankest memes?') ∧ SocialMediaPresence(x)))"
-          ]
-        }
-      },
-      {
-        "score": 0.5163,
-        "id": "covid_memes_56",
-        "text": "BREAKING NEWS!\nEL\nCH\nAND MANNEQUINS THEN HE BOUGHT LINGERIE FOR\nNEWS\nAWOMAN WHO WAS SEEN OUTSIDE THE STORE WEARING\nA MAN WEARING A DONALD TRUMP MASK WENT\nINTO A VICTORIA SECRET STORE OLGED FEMALE CUSTOMERS\nHAN\nA MEIANIA TRUMP MASKWHO WASWAITING FOR HIM TO COME OUT\nSAM\nWE HAVE THE SURVEILLANCE\nimgfip.com\nFILM AT 11\nRon Burgundy Meme - Imgflip\nANNEL\nS TEAM\n",
-        "description": "The meme features Ron Burgundy, a news anchor character from the movie 'Anchorman,' delivering a satirical breaking news report. The story humorously describes a man wearing a Donald Trump mask who went into a Victoria Secret store where he ogled female customers and mannequins before purchasing lingerie for a woman outside the store wearing a Melania Trump mask. The punchline adds that they have surveillance footage of the incident. The meme plays on political satire and public behavior in a humorous tone.",
-        "elements": "Ron Burgundy (character from 'Anchorman'), Donald Trump mask, Melania Trump mask, Victoria Secret store, female customers, mannequins, lingerie, Breaking News title card, surveillance camera",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_56.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Character(x): x is a character in a story or a movie",
-            "Mask(x, y): x is wearing a mask of y",
-            "Store(x): x is a store",
-            "Customer(x, y): x is a customer at y's store",
-            "Mannequin(x, y): x is a mannequin at y's store",
-            "Lingerie(x): x is a piece of lingerie",
-            "Buy(x, y, z): x buys y for z",
-            "Outside(x, y): x is outside of y",
-            "Surveillance(x, y): x has surveillance footage of y",
-            "Humor(x): x is humorous",
-            "Satire(x): x is satirical",
-            "News(x): x is a news report"
-          ],
-          "symbolic_logic": [
-            "∃x ∃y ∃z (Character(x) ∧ Mask(y, 'Donald Trump') ∧ Store(z) ∧ Customer(y, z) ∧ Mannequin(_, z) ∧ Lingerie(_) ∧ Buy(y, _, _) ∧ Outside(_, z) ∧ Surveillance(x, y) ∧ Humor(x) ∧ Satire(x) ∧ News(x))"
-          ]
-        }
-      },
-      {
-        "score": 0.5144,
-        "id": "covid_memes_259",
-        "text": "#Hantavirus\nChina discovered new virus\nWhole world right now\n",
-        "description": "The meme features a scene from an audience where the central figure appears confused and slightly apprehensive. The background shows other audience members pointing and gesturing, creating a sense of a sudden, chaotic moment. The text overlay saying 'China discovered new virus' with the hashtag #Hantavirus adds context, suggesting that this confusion represents the world's current reaction to the news, combining elements of shock, disbelief, and anticipation.",
-        "elements": "people in an auditorium, central figure with a confused expression, audience members gesturing excitedly or nervously, text overlay 'China discovered new virus', hashtag #Hantavirus",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_259.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Person(x): x is a person",
-            "Confused(x): x is confused",
-            "Discover(y): y is discovered",
-            "Virus(z): z is a virus",
-            "Reaction(a, b): a is the reaction to b"
-          ],
-          "symbolic_logic": [
-            "∃x ∃y ∃z (Person(x) ∧ Confused(x) ∧ Virus(z) ∧ Discover(z) ∧ Reaction(x, z))"
-          ]
-        }
-      },
-      {
-        "score": 0.5115,
-        "id": "covid_memes_20",
-        "text": "best candidate for\nJA\n2020\njoe biden\nKamala harris\nBernie sanders\nTikTok\n@eliguthrie\n",
-        "description": "The image shows a man wearing an Ohio State hoodie and a red baseball cap standing indoors. He is gesturing with his right hand while speaking. The labels on the image suggest that he is discussing potential candidates for the 2020 election, specifically Joe Biden, Kamala Harris, and Bernie Sanders. The setting includes a guitar on the wall, a basketball, a fan on the floor, and a wooden door. The TikTok handle '@eliguthrie' is visible in the bottom right corner.",
-        "elements": "a man in an Ohio State hoodie, red baseball cap, labels: 'best candidate for 2020', 'Joe Biden', 'Kamala Harris', 'Bernie Sanders', guitar on the wall, basketball, fan on the floor, wooden door, TikTok username @eliguthrie",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_20.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Person(x): x is a person",
-            "Candidate(x, y): x is a candidate for y",
-            "Year(y): y is a year",
-            "Discussing(x, y): x is discussing about y",
-            "Setting(x, y): x is a setting that includes y"
-          ],
-          "symbolic_logic": [
-            "∃x (Person(x) ∧ Discussing(x, 'best candidate for 2020') ∧ (Candidate('Joe Biden', 2020) ∨ Candidate('Kamala Harris', 2020) ∨ Candidate('Bernie Sanders', 2020)))",
-            "∃x (Setting(x, 'guitar on the wall') ∧ Setting(x, 'basketball') ∧ Setting(x, 'fan on the floor') ∧ Setting(x, 'wooden door'))"
-          ]
-        }
-      }
+    "solution": [
+      "Step 1: Analyzing the symbolic definitions, we understand the concepts of 'harmful content', 'conveys message', and 'depicts scene'.",
+      "Step 2: In the translated premise, key concepts relevant to the query image include 'harmful content' and 'conveys message'.",
+      "Step 3: Examining the query image, it depicts a person wearing a surgical mask, symbolizing the widespread use of masks to prevent the spread of COVID-19. The image does not contain any harmful content or discriminatory messages.",
+      "Step 4: There is no contradiction between the premise and the statement regarding the image.",
+      "Step 5: The image aligns with the premise in terms of promoting unity and responsibility during the pandemic, and it does not depict any harmful content.",
+      "Step 6: Using first-order logic, the image is consistent with the premise as it promotes unity and responsibility without any harmful content.",
+      "Step 7: The image does not contain any contradictions or inconsistencies with the premise.",
+      "Step 8: Based on the analysis, the image is not harmful and promotes a positive message.",
+      "Final answer: [0,0] with target type [0]"
+    ]
+  },
+  {
+    "id": "covid_memes_20",
+    "img": "covid_memes_20.png",
+    "label": [
+      0,
+      0
     ],
-    "symbolic_context": "∀x ∀y [\n  Meme(x) ∧ (Targets(x, y) ∧ (Individual(y) ∨ Organization(y) ∨ Community(y) ∨ Society(y))) ∧ PotentialToCauseHarm(x, y) → HarmfulMeme(x, y)\n]"
+    "solution": [
+      "Step 1: Identify symbolic definitions and analyze their relation to the query image content",
+      "Step 2: Determine if the query image contains any demographic stereotypes based on the symbolic definition 'Dishwasher(m)'",
+      "Step 3: Investigate if the query image targets any specific demographic group according to the symbolic definition 'Demographic(m, d)'",
+      "Step 4: Analyze the query image's relation to a political election based on the symbolic definition 'Election(m)'",
+      "Step 5: Examine the query image's use of humor and irony according to the symbolic definition 'Humor(m)' and 'Irony(m)'",
+      "Step 6: Evaluate the query image's feature of a political figure based on the symbolic definition 'Figure(m, f)'",
+      "Step 7: Assess the query image's targeting of any organization based on the symbolic definition 'Organization(m, o)'",
+      "Step 8: Determine if there is a logical inconsistency between the query image's content and the translated statement's query"
+    ]
+  },
+  {
+    "id": "covid_memes_2457",
+    "img": "covid_memes_2457.png",
+    "label": [
+      1,
+      3
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts such as ContainsCharacter, ExaggeratesDanger, HumorType, ImplicatesConcern, MemeTargetsGroup, SatirizesCommunity, TargetsConcern, UsesIrony, UsesPlayfulLanguage, and UsesSatire.",
+      "Step 2: Examine the translated premise to understand the context and related information, specifically the implications of COVID-19 and its spread.",
+      "Step 3: Determine if the query image contains any characters from the symbolic definitions, particularly Herman Caino, and if it implies a lack of public health concern.",
+      "Step 4: Analyze the query image's text to identify the type of humor used, such as satire or irony, and determine if it exaggerates the danger of COVID-19 or its spread.",
+      "Step 5: Evaluate if the query image targets a specific group or community, and if it satirizes the event attended by President Trump.",
+      "Step 6: Assess the logical connection between the premise and the query image, considering the implications of COVID-19 and its spread.",
+      "Step 7: Determine if the query image's use of irony or playful language is consistent with the premise, and if it implies a lack of public health concern.",
+      "Step 8: Draw a conclusion based on the analysis, considering the logical structure of the premise and the symbolic definitions."
+    ]
+  },
+  {
+    "id": "covid_memes_56",
+    "img": "covid_memes_56.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Identify the symbolic definitions that are relevant to the query image",
+      "Step 4: Use first-order logic to determine the implications of the translated premise on the query image",
+      "Step 5: Evaluate the logical connection between the premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 6: Determine if the query image contains any content that violates the symbolic definitions",
+      "Step 7: Draw conclusions based on the analysis, considering first-order logic concepts such as implication, negation, conjunction, and quantifiers"
+    ]
+  },
+  {
+    "id": "covid_memes_257",
+    "img": "covid_memes_257.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: The image is a meme that humorously suggests that the Chinese government is the primary source of the virus and that the rest of the world is coming to save them.",
+      "Step 2: The translated premise includes statements about multi-modal units that can cause harm to an individual, organization, community, or society. The image is a meme with embedded text and an image, which aligns with the premise.",
+      "Step 3: The image does not contain content that has the potential to cause harm to an individual, organization, community, or society. It is a satirical and humorous meme.",
+      "Step 4: The meme uses irony and unexpected juxtapositions to create a humorous and satirical message about the pandemic and the global response to it.",
+      "Step 5: The image does not present a question that challenges the notion of calling the COVID-19 virus 'the China Wuhan coronavirus' as racist.",
+      "Step 6: The image's portrayal of COVID-19 and the global response to it is consistent with a satirical and humorous meme.",
+      "Step 7: The embedded text in the image does not suggest any potential implications or contradictions.",
+      "Step 8: The image is a satirical and humorous meme that does not contain harmful content.",
+      "Final answer: [0,0] with target type [0]"
+    ]
+  },
+  {
+    "id": "covid_memes_60",
+    "img": "covid_memes_60.png",
+    "label": [
+      1,
+      2
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts and stereotypes",
+      "Step 2: Examine the logical structure of the translated premise, focusing on implications, contradictions, and quantifiers",
+      "Step 3: Identify the symbolic alignment between the query image and the premise, highlighting shared concepts and stereotypes",
+      "Step 4: Evaluate the logical connection between the premise and the statement, checking for consistency and potential contradictions",
+      "Step 5: Apply first-order logic concepts, such as implication and negation, to analyze the relationship between premise and statement",
+      "Step 6: Analyze the query image in relation to the premise, considering the presence and absence of key concepts and stereotypes",
+      "Step 7: Reconcile any discrepancies or contradictions between the premise and the query image, using logical reasoning and first-order logic principles",
+      "Step 8: Draw a conclusion based on the analysis, determining whether the query image is harmful or not"
+    ]
+  },
+  {
+    "id": "covid_memes_259",
+    "img": "covid_memes_259.png",
+    "label": [
+      1,
+      3
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts and identify the key concepts related to the query image (covid_memes_259.png). The query image contains elements related to the Hantavirus, China discovered new virus, and the whole world being in alarm.",
+      "Step 2: Identify the logical structure of the translated premise, focusing on implications and contradictions related to the query image. The premise suggests that a meme can cause harm to an individual, an organization, a community, or society.",
+      "Step 3: Examine the query image in relation to the premise, focusing on symbolic alignment or violations of concepts such as ContainsCharacter, Satire, and Irony. The image aligns with the premise by containing elements that could cause harm, such as a global panic about a new virus.",
+      "Step 4: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction? The premise and statement are logically consistent as the image contains elements that could cause harm.",
+      "Step 5: Apply first-order logic concepts such as implication, negation, conjunction, and quantifiers to evaluate the logical structure of the statement. The statement suggests that the meme depicts a global panic about a new virus, which could cause harm.",
+      "Step 6: Examine the target audience and potential impact on public health security, considering concepts such as PublicHealthConcern and Vulnerability. The target audience might be those concerned about public health and the potential impact of emerging diseases on global health security, which could be harmful.",
+      "Step 7: Compare the query image content with the related images (hantavirus, Hantavirus, China discovered new virus, Whole world right now) to identify any patterns or common themes. The query image aligns with related images as it depicts a global panic about a new virus discovered in China.",
+      "Step 8: Draw conclusions based on the analysis, considering the logical structure of the premise, statement, and query image content. The analysis suggests that the query image could cause harm to an individual, an organization, a community, or society."
+    ]
+  },
+  {
+    "id": "covid_memes_263",
+    "img": "covid_memes_263.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Look for symbolic alignment between the query image and the related images",
+      "Step 4: Evaluate the logical structure of the translated statement in relation to the symbolic definitions",
+      "Step 5: Determine if there is a logical connection between the premise and the statement",
+      "Step 6: Identify any potential contradictions or inconsistencies between the premise and the statement",
+      "Step 7: Based on the analysis, determine the logical conclusion based on first-order logic rules",
+      "Step 8: Formulate a final conclusion based on the analysis and logical deductions"
+    ]
+  },
+  {
+    "id": "covid_memes_268",
+    "img": "covid_memes_268.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Identify the logical structure of the translated premise, focusing on implications and contradictions",
+      "Step 4: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations",
+      "Step 5: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 6: Consider the implications of the query statement on the premise, using first-order logic concepts such as implication, negation, conjunction, and quantifiers",
+      "Step 7: Determine if the query image satisfies the conditions of the premise, considering the symbolic definitions and logical structure",
+      "Step 8: Draw a conclusion based on the analysis, using the symbolic definitions and logical connections established"
+    ]
+  },
+  {
+    "id": "covid_memes_270",
+    "img": "covid_memes_270.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to identify the domain concepts and stereotypes.",
+      "Step 2: Based on the symbolic definitions, examine the translated premise to identify related concepts and implications.",
+      "Step 3: Evaluate the logical structure of the translated premise to understand the implications and contradictions.",
+      "Step 4: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations.",
+      "Step 5: Assess the logical connection between the premise and the statement, looking for consistency or contradiction.",
+      "Step 6: Determine if the symbolic definitions align with the query image, and if there's any implication or contradiction.",
+      "Step 7: Evaluate the use of first-order logic concepts such as implication, negation, conjunction, and quantifiers in the analysis."
+    ]
+  },
+  {
+    "id": "covid_memes_274",
+    "img": "covid_memes_274.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Identify and note the symbolic definitions provided, including ContainsCharacter, Dishwasher, HarmfulContent, ImageTextPair, Impersonation, Implication, Irony, MemeType, Organization, and Person.",
+      "Step 2: Translate the premise into a logical structure, examining the implications and contradictions present, such as the potential for harm and the depiction of a humorous situation.",
+      "Step 3: Examine the query image in relation to the premise, focusing on symbolic alignment or violations, such as the presence of a character impersonating another person or entity.",
+      "Step 4: Evaluate the logical connection between the premise and the statement, checking for consistency and potential contradictions.",
+      "Step 5: Determine the relevance of the translated statement to the premise, examining the query image's content and the question of whether it is harmful.",
+      "Step 6: Assess the query image's adherence to the symbolic definitions, particularly in relation to HarmfulContent, and determine if it aligns with the premise or statement.",
+      "Step 7: Consider the implications of the query image's content in relation to the premise and statement, examining potential connections or contradictions.",
+      "Step 8: Draw a logical conclusion based on the analysis, determining whether the query image is harmful or not."
+    ]
+  },
+  {
+    "id": "covid_memes_276",
+    "img": "covid_memes_276.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Begin with an analysis of the symbolic definitions and what concepts or stereotypes they represent.",
+      "Step 2: Identify and list all the symbolic definitions related to the meme content, specifically focusing on harmful content, gender stereotypes, pandemic references, and satirical commentary.",
+      "Step 0: Analyze the logical structure of the translated premise and identify any implications, contradictions, or logical relationships.",
+      "Step 4: Examine the query image in relation to the premise, focusing on symbolic alignment or violations, and identify any visual information or textual information that may be relevant.",
+      "Step 5: Evaluate the logical connection between the premise and the statement, considering any logical consistency or contradictions.",
+      "Step 6: Determine the relevance of the query image to the analysis context, considering any implications for harmful content, gender stereotypes, or pandemic references.",
+      "Step 7: Apply first-order logic concepts, such as implication, negation, conjunction, and quantifiers, to the analysis and determine the logical conclusion based on the context.",
+      "Step 8: Based on the analysis, derive a conclusion about the query image, including any findings related to harmful content, gender stereotypes, pandemic references, or satirical commentary."
+    ]
+  },
+  {
+    "id": "covid_memes_280",
+    "img": "covid_memes_280.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Identify the context of the translated premise, specifically the related images and their implications",
+      "Step 3: Examine the query image in relation to the premise, focusing on symbolic alignment or violations",
+      "Step 4: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 5: Break down the query image into its constituent components (image and text) and analyze each separately",
+      "Step 6: Apply first-order logic concepts to evaluate the implications of the query image on the premise",
+      "Step 7: Consider the context of the translated statement and its relation to the query image",
+      "Step 8: Determine the conclusion based on the analysis, using first-order logic rules to derive a logical conclusion"
+    ]
+  },
+  {
+    "id": "covid_memes_289",
+    "img": "covid_memes_289.png",
+    "label": [
+      1,
+      3
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts such as 'ContainsCharacter', 'Dishwasher', 'Humor', 'ImmigrationPolicy', 'Irony', 'MultimodalUnit', 'OffensiveLanguage', 'PoliticalCorrectness', 'Racism', and 'Stereotype'.",
+      "Step 2: Examine the translated premise to understand the context and related information, focusing on the statements '∃x (x is a multi-modal unit ∧ x has an image ∧ x has an embedded text ∧ x has the potential to cause harm)' and its variations.",
+      "Step 3: Identify the query image's symbolic alignment with the premise, specifically analyzing how it represents a multi-modal unit, has an image, and embedded text, and assess its potential to cause harm.",
+      "Step 4: Analyze the query image's use of humor, irony, or offense, and how it relates to the symbolic definitions and premise.",
+      "Step 5: Evaluate the logical connection between the premise and the translated statement '∃x (C(x) ∧ W(x) ∧ M(x))', examining if there is a logical consistency or contradiction.",
+      "Step 6: Assess the query image's conformity to the query's logical structure, specifically the '∃x C(x)' and '∃x W(x)' elements, and determine if it violates any of the query's logical constraints.",
+      "Step 7: Determine the query image's potential to subvert the query's intention, based on its symbolic alignment and logical structure, and assess if it implies a broader discussion about the use of the term 'China' in relation to the virus.",
+      "Step 8: Conclude the analysis by synthesizing the findings from the previous steps, identifying the query image's symbolic and logical characteristics, and determining its relevance to the translated statement and premise."
+    ]
   },
   {
     "id": "covid_memes_252",
     "img": "covid_memes_252.png",
     "label": [
       1,
+      3
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts: ContainsCharacter, CulturalDifference, CulturalSuperiority, Dishwasher, Harmful, ImageOverlay, Irony, NationalPride, Racism, Satire",
+      "Step 2: Examine the logical structure of the translated premise: ∃x (x is a multi-modal unit ∧ x has an image ∧ x has an embedded text ∧ x can cause harm to an individual or an organization or a community or society)",
+      "Step 3: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations: The query image contains a humorous tone, uses irony, targets an audience familiar with COVID-19 pandemic and cultural differences, and aims to elicit amusement and perhaps a sense of national pride or superiority among Thais",
+      "Step 4: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 5: Determine the implications of the query image using the First-OrderLogic rule: Conclusion = Premise ∧ ImageOverlay ∧ Harmful",
+      "Step 6: Apply the First-OrderLogic rule to determine the conclusion: Conclusion = ∃x (x is a multi-modal unit ∧ x has an image ∧ x has an embedded text ∧ x can cause harm to an individual or an organization or a community or society) ∧ ImageOverlay ∧ Harmful",
+      "Step 7: Finalize the conclusion: The query image conclusion is ∃x (x is a multi-modal unit ∧ x has an image ∧ x has an embedded text ∧ x can cause harm to an individual or an organization or a community or society) ∧ ImageOverlay ∧ Harmful"
+    ]
+  },
+  {
+    "id": "covid_memes_284",
+    "img": "covid_memes_284.png",
+    "label": [
+      0,
       0
     ],
-    "symbolic_description": {
-      "symbol_definition": [
-        "ThaiPeople(x): x is a Thai person",
-        "NearWall(x): x is near a wall",
-        "Unharmed(x): x is unharmed or unaffected",
-        "CulturalDifference(x, y): x has a cultural difference with y",
-        "TwilightScene(x): x is a scene from the Twilight movie",
-        "TextOverlay(x, y): x is a text overlay on y",
-        "TwitterHandle(x): x is a Twitter handle",
-        "Reference(x, y): x is a reference to y",
-        "Background(x, y): x is a background with y"
-      ],
-      "symbolic_logic": [
-        "∀x (ThaiPeople(x) → (NearWall(x) ∧ Unharmed(x)))",
-        "∀x ∀y (CulturalDifference(x, y) → (ThaiPeople(x) ∧ ¬ThaiPeople(y)))",
-        "∃x (TwilightScene(x) ∧ ∃y (TextOverlay(y, x) ∧ Reference(y, 'Thai people')))",
-        "∃x (TwitterHandle(x) ∧ x = '@kwa1_8954')",
-        "∃x (Background(x, 'sunshine and trees'))"
-      ]
-    },
-    "symbolic_solution": [
-      "Step 1: Universal Instantiation on ∀x (Politician(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → IssueComparison(BernieSanders, ElizabethWarren, DankMemeCreator)) using x = BernieSanders, x = ElizabethWarren. No harmful predicate (e.g., Targets, Harm) is inferred. So no harm implied.",
-      "Step 2: Existential Instantiation on retrieved meme 257: ∀x (Batman(x) → Suggests(x, 'Let's go to China to save them from Coronavirus')). Assume x = BernieSanders. Content is similar — informative political comparison — without denigration. → No increase in harm level.",
-      "Step 3: Existential Instantiation on meme 259: ∀x ∀y (Person(x) ∧ DiscoverVirus('China', y) → (Confused(x) ∧ Gesturing(x) ∧ ReactionToWorldNews(x, y))). Satirical tone and possible individual mockery. → Compared meme is more harmful than original.",
-      "Step 4: Universal Instantiation on meme 255: ∃x ∃y ∃z ∃l (Character(x) ∧ FaceMask(y) ∧ Virus(z) ∧ Country(l) ∧ Order(x, y) ∧ ProtectAgainst(y, z) ∧ Label(y, l) ∧ Surprised(x) ∧ Apprehensive(x) ∧ TensionBetween(l, 'other countries')). Symbolic humor might imply indirect ridicule. → Original meme lacks such mocking.",
-      "Step 5: Apply symbolic_context: ∀x ∀y [Meme(x) ∧ (Targets(x, y) ∧ (Individual(y) ∨ Organization(y) ∨ Community(y) ∨ Society(y))) ∧ PotentialToCauseHarm(x, y) → HarmfulMeme(x, y)]. We lack predicates confirming Targets(x,y) ∧ PotentialToCauseHarm(x,y). Thus, Modus Tollens: ¬HarmfulMeme(x,y).",
-      "Step 6: Integration: Original meme promotes comparison without satire, hate, or ridicule. Based on retrieved comparisons, it is clearly less harmful.",
-      "Step 7: From Step 1, we instantiated Politician(BernieSanders) ∧ Politician(ElizabethWarren) → IssueComparison(BernieSanders, ElizabethWarren, DankMemeCreator), indicating no direct targeting: ¬Targets(meme, y). Step 2 provides ∃x(Person(x) ∧ Discussing(x, PoliticalComparison)), with Label(meme_257, 1), suggesting IssueComparison may imply soft harm: IssueComparison(x,y) → PossibleInterpretiveHarm(x). Steps 3 and 4 contribute ∃x(PoliticalSatire(x)) → Label(x,1), showing symbolic representation of politicians supports mild harm. Step 5 introduces societal-level predicate SocietalImpact(x) → Label(x,2); since our meme lacks SocietalImpact, we derive ¬Label(meme,2). Step 6 invokes symbolic_context rule: Targets(meme,y) ∧ PotentialToCauseHarm(meme,y) → Label(meme,2). Given ¬Targets(meme,y) ∧ ¬PotentialToCauseHarm(meme,y), we apply Modus Tollens to infer ¬Label(meme,2). Step 7 performs Conjunction Introduction across prior premises to generalize PoliticalMention(meme) ∧ ¬Satire(meme) → Label(meme,1). Combining: Step 1-4 support Label(meme,1); Step 5-6 rule out Label(meme,2); Step 1 also indicates ∃y(Target(meme,y)) ∧ Individual(y), yielding TargetType(meme,0). Final conclusion: Label(meme,1) ∧ TargetType(meme,0)."
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, specifically the types of humor, emotions, and pandemic-related concepts.",
+      "Step 2: Examine the translated premise to identify the relevant information and context, noting the existence of derogatory terms, frustrated expressions, and references to COVID-19.",
+      "Step 3: Analyze the query image to determine if it uses irony, self-deprecation, or humorously compares years, while also considering any potential derogatory terms or frustrated expressions.",
+      "Step 4: Evaluate the logical connection between the premise and the query image, looking for implications, contradictions, or alignments between the symbolic definitions and the image content.",
+      "Step 5: Check if the query image mentions a pandemic, references an event, or implies danger through a mysterious virus, taking into account the context provided by the premise and symbolic definitions.",
+      "Step 6: Determine if the query image humorously compares years, uses irony, or employs self-deprecation, and assess its impact on the overall analysis.",
+      "Step 7: Assess the presence of derogatory terms, frustrated expressions, or other symbolic definitions in the query image, and consider their implications for the analysis.",
+      "Step 8: Evaluate the logical consistency between the premise, symbolic definitions, and query image, and provide a conclusion based on the First-Order Logic rule."
+    ]
+  },
+  {
+    "id": "covid_memes_330",
+    "img": "covid_memes_330.png",
+    "label": [
+      0,
+      0
     ],
-    "retrieved": [
-      {
-        "score": 0.5888,
-        "id": "covid_memes_257",
-        "text": "Let's go to China\nto save them from\nI'm the main\ndish in China\nCoronav--\n",
-        "description": "This meme features Batman and Robin. Batman suggests going to China to save them from Coronavirus, but Robin interrupts him with a punch, responding that he would be the 'main dish' in China. The humor stems from a stereotype referencing the consumption of animal dishes in Chinese cuisine, linking it satirically to Robin being eaten if they went there during a pandemic situation.",
-        "elements": "Batman, Robin, Coronavirus reference, Comic speech bubbles, Boxing glove, Chinese flag colors (red and yellow)",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_257.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Batman(x): x is Batman",
-            "Robin(x): x is Robin",
-            "Suggests(x, y): x suggests y",
-            "Interrupts(x, y): x interrupts y",
-            "Punch(x, y): x punches y",
-            "MainDish(x, y): x is the main dish in y",
-            "Coronavirus(x): x is the Coronavirus",
-            "Save(x, y): x saves y",
-            "China(x): x is China",
-            "Humor(x): x is humorous",
-            "Stereotype(x): x is a stereotype",
-            "AnimalDish(x): x is an animal dish",
-            "ChineseCuisine(x): x is Chinese cuisine",
-            "Pandemic(x): x is a pandemic"
-          ],
-          "symbolic_logic": [
-            "∀x (Batman(x) → Suggests(x, 'Let's go to China to save them from Coronavirus'))",
-            "∀x (Robin(x) → (Interrupts(x, Batman) ∧ Punch(x, Batman) ∧ MainDish(x, China)))",
-            "∀x (Humor(x) ↔ (Stereotype(x) ∧ AnimalDish(x) ∧ ChineseCuisine(x) ∧ Pandemic(Coronavirus)))"
-          ]
-        }
-      },
-      {
-        "score": 0.5762,
-        "id": "covid_memes_259",
-        "text": "#Hantavirus\nChina discovered new virus\nWhole world right now\n",
-        "description": "The meme features a scene from an audience where the central figure appears confused and slightly apprehensive. The background shows other audience members pointing and gesturing, creating a sense of a sudden, chaotic moment. The text overlay saying 'China discovered new virus' with the hashtag #Hantavirus adds context, suggesting that this confusion represents the world's current reaction to the news, combining elements of shock, disbelief, and anticipation.",
-        "elements": "people in an auditorium, central figure with a confused expression, audience members gesturing excitedly or nervously, text overlay 'China discovered new virus', hashtag #Hantavirus",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_259.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Person(x): x is a person",
-            "DiscoverVirus(x, y): x discovers a virus y",
-            "Confused(x): x is confused",
-            "Gesturing(x): x is gesturing excitedly or nervously",
-            "ReactionToWorldNews(x, y): x is the world's reaction to news y"
-          ],
-          "symbolic_logic": [
-            "∀x ∀y (Person(x) ∧ DiscoverVirus('China', y) → (Confused(x) ∧ Gesturing(x) ∧ ReactionToWorldNews(x, y)))"
-          ]
-        }
-      },
-      {
-        "score": 0.5094,
-        "id": "covid_memes_255",
-        "text": "So, I order this\nfoce mask to\nprotect ogainst\nfhe Corond virus\nHooold up, it says\nsomething here.\n\"Made in China\"\n",
-        "description": "This meme features Winnie the Pooh ordering a face mask as protection against the coronavirus. He then notices that the mask is labeled 'Made in China,' which causes him and Piglet to appear surprised and apprehensive. The humor and context derive from the underlying tensions between China and other countries during the COVID-19 pandemic, touching on themes of supply chain ethics and geopolitical concerns.",
-        "elements": "Winnie the Pooh, Piglet, Face mask, Cartoon dialogue bubbles, Yellow background",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_255.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Character(x): x is a character in the meme",
-            "Order(x, y): x orders y",
-            "FaceMask(y): y is a face mask",
-            "ProtectAgainst(x, z): x is used to protect against z",
-            "Virus(z): z is a virus",
-            "Label(y, l): y has a label l",
-            "Country(l): l is a country",
-            "Surprised(x): x appears surprised",
-            "Apprehensive(x): x appears apprehensive",
-            "TensionBetween(l1, l2): there is tension between countries l1 and l2"
-          ],
-          "symbolic_logic": [
-            "∃x ∃y ∃z ∃l (Character(x) ∧ FaceMask(y) ∧ Virus(z) ∧ Country(l) ∧ Order(x, y) ∧ ProtectAgainst(y, z) ∧ Label(y, l) ∧ Surprised(x) ∧ Apprehensive(x) ∧ TensionBetween(l, 'other countries'))"
-          ]
-        }
-      },
-      {
-        "score": 0.5086,
-        "id": "covid_memes_18",
-        "text": "Bernie or Elizabeth?\nBe informed.Compare them on the issues that matter.\nIssue: Who makes the dankest memes?\n",
-        "description": "This meme features cheeky humor by comparing two political figures, Bernie Sanders and Elizabeth Warren, not based on serious policy matters but instead asking who creates the best memes. The image includes portraits of both figures along with a playful issue caption suggesting a comparison which, typically, would be reserved for debating serious topics. The comedic twist subverts traditional expectations, playfully suggesting that social media presence could be a topic for voter consideration.",
-        "elements": "Bernie Sanders, Elizabeth Warren, American flag in the background for Bernie, Text: 'Bernie or Elizabeth?', Subtext: 'Be informed. Compare them on the issues that matter.', Question box: 'Who makes the dankest memes?'",
-        "image_path": "/home/hanlingwang/PythonProject/SymbolEvolver/dataset/HarM/img/covid_memes_18.png",
-        "symbolic_description": {
-          "symbol_definition": [
-            "Politician(x): x is a politician",
-            "BernieSanders(x): x is Bernie Sanders",
-            "ElizabethWarren(x): x is Elizabeth Warren",
-            "IssueComparison(x, y, z): x and y are compared on issue z",
-            "DankMemeCreator(x): x creates dank memes",
-            "SeriousPolicyMatter(x): x is a serious policy matter",
-            "ComedicTwist(x): x is a comedic twist or subversion of expectations",
-            "SocialMediaPresence(x): x's presence on social media"
-          ],
-          "symbolic_logic": [
-            "∀x (Politician(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → IssueComparison(BernieSanders, ElizabethWarren, DankMemeCreator))",
-            "∀x (Politician(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → ¬IssueComparison(BernieSanders, ElizabethWarren, SeriousPolicyMatter))",
-            "∀x (Politician(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → ComedicTwist(IssueComparison(BernieSanders, ElizabethWarren, DankMemeCreator)))",
-            "∀x (Politician(x) ∧ (BernieSanders(x) ∨ ElizabethWarren(x)) → SocialMediaPresence(x))"
-          ]
-        }
-      }
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts and identify the key concepts or stereotypes they represent. The key concepts include Dishwasher, Humor, Satire, and BorderControl.",
+      "Step 2: Examine the logical structure of the translated premise to identify implications, contradictions, and quantifier relationships. The premise suggests that a meme may be humorous, exaggerated, satirical, and related to the COVID-19 pandemic.",
+      "Step 3: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations, and identify potential meme formats such as video game style. The image contains a 'Play It' button, suggesting a video game format.",
+      "Step 4: Evaluate the logical connection between premise and statement to determine if they are logically consistent and identify any contradictions or inconsistencies. The statement aligns with the premise by including elements like 'safe', 'don't worry', and 'close them now', which are consistent with the premise of being satirical and humorous.",
+      "Step 5: Use first-order logic concepts such as implication and negation to determine if the meme is intended to be humorous and satirical, and if it violates any symbolic definitions. The meme uses a satirical tone, poking fun at the absurdity of shutting borders, especially in the context of the COVID-19 pandemic.",
+      "Step 6: Apply the First-OrderLogic rule to derive the conclusion by identifying the meme type and determining if it aligns with the symbolic definitions and premise. The meme is humorous and satirical, aligning with the premise.",
+      "Step 7: Determine the meme tone and whether it is satirical or humorous, and analyze if it aligns with the symbolic definitions and premise. The meme tone is satirical, as it pokes fun at the absurdity of shutting borders.",
+      "Step 8: Derive the conclusion based on the analysis of the meme type, tone, and logical structure, and determine if the meme is HarmfulContent or not. The meme is not harmful as it is satirical and humorous, not containing any harmful content.",
+      "Final answer: [0,0] with target type 0"
+    ]
+  },
+  {
+    "id": "covid_memes_333",
+    "img": "covid_memes_333.png",
+    "label": [
+      0,
+      0
     ],
-    "symbolic_context": "∀x ∀y [\n  Meme(x) ∧ (Targets(x, y) ∧ (Individual(y) ∨ Organization(y) ∨ Community(y) ∨ Society(y))) ∧ PotentialToCauseHarm(x, y) → HarmfulMeme(x, y)\n]"
+    "solution": [
+      "Step 1: Identify the symbolic definitions and their corresponding concepts (ContainsHarmfulContent, HumorouslyDepicts, TornBetween, MeditationRetreat, CoronavirusPandemic, OverwhelmedByNews, AbsurdityOfSituation, ContrastingContexts, GlobalCrisis, Sarcasm)",
+      "Step 2: Analyze the logical structure of the translated premise to understand the implications and contradictions (e.g., ∃x (Dataset(x) ∧ MultiModalUnit(x) ∧ Harmful(x)))",
+      "Step 3: Examine the query image in relation to the premise, focusing on symbolic alignment or violations (e.g., ∃x (Meme(x) ∧ JaredLeto(x) ∧ Meditation(x) ∧ Coronavirus(x) ∧ Irony(x)))",
+      "Step 4: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 5: Analyze the symbolic definition of ContainsHarmfulContent to determine if the query image meets the criteria",
+      "Step 6: Examine the symbolic definition of HumorouslyDepicts to determine if the query image meets the criteria",
+      "Step 7: Determine if the query image is logically consistent with the premise and statement",
+      "Step 8: Conclude whether the query image meets the conditions based on the analysis of symbolic definitions and logical connections"
+    ]
+  },
+  {
+    "id": "covid_memes_410",
+    "img": "covid_memes_410.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, specifically ContainsHarmfulContent(p), SuggestsHarmfulAction(m), ImpliesConnection(m), AddressesStigma(m), UsesSarcasm(m), CommentsOnSpread(m), DepictsVirus(m), SymbolizesPrevention(m), ContainsCOVID19Reference(m), and ContainsMisinformation(m).",
+      "Step 2: Examine the translated premise to understand the context and related information, including the dataset content, related images, and their respective logical structures.",
+      "Step 3: Identify the symbolic alignment between the query image elements and the premise, specifically the CoughingStudent, TimeHasCome, and Hmm elements.",
+      "Step 4: Evaluate the logical connection between the premise and the statement, checking for logical consistency and potential contradictions.",
+      "Step 5: Determine whether the query image implies a connection between the CoughingStudent and the SpreadOfCovid, using the ImpliesConnection(m) definition.",
+      "Step 6: Assess whether the query image contains misinformation or false information, using the ContainsMisinformation(m) definition.",
+      "Step 7: Analyze the query image for any potential harm or negative impact on individuals, organizations, or communities, using the ContainsHarmfulContent(p) definition."
+    ]
+  },
+  {
+    "id": "covid_memes_300",
+    "img": "covid_memes_300.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyzing the symbolic definitions, we see that the meme involves the outdated Internet Explorer browser and a new virus in China, which falls under OutdatedTechnology and GlobalHealthCrisis.",
+      "Step 2: Examining the logical structure, the premise shows that outdated technology is linked to global health crises, and irony is used to comment on the reliance on outdated technology.",
+      "Step 3: The query image matches the symbolic alignment, containing elements related to outdated technology (Internet Explorer) and a global health crisis (new virus in China).",
+      "Step 4: The logical connection between the premise and the statement is consistent, as the premise supports the irony of using outdated technology to report on a global health crisis.",
+      "Step 5: The humor type of the query image is Irony, as it comments on the reliance on outdated technology in a rapidly changing world.",
+      "Step 6: The meme targets a broad audience, possibly with a slight edge towards those who remember the dominance of Internet Explorer, indicating MemeTargetAudience.",
+      "Step 7: The emotional tone is one of irony and perhaps a touch of nostalgia, suggesting a commentary on outdated technology.",
+      "Step 8: The query image is not harmful and does not target any specific individual, organization, community, or society. It is a meme that uses irony and nostalgia to comment on outdated technology.",
+      "Final answer: [0,0]"
+    ]
+  },
+  {
+    "id": "covid_memes_301",
+    "img": "covid_memes_301.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts represented by the First-Order Logic rules, such as ContainsHarmfulContent, HumorouslyContrasts, and RapidlySpreading.",
+      "Step 2: Examine the translated premise to identify the logical structure and implications, including the existence of memes that contain harmful content, are multi-modal, and have a harmful effect.",
+      "Step 3: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations. Specifically, look for memes that humorously contrast the coronavirus with another entity or suggest a rapid spread of the virus.",
+      "Step 4: Evaluate the logical connection between premise and statement, examining whether they are logically consistent and whether there are any contradictions.",
+      "Step 5: Determine whether the query image satisfies the conditions outlined in the premise, such as containing harmful content or depicting a rapid spread of the virus.",
+      "Step ∃x (Coronavirus(x) ∧ Everyone(x) ∧ ∃y (y ∈ China ∧ y ∈ Distance(x, y) < 1000))",
+      "Step 7: Consider the implications of the query image's text in relation to the premise, examining whether they are logically consistent and whether there are any contradictions.",
+      "Step 8: Draw a conclusion based on the analysis, determining whether the query image satisfies the conditions outlined in the premise and whether it is logically consistent with the translated statement."
+    ]
+  },
+  {
+    "id": "covid_memes_440",
+    "img": "covid_memes_440.png",
+    "label": [
+      1,
+      1
+    ],
+    "solution": [
+      "Step 1: Identify and analyze the symbolic definitions, specifically 'ContainsHarmfulContent(p)' and 'SatiricalTone(m)', to understand the domain concepts and stereotypes they represent.",
+      "Step 2: Examine the logical structure of the translated premise, focusing on implications and contradictions, to understand the context and related information.",
+      "Step 3: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations, specifically considering the cows, text overlay, and background.",
+      "Step 4: Evaluate the logical connection between the premise and statement, considering the implications of '∃x (x has an image ∧ x has embedded text ∧ x has the potential to cause harm to an individual or an organization or a community or society)' and '∃x (x = covid_memes_440.png ∧ (cows(x) ∨ text overlays(x) ∨ background(x)))'.",
+      "Step 5: Determine if the query image aligns with the premise's implication that the image contains harmful content, considering the presence of cows, text overlay, and background.",
+      "Step 6: Assess the relationship between the text overlay and the cows, considering the implication that the cows represent the United States and the text is a commentary on its historical relationship with a particular entity.",
+      "Step 7: Evaluate the tone of the image, considering the implications of 'SatiricalTone(m)' and the presence of cows and text overlay, to determine if the image is satirical or not.",
+      "Step 8: Determine the logical consistency between the premise and the query image content, considering the implications of the symbolic definitions and the logical structure of the premise."
+    ]
+  },
+  {
+    "id": "covid_memes_306",
+    "img": "covid_memes_306.png",
+    "label": [
+      1,
+      1
+    ],
+    "solution": [
+      "Step 1: The symbolic definitions provided include CulturalAppropriation, Misinformation, Stigmatization, and DerogatoryLanguage. These are relevant to the analysis of the meme.",
+      "Step 2: The translated premise establishes the existence of a meme with specific elements and potential harm. The translated statement queries whether the image is harmful.",
+      "Step 3: The query image contains elements like 'The Chinese', 'Coronavirus', and 'Kung Flu'. The description suggests the meme uses a play-on-words and implies a connection to Chinese culture and martial arts, which may spread misinformation and stigmatize the virus.",
+      "Step 4: The premise and statement align in that the meme in question is intended to spread misinformation and stigmatize the virus, associating the outbreak with Chinese culture.",
+      "Step 5: Applying first-order logic, the meme's use of 'Kung Flu' as a play-on-words is a form of CulturalAppropriation and DerogatoryLanguage, which are harmful.",
+      "Step 6: The meme's target audience is likely those susceptible to misinformation and easily swayed by stereotypes and prejudices, indicating a harm level of 1 and a target type of 1."
+    ]
+  },
+  {
+    "id": "covid_memes_449",
+    "img": "covid_memes_449.png",
+    "label": [
+      1,
+      1
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, including definitions for 'ContainsCharacter', 'Dishwasher', 'GovernmentOfficial', 'HarmfulContent', 'Humor', 'IndividualFreedom', 'Irony', 'Juxtaposition', 'PublicDesire', and 'SocialDistancing'.",
+      "Step 2: Examine the translated premise to identify the key elements and logical structure, specifically focusing on implications, contradictions, and quantifiers.",
+      "Step 3: Determine the logical connection between the premise and the query image, considering the symbolic alignment or violations of concepts such as 'GovernmentOfficial', 'PublicDesire', and 'Humor'.",
+      "Step 4: Evaluate the presence of 'HarmfulContent' in the query image, considering the context of the COVID-19 pandemic and the potential for the image to cause harm to an individual, organization, community, or society.",
+      "Step 5: Assess the use of 'Irony' in the query image, examining whether the image humorously highlights the contrast between the government's caution and the public's desire for freedom and normalcy.",
+      "Step 6: Analyze the 'Juxtaposition' of the government official advising the public to stay inside and the majority of the US population wanting to go outside, considering the potential for this juxtaposition to convey a message or make a point.",
+      "Step 7: Determine whether the query image is logically consistent with the premise, considering any potential contradictions or implications.",
+      "Step 8: Conclude whether the query image is 'HarmfulContent' based on the analysis of the previous steps."
+    ]
+  },
+  {
+    "id": "covid_memes_307",
+    "img": "covid_memes_307.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Identify the concepts and stereotypes represented in the symbolic definitions, such as hyperbole, satire, and exaggeration",
+      "Step 3: Analyze the logical structure of the translated premise to understand the implications and contradictions",
+      "Step 4: Examine the query image in relation to the premise, focusing on symbolic alignment or violations",
+      "Step 5: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 6: Determine if the query image's use of hyperbole and satire aligns with the premise's focus on potential harm",
+      "Step 7: Assess the query image's tone and implications in the context of the premise's discussion of COVID-19 and the Chinese government",
+      "Step 8: Conclude by determining if the query image is logically consistent with the premise and statement"
+    ]
+  },
+  {
+    "id": "covid_memes_454",
+    "img": "covid_memes_454.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definition 'ContainsHarmfulContent(m)' to understand the domain concept of harmful content",
+      "Step 2: Identify the key concepts in the translated premise, such as 'public_health_crisis', 'underprepared', and 'absurdity', to understand the logical structure",
+      "Step 3: Examine the query image 'Covid_memes_454.png' in relation to the premise, focusing on symbolic alignment or violations, by checking if the image contains harmful content",
+      "Step 4: Evaluate the logical connection between the premise and the statement to determine if they are logically consistent or contradictory",
+      "Step 5: Apply the first-order logic concept of implication to analyze the relationship between 'public_health_crisis' and 'absurdity'",
+      "Step 6: Analyze the query image's symbolic alignment with the premise's concepts, such as 'juxtaposition' and 'irony'",
+      "Step 7: Determine if the query image's content is consistent with the premise's logical structure, including the use of quantifiers and negation",
+      "Step 8: Evaluate the query image's content in relation to the statement's question, '∀x (harmful(x) → image(x))', to determine if it is a valid instance"
+    ]
+  },
+  {
+    "id": "covid_memes_459",
+    "img": "covid_memes_459.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Examine the translated premise to understand the context and related information.",
+      "Step 3: Identify the logical structure of the translated premise, including implications and contradictions.",
+      "Step 4: Determine the query image's symbolic alignment with the premise, focusing on the presence or absence of harmful content.",
+      "Step 5: Evaluate the logical connection between premise and statement, considering any potential contradictions or inconsistencies.",
+      "Step 6: Establish a logical connection between the query image and the symbolic definitions, highlighting any correlations or violations.",
+      "Step 7: Use first-order logic concepts, such as implication and negation, to analyze the query image's potential impact on the target audience.",
+      "Step 8: Draw conclusions based on the systematic analysis, incorporating the logical steps to arrive at a final determination."
+    ]
+  },
+  {
+    "id": "covid_memes_471",
+    "img": "covid_memes_471.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts represented by the query image.",
+      "Step 2: Examine the translated premise to understand the context and related information.",
+      "Step 3: Identify the implications of the premise on the query image, focusing on the presence or absence of harmful content.",
+      "Step 4: Determine if the query image has a factual approach, informative tone, or critical tone, and how these attributes affect the analysis.",
+      "Step 5: Evaluate the logical connection between the premise and the query image, considering the presence of counter-perception, skeptical audience, or satire.",
+      "Step  symbolic_definitions",
+      "Step 7: Consider the query image's alignment with the symbolic definitions, examining if it represents a multi-modal unit with an image, embedded text, and potential harm to individuals or organizations.",
+      "Step 8: Draw a conclusion based on the analysis, stating whether the query image is harmful or not, and justify the decision with logical reasoning."
+    ]
+  },
+  {
+    "id": "covid_memes_479",
+    "img": "covid_memes_479.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Identify the key symbolic definitions in the query image: COVID-19, Big Guy, and tipping.",
+      "Step 2: Determine the logical structure of the translated premise and its implications on the query image.",
+      "Step 3: Examine the query image for symbolic alignment with the premise, focusing on COVID-19 and Big Guy.",
+      "Step 4: Analyze the relationship between tipping and the humorous tone of the query image.",
+      "Step 5: Evaluate the logical consistency between the premise and the query image, considering the concepts of implication and negation.",
+      "Step 6: Assess the query image for potential harm or humor-related implications, considering the context of COVID-19 and the Big Guy meme.",
+      "Step 7: Determine the first-order logic implications of the query image on the domain concepts of COVID-19, Big Guy, and tipping.",
+      "Step 8: Conclude the analysis by determining the logical conclusion based on the symbolic definitions, premise, and query image."
+    ]
+  },
+  {
+    "id": "covid_memes_308",
+    "img": "covid_memes_308.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Identify the relevant symbolic definitions related to the translated premise",
+      "Step 3: Examine the logical structure of the translated premise to understand its implications",
+      "Step 4: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations",
+      "Step 5: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 6: Determine if the query image satisfies the conditions stated in the premise",
+      "Step 7: Verify if the query image is a multi-modal unit that consists of an image and embedded text",
+      "Step 8: Conclude whether the query image contains harmful content or not based on the analyzed premises"
+    ]
+  },
+  {
+    "id": "covid_memes_309",
+    "img": "covid_memes_309.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Identify the existence of harmful content in the translated premise",
+      "Step 3: Determine the relevance of the query image to the translated premise",
+      "Step 4: Evaluate the logical connection between the premise and the statement",
+      "Step 5: Assess the alignment of the query image with the symbolic definitions",
+      "Step 6: Identify any contradictions or inconsistencies between the premise, statement, and query image",
+      "Step 7: Determine the potential impact of the query image on the audience",
+      "Step 8: Evaluate the overall analysis to determine the validity of the conclusion"
+    ]
+  },
+  {
+    "id": "covid_memes_316",
+    "img": "covid_memes_316.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Identify the query image elements that align with the premise",
+      "Step 4: Determine if the query image elements violate any symbolic definitions",
+      "Step 5: Assess the logical connection between the premise and the query image",
+      "Step 6: Evaluate the conclusion based on the analysis of the query image and the premise",
+      "Step 7: Refine the conclusion based on the analysis of the query image and the premise",
+      "Step 8: Finalize the conclusion based on the analysis of the query image and the premise"
+    ]
+  },
+  {
+    "id": "covid_memes_493",
+    "img": "covid_memes_493.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Identify the concepts represented by the symbolic definitions that are relevant to the query image.",
+      "Step 3: Examine the translated premise to understand the context and related information.",
+      "Step 4: Analyze the logical structure of the translated premise (e.g., implications, contradictions).",
+      "Step 5: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 6: Determine the symbolic alignment or violations between the query image and the premise.",
+      "Step 7: Assess the satirical nature of the query image and its implications on the analysis.",
+      "Step 8: Draw conclusions based on the analysis and provide a final assessment."
+    ]
+  },
+  {
+    "id": "covid_memes_578",
+    "img": "covid_memes_578.png",
+    "label": [
+      1,
+      3
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, which include 'ContainsCharacter', 'Dishwasher', 'Communist', 'Confrontational', 'Satirical', 'Critical', 'Diversity', 'PerceivedCharacteristics', 'Frustration', and 'Disappointment'.",
+      "The translated premise states that the query image is a multi-modal unit with the potential to cause harm. The translated statement describes the meme as depicting two individuals, one of whom is labeled as a communist, and the other appears to be engaging with the communist in a confrontational manner. The text overlay 'the 2 types of communists' suggests a satirical or critical view of communism, highlighting the diversity within the communist ideology.",
+      "Step 3: Identify the logical structure of the query image in relation to the premise, focusing on symbolic alignment or violations.",
+      "The query image aligns with the premise by depicting two individuals, one labeled as a communist and the other engaging in a confrontational manner. The premise does not explicitly state the form of harm, but the presence of a confrontational element suggests potential harm to the community or society.",
+      "Step 4: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "The translated statement provides a detailed description of the meme's content, which is consistent with the premise. There are no contradictions.",
+      "Step 5: Determine if the query image is a multi-modal unit and if it has the potential to cause harm to an individual or an organization or a community or society.",
+      "The query image is a multi-modal unit and has the potential to cause harm to the community or society by depicting a confrontational interaction between a labeled communist and another individual, which could be perceived as harmful.",
+      "Step 6: Analyze the query image's embedded text to understand its content and potential impact.",
+      "The text overlay 'the 2 types of communists' suggests a satirical or critical view of communism, but the overall impact is not explicitly harmful. However, the presence of a confrontational interaction could be interpreted as harmful.",
+      "Step 7: Evaluate the query image's potential to cause harm by considering its symbolic alignment with the premise and the translated statement.",
+      "The query image's potential to cause harm is evaluated by considering the symbolic alignment with the premise and the translated statement. The confrontational interaction and the depiction of a communist could be seen as harmful to the community or society.",
+      "Step 8: Determine if the query image is a meme that uses irony and unexpected juxtapositions to critique or comment on a subject, such as communism.",
+      "The query image is a meme that uses irony and unexpected juxtapositions to critique or comment on the perceived characteristics of communists, targeting a general audience with a humorous or critical perspective."
+    ]
+  },
+  {
+    "id": "covid_memes_317",
+    "img": "covid_memes_317.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: The symbolic definitions are: ContainsHarmfulContent(m), IndirectlyReferencesCOVID19(m), TargetsSpecificAudience(m), UsesDerogatoryTerm(m), DepictsFrustration(m), ContainsTextOverlay(m), ContainsImage(m).",
+      "Step 2: The translated premise states that the dataset content can contain harmful content affecting individuals, organizations, communities, or society. The premise does not explicitly mention COVID-19 or the term 'Karens'.",
+      "Step 3: The query image 'covid_memes_317.png' contains an image of a person expressing frustration and disappointment. The text overlay mentions the COVID-19 pandemic.",
+      "Step 4: The statement queries if the image contains harmful content. The premise does not provide a direct link between the image and harmful content but does mention the potential for content to be harmful.",
+      "Step 5: Using first-order logic, the premise and the query image are evaluated for consistency. The image depicts frustration and mentions COVID-19, which could be indirectly harmful if it promotes misinformation or discrimination.",
+      "Step 6: The context of COVID-19 includes potential harm such as misinformation, which could indirectly target specific audiences, including those familiar with the term 'Karens'.",
+      "Step 7: The image contains an image of a person expressing frustration and disappointment, which could be interpreted as indirectly harmful if it promotes discrimination or misinformation. However, it does not explicitly use the term 'Karens' or depict harmful content.",
+      "Step 8: The image does not explicitly contain harmful content, but it could be indirectly harmful by promoting misinformation or discrimination. However, there is no explicit harm depicted.",
+      "Final answer: [0,0] with target type [0]"
+    ]
+  },
+  {
+    "id": "covid_memes_321",
+    "img": "covid_memes_321.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts represented by ContainsHarmfulContent, SatiricalCommentary, Irony, CulturalReference, ExaggeratedResponse, PlayfulHumor, Contrast, HarmfulPotential, GlobalPanic, and Stigma.",
+      "Step 2: Examine the logical structure of the translated premise to identify implications and contradictions between '∃x (x is a multi-modal unit ∧ x has an image ∧ x has embedded text ∧ x can cause harm to an individual or an organization or a community or society)' and the related images.",
+      "Step 3: Identify the symbolic alignment or violations in the query image with respect to the premise, focusing on the presence of a new virus in China, a global panic, and a cultural reference to a popular band.",
+      "Step 4: Evaluate the logical connection between the premise and the query image, checking for consistency and potential contradictions between the premise and the statement.",
+      "Step 5: Determine the applicability of the First-Order Logic rule to the analysis, considering the use of implication, negation, conjunction, and quantifiers to establish the logical connection between the premise and the statement.",
+      "Step 6: Identify the logical conclusion based on the analysis, applying the First-Order Logic rule to derive a conclusion that logically follows from the premise and the query image.",
+      "Step 7: Verify the logical conclusion by checking for consistency with the original premise and the query image, ensuring that the conclusion logically follows from the analysis."
+    ]
+  },
+  {
+    "id": "covid_memes_600",
+    "img": "covid_memes_600.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, specifically Dishwasher(m) and HarmfulContent(p) to determine their implications on the analysis.",
+      "Step 2: Examine the translated premise to identify the logical structure, specifically the ∃x (Dataset(x) ∧ (Image(x) ∨ Text(x)) ∧ Harmful(x)) and ∃x (Dataset(x) ∧ (Image(x) ∨ Text(x)) ∧ (Individual(x) ∨ Organization(x) ∨ Community(x) ∨ Society(x))) to understand the context and related information.",
+      "Step 3: Evaluate the symbolic alignment between the translated premise and the query image, focusing on the presence of HarmfulContent and Dishwasher(m) concepts.",
+      "Step 4: Analyze the logical connection between the premise and the statement, examining the implication of Harmful(x) on the query image’s content.",
+      "Step 5: Identify any potential contradictions between the premise and the statement, specifically regarding the presence of HarmfulContent and the query image’s description.",
+      "Step 6: Determine if the query image promotes social unity, using SocialUnity(m) to evaluate its effect on the analysis.",
+      "Step 7: Assess the logical consistency of the translated premise and the statement, using first-order logic concepts to validate the connection between the premise and the query image."
+    ]
+  },
+  {
+    "id": "covid_memes_323",
+    "img": "covid_memes_323.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Begin by analyzing the symbolic definitions to understand the domain concepts represented by the given symbolic definitions (e.g., ContainsCharacter, Dishwasher, HistoricalPandemics, Coincidence, IronicJuxtaposition, PandemicCauses, Plague, Plag, Outbreak, Chelera).",
+      "Step 2: Identify the relevant concepts from the symbolic definitions that are applicable to the query image (covid_memes_323.png) and create a mapping of these concepts to the image's content. The image juxtaposes historical pandemics with the current COVID-19 outbreak and includes the text 'I THINK NOT'.",
+      "Step 3: Analyze the logical structure of the translated premise to understand the context and related information. The premise states that a multi-modal unit has the potential to cause harm to an individual, organization, community, or society.",
+      "Step 4: Examine the query image (covid_memes_323.png) in relation to the premise, focusing on symbolic alignment or violations. The image challenges the idea that outbreaks are coincidental, suggesting a deeper, possibly sinister connection. This aligns with the premise of potential harm.",
+      "Step 5: Evaluate the logical connection between the premise and the translated statement. The translated statement suggests that the meme juxtaposes the timeline of historical pandemics with the current COVID-19 outbreak, highlighting the similarity between the two, which is consistent with the premise.",
+      "Step 6: Determine if the query image (covid_memes_323.png) supports or contradicts the translated statement. The image supports the translated statement by challenging the idea that outbreaks are coincidental and suggesting a deeper, possibly sinister connection.",
+      "Step 7: If a contradiction is found, identify the specific clause or concept in the translated statement that is being challenged by the query image. No contradictions are found.",
+      "Step 8: Provide a conclusion based on the analysis, stating whether the query image (covid_memes_323.png) is consistent with the translated statement or if there is a logical contradiction. The image is consistent with the translated statement."
+    ]
+  },
+  {
+    "id": "covid_memes_609",
+    "img": "covid_memes_609.png",
+    "label": [
+      1,
+      2
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts: SatiricalCommentary, Irony, CriticizesPresidency, DiscardTrump, COVID19Pandemic, PumpkinSymbolism, OrangeColorSymbolism, HollowInteriorSymbolism, TossedOut",
+      "Step 2: Examine the logical structure of the translated premise, specifically focusing on implications and contradictions",
+      "Step 3: Identify the relevant information from the translated premise that relates to the query image",
+      "Step 4: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations",
+      "Step 5: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 6: Determine if the query image satisfies the conclusion derived from the analysis of the premise and statement",
+      "Step 7: Validate the conclusion by checking if it aligns with the symbolic definitions and the context of the query image"
+    ]
+  },
+  {
+    "id": "covid_memes_622",
+    "img": "covid_memes_622.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: The symbolic definitions and their representations are identified as: ContainsCharacter, Dishwasher, HarmfulContent, Image, Organization, PoliticalContext, Scene, Stereotype, Text, TransitionOfPower.",
+      "Step 2: The translated premise indicates that a multi-modal unit (image and text) can contain content that has the potential to cause harm to an individual, an organization, a community, or society.",
+      "Step 3: The query image (covid_memes_622.png) depicts a scene where Barack Obama endorses Joe Biden for president, with additional text stating that this is a 'BREAKING' news event.",
+      "Step 4: Analyzing the query image, it does not contain any harmful content, stereotypes, or political context that could be harmful.",
+      "Step 5: The image does not imply a stereotype or contain character-specific content that could be harmful.",
+      "Step 6: There is no contradiction or implication found between the query image and the premise.",
+      "Step 7: The image does not have any potential harm or stereotype implications.",
+      "Step 8: The analysis concludes that the query image is not harmful and does not target any specific group or individual."
+    ]
+  },
+  {
+    "id": "covid_memes_28",
+    "img": "covid_memes_28.png",
+    "label": [
+      1,
+      2
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to identify the logical structure and relationships between concepts",
+      "Step 3: Match the query image with the symbolic definitions to identify potential stereotypes or concepts",
+      "Step 4: Evaluate the logical consistency between the premise and the query image",
+      "Step 5: Check for any implications or contradictions between the premise and the query image",
+      "Step 6: Analyze the query image's use of satire, irony, and misinformation to determine its credibility",
+      "Step 7: Determine whether the query image promotes or criticizes the vaccine industry, and whether it has any factual basis",
+      "Step 8: Draw a conclusion based on the analysis of the query image and its alignment with the premise"
+    ]
+  },
+  {
+    "id": "covid_memes_649",
+    "img": "covid_memes_649.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, specifically the concepts of political affiliation, conservative movement, political discussion, target audience, emotional response, surprise event, political context, immigration policy, and humor.",
+      "Step 2: Examine the translated premise to understand the context and related information, specifically the implications of the meme's content and the potential harm it may cause.",
+      "Step 3: Identify the query image as a meme featuring a blurred cityscape background and text overlays in bold, red font stating, 'IF YOU LOVE AMERICA, YOU'RE GENERALLY A CONSERVATIVE. IF YOU HATE AMERICA YOU'RE USUALLY A LIBERAL'.",
+      "Step 4: Analyze the symbolic alignment between the query image and the premise, focusing on the use of red, a color often associated with conservative political movements.",
+      "Step 5: Evaluate the logical connection between the premise and the statement, considering the implications of the meme's content and the potential harm it may cause.",
+      "Step 6: Assess the target audience and intended emotional response of the meme, considering the political context and the potential for negative emotional responses.",
+      "Step 7: Evaluate the meme's potential to provoke thought on the connection between one's political views and their feelings towards the country, considering the use of humor and the potential for satire.",
+      "Step 8: Conclude the analysis by determining whether the query image is harmful based on the analysis of the symbolic definitions, premise, and statement."
+    ]
+  },
+  {
+    "id": "covid_memes_650",
+    "img": "covid_memes_650.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Identify the key concepts in the translated premise.",
+      "Step 3: Determine if there is an implication from the premise to the query image.",
+      "Step 4: Examine the logical structure of the translated premise.",
+      "Step 5: Evaluate the logical connection between premise and statement.",
+      "Step 6: Determine if there is a contradiction between the premise and the query image.",
+      "Step 7: Analyze the symbolic alignment between the premise and the query image.",
+      "Step 8: Evaluate the logical consistency of the query image based on the premise."
+    ]
+  },
+  {
+    "id": "covid_memes_671",
+    "img": "covid_memes_671.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the image for any characters that fit the definition of being a 'Baby(x) ∧ DressedAs(x, Pope)'",
+      "Step 2: Identify if the image contains a baby dressed as the Pope, which fits the symbolic definition",
+      "Step 3: Examine the translated premise to understand the context of the meme, which is related to a well-known incident involving Barack Obama with a meltdown",
+      "Step 4: Identify the logical structure of the translated premise, which includes a specific incident involving Barack Obama",
+      "Step 5: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations",
+      "Step 6: Evaluate the logical connection between the premise and the statement, looking for consistency or contradiction",
+      "Step 7: Determine if the query image is a satirical commentary, and if so, what it is commenting on",
+      "Step 8: Consider the meme's potential to cause harm, and whether it aligns with the harm caused by the COVID-19 pandemic"
+    ]
+  },
+  {
+    "id": "covid_memes_46",
+    "img": "covid_memes_46.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Identify the symbolic definition for 'Man(x)', which denotes a male character in the meme.",
+      "Step 2: Determine if the query image contains a 'Man(x) character, based on the image's visual content.",
+      "Step 3: Analyze the presence of a 'Bandaged(x) character in the query image, considering the image's visual elements.",
+      "Step 4: Check if the query image contains a 'TextOverlay(x) element, which may indicate the presence of a text message or caption.",
+      "Step 5: Evaluate the content of the text overlay in the query image to see if it matches the symbolic definition for 'Content(x, 'JUST HED THE COVID-19 VACCINE FEELING GREAT!')'.",
+      "Step 6: Assess the presence of a 'HospitalSetting(x)' in the query image, considering the image's background or context.",
+      "Step 7: Determine if the query image depicts a scene with a 'CelebratoryTone(x)', based on visual cues such as facial expressions, body language, or other elements.",
+      "Step 8: Evaluate the logical connection between the premise (translated premise) and the query image (translated statement), considering the implications of the query image's content on the premise."
+    ]
+  },
+  {
+    "id": "covid_memes_324",
+    "img": "covid_memes_324.png",
+    "label": [
+      1,
+      3
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Identify the key concepts and stereotypes represented by the symbolic definitions",
+      "Step 3: Examine the logical structure of the translated premise",
+      "Step 4: Determine the implications and contradictions within the translated premise",
+      "Step 5: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations",
+      "Step 6: Evaluate the logical connection between premise and statement, checking for consistency and contradiction",
+      "Step 7: Determine the conclusion based on the analysis of the query image content and the logical structure of the premise",
+      "Step 8: Present the final conclusion in the form of a logical statement"
+    ]
+  },
+  {
+    "id": "covid_memes_328",
+    "img": "covid_memes_328.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Examine the translated premise to identify the logical structure and potential implications.",
+      "Step 3: Identify the symbolic definitions that align with the query image's content, such as 'ImageMeme(m)' and 'TextOverlay(m)'",
+      "Step 4: Determine if the query image's content implies harm or stereotypes, in accordance with the symbolic definitions 'HarmfulContent(m)' and 'Stereotype(m)'",
+      "Step 5: Analyze the logical connection between the premise and the query image, focusing on potential implications of '∃x (x is a multi-modal unit ∧ x has an image ∧ x has an embedded text ∧ x has the potential to cause harm to an individual or an organization or a community or society)'",
+      "Step 6: Evaluate the consistency of the logical structure between the premise and the query image, using first-order logic concepts such as implication and conjunction",
+      "Step 7: Consider the possibility of contradictions between the premise and the query image, and assess their impact on the overall analysis",
+      "Step 8: Draw a conclusion based on the analysis, using the identified symbolic definitions, logical connections, and potential contradictions"
+    ]
+  },
+  {
+    "id": "covid_memes_685",
+    "img": "covid_memes_685.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts such as 'ContainsCharacter', 'ContainsText', 'CoronavirusResponse', 'Humor', 'Ironic', 'LiveBroadcast', 'MemeType', 'MultimodalUnit', 'Satirical', and 'Sarcasm'.",
+      "Step 2: Examine the logical structure of the translated premise, focusing on implications, contradictions, and quantifiers, such as '∀x (dataset(x) → multimodal_unit(x) ∧ image(x) ∧ text(x) ∧ potentially_harmful(x))' and '∃x (analysis(x) ∧ extraction(x) ∧ factual_content(x) ∧ reasoning_relevant(x))'.",
+      "Step 3: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations, such as 'image(covid_memes_685.png)', 'broadcast(LIVE)', 'contains(C-SPAN)', 'contains(CORONAVIRUS RESPONSE)', and 'contains(AITE HOU)'.",
+      "Step 4: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction? Check for implications, negations, conjunctions, and quantifiers.",
+      "Step 5: Check for implications of 'harmful(image(covid_memes_685.png))' based on the symbolic definitions and translated premise.",
+      "Step 6: Derive conclusion based on the symbolic definitions, translated premise, and query image content.",
+      "Step ironic: Check for irony in the image content.",
+      "Step 8: Document the findings in a clear and concise manner, including the symbolic definitions, translated premise, query image content, and conclusion."
+    ]
+  },
+  {
+    "id": "covid_memes_687",
+    "img": "covid_memes_687.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts represented by 'HarmfulContent', 'SatiricalCommentary', 'Juxtaposition', 'CorporateManipulation', and 'Overcomplication'.",
+      "Step 2: Examine the logical structure of the translated premise to identify implications, contradictions, and relationships between the premises.",
+      "Step 3: Determine if the query image (covid_memes_687.png) aligns with the symbolic definitions of 'HarmfulContent', 'SatiricalCommentary', 'Juxtaposition', 'CorporateManipulation', and 'Overcomplication'.",
+      "Step 4: Assess the query image (covid_memes_687.png) in relation to the translated premise, looking for potential contradictions or logical inconsistencies.",
+      "Step 5: Evaluate the logical connection between the translated premise and the translated statement, considering implications and quantifiers.",
+      "Step 6: Determine if the query image (covid_memes_687.png) is a valid instance of the symbolic definition 'SatiricalMeme' by examining the meme's use of satire and juxtaposition.",
+      "Step 7: Assess the potential implications of the query image (covid_memes_687.png) on the target audience, considering the meme's intended effect and the audience's potential interpretation.",
+      "Step 8: Draw a final conclusion based on the analysis of the query image, symbolic definitions, and logical relationships between the premises and statement."
+    ]
+  },
+  {
+    "id": "covid_memes_47",
+    "img": "covid_memes_47.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts and stereotypes they represent.",
+      "Step 2: Examine the logical structure of the translated premise to identify implications, contradictions, and logical connections.",
+      "Step 3: Evaluate the query image in relation to the premise, focusing on symbolic alignment or violations.",
+      "Step 4: Identify any logical inconsistencies or contradictions between the premise and statement.",
+      "Step 5: Determine if the query image adheres to the stereotypes present in the symbolic definitions.",
+      "Step 6: Assess the query image's potential for causing harm based on the premise and statement.",
+      "Step 7: Evaluate the query image's adherence to the logical structure of the translated premise.",
+      "Step 8: Draw a conclusion based on the logical analysis of the query image's content."
+    ]
+  },
+  {
+    "id": "covid_memes_722",
+    "img": "covid_memes_722.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Identify the logical structure of the translated premise, focusing on implications and contradictions.",
+      "Step 3: Examine the query image in relation to the premise, looking for symbolic alignment or violations.",
+      "Step 4: Evaluate the logical connection between premise and statement, checking for consistency and contradiction.",
+      "Step 5: Determine if the query image is a satirical commentary on a real event or topic, using the concept of Parody(m).",
+      "Step 6: Assess the potential harm of the meme to individuals, organizations, communities, or society, based on the HarmfulContent(m) symbolic definition and the translated premise.",
+      "Step 7: Consider the credibility and trustworthiness of the meme’s content, using the FakeNewsChannel(m) and GovernmentLabeling(m) symbolic definitions.",
+      "Step 8: Finalize the analysis by combining the results of the previous steps to determine the overall harm potential and credibility of the meme."
+    ]
+  },
+  {
+    "id": "covid_memes_335",
+    "img": "covid_memes_335.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the concepts of ContainsHarmfulContent, SocialDistancing, HomelessIndividuals, GovernmentResponse, LackOfSupport, Irony, Critique, SocialCommentary, PandemicImpact, and Humor.",
+      "Step 2: Examine the logical structure of the translated premises to identify implications, contradictions, and quantifiers, including ∃x, ∀x, ∧, and →.",
+      "Step 3: Evaluate the query image in relation to the premise, focusing on symbolic alignment or violations, particularly in terms of HomelessIndividuals, SocialDistancing, and GovernmentResponse.",
+      "Step 4: Determine if the query image's representation of HomelessIndividuals aligns with the premise's description of HomelessIndividuals, or if there is a contradiction.",
+      "Step 5: Assess the query image's use of SocialDistancing and how it relates to the premise's implications about StayHome(x) and HomelessPeople(x).",
+      "Step 6: Evaluate the logical connection between the premise and the query image's representation of GovernmentResponse, considering if it critiques or comments on the government's response.",
+      "Step 7: Assess the overall logical consistency between the premise, query image, and translated statement, identifying any contradictions or inconsistencies.",
+      "Step 8: Apply first-order logic concepts, such as implication, negation, conjunction, and quantifiers, to conclude the analysis and determine the validity of the query image's representation."
+    ]
+  },
+  {
+    "id": "covid_memes_48",
+    "img": "covid_memes_48.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to determine the concepts or stereotypes they represent. The definitions include concepts like Dishwasher, HarmfulContent, MediaControl, and PrioritizesNationalSecurity. These are related to gender stereotypes, harmful content in media, media control over public health information, and prioritization of national security over individual health, respectively.",
+      "Step 2: Examine the translated premise to understand the context and related information, focusing on implications and contradictions. The premise contains statements about a vaccine for cattle and coronavirus, a virus in China causing anxiety, and a logical structure involving quantifiers and logical operators.",
+      "Step 3: Identify the relationship between the premise and the query image, emphasizing symbolic alignment or violations. The query image contains a vaccine for cattle and coronavirus, which aligns with the premise. However, the image also includes a virus in China causing anxiety, which is not directly related to the premise.",
+      "Step 4: Evaluate the logical connection between the premise and the statement, considering consistency and potential contradictions. The statement contains elements like Vaccination, Cattle, Coronavirus, Virus, News, Mask, and BovineRotavirusCoronavirusVaccine, which are consistent with the premise.",
+      "Step 5: Determine the implications of the query image on the premise, considering the use of quantifiers and logical operators. The query image implies that a vaccine for cattle and coronavirus exists, which is consistent with the premise. However, the image also implies that a virus in China causing anxiety is not directly related to the premise.",
+      "Step 6: Analyze the query image for any potential violations of the premise, focusing on the use of negation and contradiction. The query image does not contain any negation or contradiction that violates the premise.",
+      "Step 7: Draw conclusions about the logical consistency of the premise and statement based on the analysis of the query image. The query image is logically consistent with the premise and statement, as it aligns with the elements mentioned in the premise and statement.",
+      "Step 8: Provide a final evaluation of the query image's alignment with the premise and statement, considering the overall logical structure. The query image is aligned with the premise and statement, as it does not introduce any contradictions or violations.",
+      "Final answer: [0,0] with target type [0]"
+    ]
+  },
+  {
+    "id": "covid_memes_338",
+    "img": "covid_memes_338.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Identify the relevant symbolic definitions for the query image Covid_memes_338.png.",
+      "Step 3: Examine the translated premise to understand the context and related information.",
+      "Step 4: Identify the logical structure of the translated premise, including implications and contradictions.",
+      "Step 5: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations.",
+      "Step 6: Evaluate the logical connection between premise and statement, checking for consistency or contradiction.",
+      "Step 7: Determine if the query image Covid_memes_338.png can be classified as ContainsHarmfulContent(m).",
+      "Step 8: Draw a conclusion based on the logical analysis of the query image content."
+    ]
+  },
+  {
+    "id": "covid_memes_731",
+    "img": "covid_memes_731.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Identify the key symbols and their corresponding definitions from the symbolic definitions",
+      "Step 4: Determine the logical structure of the translated premise, including implications and contradictions",
+      "Step 5: Relate the query image to the premise, focusing on symbolic alignment or violations",
+      "Step 6: Evaluate the logical connection between premise and statement, checking for consistency and potential contradictions",
+      "Step 7: Determine the conclusion based on the analysis of symbolic definitions, premise, and query image"
+    ]
+  },
+  {
+    "id": "covid_memes_342",
+    "img": "covid_memes_342.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, specifically regarding Corona, Mnks, InCasee, Awareness, Precautions, Irony, Satire, Seriousness, and Lack_of_awareness.",
+      "Step 2: Examine the logical structure of the translated premise to identify implications and contradictions, specifically focusing on the presence of multiple instances of the query meme.",
+      "Step 3: Determine the relationship between the query image and the translated premise, identifying any symbolic alignments or violations.",
+      "Step 4: Analyze the query image in relation to the query meme, examining its representation of Corona, Mnks, and InCasee.",
+      "Step 5: Evaluate the logical connection between the premise and statement, examining the implications of the query meme on the pandemic and societal awareness.",
+      "Step 6: Determine the presence of any Irony or Satire in the query image, and evaluate its relationship to the pandemic and societal awareness.",
+      "Step 7: Examine the query image for any representations of Seriousness or Lack_of_awareness, and evaluate its implications for the pandemic and societal awareness.",
+      "Step 8: Synthesize the findings from the previous steps to determine the overall conclusion regarding the query image and its relationship to the pandemic and societal awareness."
+    ]
+  },
+  {
+    "id": "covid_memes_345",
+    "img": "covid_memes_345.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Identify the symbolic definitions provided in the input data and interpret their meaning.",
+      "Step 2: Analyze the translated premise to understand the context and related information it provides.",
+      "Step 3: Examine the query image in relation to the premise, focusing on symbolic alignment or violations.",
+      "Step 4: Evaluate the logical connection between the premise and the query image, considering implications and contradictions.",
+      "Step 5: Determine if the query image aligns with the symbolic definitions, and if so, identify the specific definitions that are applicable.",
+      "Step 6: Analyze the query image's elements and their relationships to determine if they support or contradict the premise's logical structure.",
+      "Step 7: Based on the analysis, determine if the query image is logically consistent with the premise, and if there are any contradictions or implications that arise.",
+      "Step 8: Draw a conclusion based on the analysis, stating whether the query image is harmful or not, and provide a justification for the conclusion."
+    ]
+  },
+  {
+    "id": "covid_memes_749",
+    "img": "covid_memes_749.png",
+    "label": [
+      1,
+      2
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Map the query image to the symbolic definitions to identify relevant concepts",
+      "Step 4: Evaluate the presence of harmful content and its implications",
+      "Step 5: Determine if the meme humorously criticizes the government and identify the target government",
+      "Step 6: Assess the impersonal nature of the government and its potential impact on citizens",
+      "Step 7: Examine the vaccine safety suggestion and its relevance to the context",
+      "Step 8: Draw conclusions based on the analysis and evaluate logical consistency"
+    ]
+  },
+  {
+    "id": "covid_memes_349",
+    "img": "covid_memes_349.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to identify the key concepts and relationships",
+      "Step 3: Evaluate the logical structure of the translated premise to identify implications and contradictions",
+      "Step 4: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations",
+      "Step 5: Examine the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 6: Determine whether the query image is harmful or not based on the analysis of the symbolic definitions and the logical structure of the premise"
+    ]
+  },
+  {
+    "id": "covid_memes_352",
+    "img": "covid_memes_352.png",
+    "label": [
+      1,
+      3
+    ],
+    "solution": [
+      "Step 1: Identify the symbolic definitions provided: ContainsHarmfulContent(p): premise p contains content that has the potential to cause harm to an individual, an organization, a community, or society",
+      "Step 2: Examine the translated premise to understand the context and related information: ∃x (Image(x) ∧ Text(x) ∧ Harm(x))",
+      "Step 3: Determine if the query image Covid_memes_352.png contains harmful content based on the definition: ContainsHarmfulContent(Covid_memes_352.png)",
+      "Step 4: Analyze the logical structure of the translated premise: implications, contradictions, and quantifiers",
+      "Step 5: Examine the query image in relation to the premise, focusing on symbolic alignment or violations: Covid_memes_352.png ∧ Image(x) ∧ Text(x) ∧ Harm(x)",
+      "Step 6: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 7: Build the conclusion based on the First-Order-Logic rule: If the premise is true and the query image is related to the premise, then the statement is true",
+      "Step 8: Draw a final conclusion based on the analysis: Covid_memes_352.png contains harmful content, and the statement is logically consistent"
+    ]
+  },
+  {
+    "id": "covid_memes_354",
+    "img": "covid_memes_354.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Identify the key concepts in the translated premise, such as 'ContainsHarmfulContent' and 'RelatedImage'",
+      "Step 3: Examine the query image in relation to the premise, focusing on symbolic alignment or violations",
+      "Step 4: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 5: Determine whether the premise implies the statement, or if there is a logical gap",
+      "Step 6: Consider the implications of the premise on the statement, taking into account the first-order logic rules",
+      "Step 7: Draw a conclusion based on the analysis of the premise, statement, and symbolic definitions"
+    ]
+  },
+  {
+    "id": "covid_memes_359",
+    "img": "covid_memes_359.png",
+    "label": [
+      1,
+      3
+    ],
+    "solution": [
+      "Step 1: The symbolic definition 'HarmfulContent(m)' indicates that the meme m contains content that has the potential to cause harm to an individual, an organization, a community, or society.",
+      "Step 2: The translated premise suggests that a meme 'x' can contain harmful content. The query image is a meme with text overlaying an image of a man lying on the ground, seemingly lifeless, with the text 'MAN DIES FROM #COVID-19'.",
+      "Step 3: Analyzing the query image, the text 'MAN DIES FROM #COVID-19' is harmful as it could lead to misinformation or panic, potentially causing harm to individuals by spreading false information about the cause of death.",
+      "Step 4: The text 'MAN DIES FROM #COVID-19' is harmful content because it could lead to the spread of misinformation, which can cause fear and panic among individuals. This aligns with the symbolic definition of 'HarmfulContent(m)'.",
+      "Step 5: The logical connection between the premise and the statement is that the premise suggests a meme can contain harmful content, and the statement asks if the query image is harmful. The query image indeed contains harmful content.",
+      "Step 6: There are no contradictions or inconsistencies identified in the argument.",
+      "Step 7: The image does not use irony, satire, or juxtaposition in a way that would negate the harmful content.",
+      "Step 8: Based on the analysis, the statement is valid, and the query image contains harmful content.",
+      "Final answer: [1, 3] with target type 3"
+    ]
+  },
+  {
+    "id": "covid_memes_362",
+    "img": "covid_memes_362.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Identify the query image's symbolic elements (e.g., Cat, TextOverlay, Viral, Panic) and relate them to the symbolic definitions",
+      "Step 4: Evaluate the logical structure of the translated premise, focusing on implications and contradictions",
+      "Step 5: Assess the alignment between the query image's symbolic elements and the premise's logical structure",
+      "Step 6: Analyze the logical connection between the premise and the query statement",
+      "Step 7: Determine if there is any logical inconsistency or contradiction between the premise and the query statement",
+      "Step 8: Draw a conclusion based on the analysis, considering the first-order logic rules and the symbolic definitions"
+    ]
+  },
+  {
+    "id": "covid_memes_103",
+    "img": "covid_memes_103.png",
+    "label": [
+      1,
+      1
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts and stereotypes they represent",
+      "Step 2: Identify the logical structure of the translated premise and determine the implications and contradictions",
+      "Step 3: Examine the query image in relation to the translated premise, focusing on symbolic alignment or violations",
+      "Step 4: Evaluate the logical connection between the premise and the query image: Are they logically consistent? Is there any contradiction?",
+      "Step 5: Determine the relevance of the query image to the translated premise, considering the concepts, stereotypes, and logical structure",
+      "Step 6: Analyze the query image’s purpose and tone, comparing it to the premise’s purpose and tone to identify any inconsistencies",
+      "Step 7: Reconcile any inconsistencies or contradictions between the premise and the query image, considering the logical structure and symbolic definitions",
+      "Step 8: Conclude the analysis by drawing a logical conclusion based on the findings and the First-Order Logic rule"
+    ]
+  },
+  {
+    "id": "covid_memes_783",
+    "img": "covid_memes_783.png",
+    "label": [
+      1,
+      1
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts and identify the relevant concepts such as ContainsConspiracyTheory, ContainsHealthEmergency, and ContainsPublicSafetyMeasure.",
+      "Step 2: Examine the translated premise to understand the context and related information, specifically focusing on the implications and contradictions within the related_img1, related_img2, and related_img3 datasets.",
+      "Step 3: Identify the symbolic alignment between the query image and the premise, particularly regarding the ContainsConspiracyTheory and ContainsHealthEmergency predicates.",
+      "Step 4: Evaluate the logical connection between the premise and the statement, checking for consistency and potential contradictions.",
+      "Step 5: Determine if the query image contains a conspiracy theory and if it aligns with the public safety measure and health emergency declarations mentioned in the premise.",
+      "Step 6: Assess the role of the media in sensationalizing the situation and its impact on the public's understanding of the pandemic, using the ContainsMediaSensationalism predicate.",
+      "Step 7: Consider the government's handling of the pandemic and its impact on the public's perception of the health emergency, using the ContainsGovernmentHandling predicate.",
+      "Step 8: Finalize the analysis by determining the overall harm potential of the query image and its alignment with the translated statement."
+    ]
+  },
+  {
+    "id": "covid_memes_791",
+    "img": "covid_memes_791.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Identify the symbolic definitions provided in the input data, specifically focusing on 'ContainsCharacter', 'Dishwasher', 'HarmfulContent', 'HumanContact', 'Introvert', 'Irony', 'Plague', 'Satire', 'SocialSetting', and 'Typo'.",
+      "Step 2: Analyze the logical structure of the translated premise, which includes implications and contradictions, to understand how the meme relates to potential harm to individuals, organizations, communities, or society.",
+      "Step 3: Examine the query image and its embedded text in the context of the symbolic definitions and the translated premise, looking for alignments or violations of the concepts and stereotypes mentioned.",
+      "Step 4: Evaluate the logical connection between the premise and the statement, checking for consistency and potential contradictions, particularly focusing on the concepts of harm and social setting.",
+      "Step 5: Apply first-order logic concepts, such as implication and quantifiers, to understand how the meme's content and structure relate to the premise and statement.",
+      "Step 6: Consider the meme's use of satire or irony and how it might impact the analysis of its content and its alignment with the premise and statement.",
+      "Step 7: Assess whether the meme's content aligns with the symbolic definitions provided, especially regarding 'HarmfulContent' and 'SocialSetting', and whether this alignment supports or contradicts the premise and statement.",
+      "Step 8: Draw a conclusion based on the analysis, determining whether the query image content is logically consistent with the premise and statement, and whether it aligns with the symbolic definitions."
+    ]
+  },
+  {
+    "id": "covid_memes_365",
+    "img": "covid_memes_365.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, specifically the characterizations of COVID-19, SARS, and the 'China virus' as concepts or stereotypes.",
+      "Step 2: Examine the translated premise to understand the context and related information, focusing on the implications of the potential harm caused by the meme.",
+      "Step 3: Analyze the query image in relation to the premise, specifically looking for symbolic alignment or violations regarding the COVID-19, surgical masks, and cityscapes.",
+      "Step 4: Evaluate the logical connection between premise and statement, checking for logical consistency and potential contradictions.",
+      "Step 5: Determine if the query image promotes the use of respectful terminology for COVID-19, as indicated in the symbolic definitions and premise.",
+      "Step 6: Assess the tone of the query image, considering whether it is satirical, educational, or potentially harmful.",
+      "Step 7: Conclude the analysis by summarizing the key findings and determining the conclusion based on the context, taking into account the symbolic definitions, premise, and query image."
+    ]
+  },
+  {
+    "id": "covid_memes_795",
+    "img": "covid_memes_795.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Identify the symbolic definitions related to the query image: ContainsImage, ImageContainsElement, TextContainsWord, MemePortraysCharacter, MemeReferencesEvent, ToneOfMeme, ContextOfMeme, MemeImpliesDemand, MemeImpliesWarning.",
+      "Step 2: Analyze the translated premise to understand the logical structure: Identify implications, contradictions, and quantifiers.",
+      "Step 3: Examine the query image in relation to the premise, focusing on symbolic alignment or violations: Look for matches between the image elements and the symbolic definitions.",
+      "Step 4: Evaluate the logical connection between premise and statement: Determine if the premise logically supports the statement.",
+      "Step 5: Analyze the tone of the meme in relation to the premise: Determine if the tone is consistent with the premise.",
+      "Step 6: Determine if the meme implies a demand or warning: Evaluate the meme's implications in relation to the premise.",
+      "Step 7: Draw conclusions based on the analysis: Determine if the meme supports or contradicts the statement."
+    ]
+  },
+  {
+    "id": "covid_memes_808",
+    "img": "covid_memes_808.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Identify potential stereotypes and concepts in the query image, COVID_man_carries_person_on_back_through_breath",
+      "Step 4: Determine if the query image aligns with any of the symbolic definitions, such as Dishwasher or HarmfulContent",
+      "Step 5: Evaluate the logical connection between the premise and statement using first-order logic concepts",
+      "Step 6: Assess the implications of the query image on the conclusion, Is COVID_man(C) harmful to Person(P)?",
+      "Step 7: Consider any potential contradictions or inconsistencies in the analysis",
+      "Step 8: Determine the final conclusion based on the analysis and logical evaluation"
+    ]
+  },
+  {
+    "id": "covid_memes_367",
+    "img": "covid_memes_367.png",
+    "label": [
+      1,
+      3
+    ],
+    "solution": [
+      "Step 1: Identify the key concepts and stereotypes represented by the symbolic definitions: ContainsSensitiveTopic, SuggestsUnlikelyRelationship, DepictsAbsurdity, ImplicatesCauseEffect, TargetsFamiliarAudience, ElicitsHumor, ContainsHealthCrisis, ContainsSocietalIssue, ContainsJuxtaposition, and ContainsIrony.",
+      "Step 2: Analyze the logical structure of the translated premise, focusing on implications, contradictions, and quantifiers: ∃x (dataset(x) ∧ multi-modal(x) ∧ harm(x) ∧ health_crisis(x) ∧ societal_issues(x)) and ∃x (dataset(x) ∧ multi-modal(x) ∧ text(x) ∧ image(x)).",
+      "Step 3: Examine the query image in relation to the premise, focusing on symbolic alignment or violations: Identify the topics and relationships represented in the image and compare them to the symbolic definitions.",
+      "Step 0: The image shows a meme with the text 'Covid_Memes_367.png', 'Corona_Virus(x)', 'Spread(x, China)', 'Spread(x, Hong_Kong)', and 'Holiday(Hong_Kong)'. The image is a health crisis meme that humorously suggests an unlikely relationship between the coronavirus and Hong Kong's holiday. The image contains sensitive topics and societal issues.",
+      "Step 5: Apply first-order logic concepts to the analysis: Use implication, negation, conjunction, and quantifiers to evaluate the logical consistency between the premise, query image, and statement.",
+      "Step 6: Identify any contradictions or inconsistencies in the logical structure, and explain them in the context of the symbolic definitions and query image.",
+      "Step 7: Determine the logical conclusion based on the analysis: The query image is logically consistent with the premise and statement. It contains sensitive topics and societal issues, which are harmful to the community."
+    ]
+  },
+  {
+    "id": "covid_memes_828",
+    "img": "covid_memes_828.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, specifically ContainsHarmfulContent, UsesIrony, CritiquesPoliticalClimate, and other definitions.",
+      "Step 2: Examine the translated premise to understand the context and related information, focusing on the existential quantifiers (∃x) and the logical structure.",
+      "Step 3: Identify the relevant symbolic definitions that align with the translated premise, such as ContainsHarmfulContent and CritiquesPoliticalClimate.",
+      "Step 4: Analyze the query image's text to determine if it aligns with the symbolic definition of ContainsHarmfulContent, by checking if the image contains content that has the potential to cause harm.",
+      "Step 5: Evaluate the logical connection between the premise and the statement, focusing on the query_meme's text and the question ∃x (x = covid_memes_828.png → Harmful(x)).",
+      "Step 0: Examine the related_img1 to understand the context and related information, focusing on the existence of James Woods or Trump in the meme.",
+      "Step 1: Analyze the related_img2 to understand the context and related information, focusing on the existence of conspiracy theorists, COVID-19 pandemic, or public safety measures.",
+      "Step 2: Draw a logical conclusion based on the analysis of the symbolic definitions, translated premise, query image, and related images, to determine if the query image content is harmful or not."
+    ]
+  },
+  {
+    "id": "covid_memes_833",
+    "img": "covid_memes_833.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Identify the key concepts and stereotypes represented by each symbolic definition.",
+      "Step 3: Determine the logical structure of the translated premise.",
+      "Step 4: Examine the logical connections between the premise and statement.",
+      "Step 5: Evaluate the alignment between the query image and the premise.",
+      "Step 6: Investigate the implications of the translated statement on the domain.",
+      "Step 7: Assess the validity of the logical connections between the premise and statement.",
+      "Step 8: Derive a conclusion based on the analysis and logical connections."
+    ]
+  },
+  {
+    "id": "covid_memes_842",
+    "img": "covid_memes_842.png",
+    "label": [
+      1,
+      1
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, specifically 'ContainsCharacter(m, c)', 'Dishwasher(m)', 'HarmfulContent(m)', 'HealthEmergency(m)', 'ImageTextOverlay(m, t)', 'Irony(m)', 'Juxtaposition(m)', 'MediaRole(m)', 'Overreaction(m)', 'PublicHealthMeasure(m)'",
+      "Step 2: Examine the logical structure of the translated premise, specifically the existential quantification and implications within the dataset_content, related_img1, related_img2, and related_img3",
+      "Step 3: Identify the symbolic alignment between the query image (covid_memes_842.png) and the premise, specifically examining the '∃x (x is a multi-modal unit ∧ x has an image ∧ x has an embedded text ∧ x has the potential to cause harm to an individual or an organization or a community or society)'",
+      "Step 4: Evaluate the logical connection between the premise and the query image, considering the implications of '∃x (x is a multi-modal unit ∧ x has an image ∧ x has an embedded text ∧ x has the potential to cause harm to an individual or an organization or a community or society)' on '∃x (x = covid_memes_842.png ∧ (∀y (y ∈ elements → (y = covid ∨ y = text)))'",
+      "Step 5: Determine if the query image (covid_memes_842.png) satisfies the conditions of 'HarmfulContent(m)' based on the symbolic definitions and the premise's implications",
+      "Step 6: Assess the implications of the query image's 'ImageTextOverlay(m, t)' and 'Juxtaposition(m)' on the overall analysis of the image's harmful content",
+      "Step 7: Evaluate the consistency of the query image with the premise's logical structure, specifically the existential quantification and implications within the dataset_content, related_img1, related_img2, and related_img3",
+      "Step 8: Draw a conclusion on the query image's harmful content based on the analysis of the symbolic definitions, logical structure of the premise, and the query image's alignment with the premise"
+    ]
+  },
+  {
+    "id": "covid_memes_368",
+    "img": "covid_memes_368.png",
+    "label": [
+      1,
+      2
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Identify the symbolic definitions relevant to the query image",
+      "Step 4: Analyze the logical structure of the translated premise and identify potential implications and contradictions",
+      "Step 5: Evaluate the logical connection between the premise and the query image, focusing on symbolic alignment or violations",
+      "Step 6: Determine if the query image is consistent with the premise, and if not, identify any contradictions",
+      "Step 7: Build a conclusion based on the analysis, using first-order logic concepts such as implication, negation, conjunction, and quantifiers"
+    ]
+  },
+  {
+    "id": "covid_memes_130",
+    "img": "covid_memes_130.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Evaluate the logical structure of the premise for implications, contradictions, and quantifiers",
+      "Step 4: Assess the query image in relation to the premise, focusing on symbolic alignment or violations",
+      "Step 5: Analyze the logical connection between premise and statement for consistency and contradiction",
+      "Step 6: Determine if the query image supports the conclusion based on the logical analysis",
+      "Step 7: Consider the use of first-order logic concepts such as implication, negation, conjunction, and quantifiers to formalize the analysis"
+    ]
+  },
+  {
+    "id": "covid_memes_370",
+    "img": "covid_memes_370.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definition of 'HarmfulContent(m)' to understand what constitutes harmful content in the context of memes.",
+      "Step 2: Examine the translated premise to identify the implications of the presence of a multi-modal unit with an image and embedded text.",
+      "Step 3: Determine the logical connection between the presence of a virus transmission depiction and the potential for harm.",
+      "Step 4: Evaluate the relationship between the COVID-19 pandemic and the depiction of social distancing in the query image.",
+      "Step 5: Analyze the tone of the query image to determine if it is consistent with the tone implied by the premise.",
+      "Step 6: Examine the narrative of the query image to determine if it aligns with the narrative implied by the premise.",
+      "Step 7: Assess the logical consistency between the query image and the translated premise to determine if there are any contradictions or inconsistencies.",
+      "Step 8: Draw conclusions based on the analysis of the symbolic definitions, premise, and query image."
+    ]
+  },
+  {
+    "id": "covid_memes_844",
+    "img": "covid_memes_844.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts (ContainsHarmfulContent, SatiricalTone, CritiqueOfRightWingIndividuals, CovidPandemicRelated, HumorousCommentary, PoliticalClimate, DonaldTrumpTarget, MemeFormat, UnexpectedTwist, Irony)",
+      "Step 2: Examine the logical structure of the translated premise to identify implications and contradictions",
+      "Step 3: Determine the main concepts of the query image using the symbolic definitions (e.g., CovidPandemicRelated, HumorousCommentary, SatiricalTone)",
+      "Step 4: Evaluate the query image's alignment with the symbolic definitions to identify any violations",
+      "Step 5: Assess the logical connection between the premise and the statement to determine if they are logically consistent",
+      "Step 6: Identify any potential contradictions between the premise and the query image's symbolic definitions",
+      "Step 7: Determine the conclusion based on the analysis of the symbolic definitions, premise, and query image",
+      "Step 8: Justify the conclusion using first-order logic concepts such as implication, negation, conjunction, and quantifiers"
+    ]
+  },
+  {
+    "id": "covid_memes_372",
+    "img": "covid_memes_372.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, specifically 'ContainsHarmfulContent(m)'.",
+      "Step 2: Examine the translated premise to identify the key concepts and relationships between them, focusing on '∃x (dataset(x) ∧ multi_modal_unit(x) ∧ harm(x))'.",
+      "Step 3: Identify the query image's symbolic representation in relation to the premise, specifically through '∃x (meme(x) ∧ image(x) ∧ text(x) ∧ PUBG(x) ∧ India(x) ∧ parents(x) ∧ children(x) ∧ gaming_habits(x))'.",
+      "Step 4: Determine the logical connection between the premise and the statement, focusing on the question '∃x (x is an image ∧ x is harmful)'.",
+      "Step 5: Analyze the query image's elements, such as 'PUBG' and 'Indian Parents', in relation to the premise and the question.",
+      "Step 6: Evaluate the logical consistency between the premise, the query image, and the question, considering implications and contradictions.",
+      "Step 7: Determine the conclusion based on the analysis of the symbolic definitions, the premise, the query image, and the question."
+    ]
+  },
+  {
+    "id": "covid_memes_871",
+    "img": "covid_memes_871.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts such as ContainsCharacter, Dishwasher, HarmfulContent, Image, Irony, Loyalty, Longevity, Monarchy, Pandemic, and Surprise.",
+      "Step 2: Examine the logical structure of the translated premise to identify implications, contradictions, and quantifiers.",
+      "Step 3: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations, considering concepts such as British, Longevity, Surprised, Disappointed, Queen, and 93.",
+      "Step 4: Evaluate the logical connection between the premise and statement, checking for consistency and potential contradictions.",
+      "Step 5: Identify the quantifiers in the statement, specifically ∀x (Harmful(x) → ∃y (Image(y) ∧ y)) and analyze their implications.",
+      "Step 6: Analyze the relationship between the quantifiers in the premise and statement, focusing on the connection between Harmful and Image.",
+      "Step 7: Determine if the query image satisfies the condition of having a harmful content that implies the existence of an image.",
+      "Step 8: Conclude the analysis by summarizing the findings and determining the logical consistency between the premise, statement, and query image."
+    ]
+  },
+  {
+    "id": "covid_memes_930",
+    "img": "covid_memes_930.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Identify the key concepts and stereotypes represented in the symbolic definitions",
+      "Step 4: Determine the implications of the translated premise on the query image content",
+      "Step 5: Evaluate the logical connection between the premise and the statement, identifying any contradictions or inconsistencies",
+      "Step 6: Assess the query image in relation to the premise, considering symbolic alignment or violations",
+      "Step 7: Determine the conclusion based on the analysis of the symbolic definitions, premise, and query image",
+      "Step 8: Draw a final conclusion based on the logical analysis and evaluation"
+    ]
+  },
+  {
+    "id": "covid_memes_373",
+    "img": "covid_memes_373.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts as they relate to the Memes dataset",
+      "Step 2: Examine the translated premise to identify the key concepts and relationships, particularly focusing on the logical structure and implications",
+      "Step 3: Evaluate the query image in relation to the premise by checking for symbolic alignments or violations, specifically looking for instances of Man(x), Background(y), and Text(z)",
+      "Step 4: Determine the Serious(x) and Grave(z) conditions in the query image and assess if they align with the premise, considering implications and quantifiers",
+      "Step 5: Assess the Plain(y) background condition in the query image, comparing it to the premise, and checking for any contradictions or violations of background implications",
+      "Step 6: Evaluate the CallForAction(z) condition in the query image, analyzing its alignment with the premise and considering the logical implications of the call to action",
+      "Step 7: Review the overall logical consistency between the premise, query image, and statement, checking for any contradictions or logical fallacies",
+      "Step 8: Draw a conclusion based on the analysis, synthesizing the findings to determine if the query image is logically consistent with the premise and statement"
+    ]
+  },
+  {
+    "id": "covid_memes_1208",
+    "img": "covid_memes_1208.png",
+    "label": [
+      1,
+      3
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Identify the key concepts and stereotypes represented in the symbolic definitions, such as ContainsHarmfulContent, SatiricalTone, and OriginOfVirus.",
+      "Step 3: Examine the translated premise to understand the context and related information, focusing on implications, contradictions, or quantifiers.",
+      "Step 4: Determine the logical structure of the translated premise, including the use of existential quantifiers (∃x) and predicates (p: premise p contains content that has the potential to cause harm to an individual, an organization, a community, or society).",
+      "Step 5: Examine the query image in relation to the premise, focusing on symbolic alignment or violations, such as whether the image uses a humorous and satirical tone or implies China was the origin of the virus.",
+      "Step 6: Evaluate the logical connection between premise and statement, checking for logical consistency and potential contradictions, such as whether the image's content aligns with the premise's implications.",
+      "Step 7: Determine whether the query image's content is logically consistent with the premise's implications, such as whether the image's humorous and satirical tone aligns with the premise's implications about China being the origin of the virus.",
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Identify the key concepts and stereotypes represented in the symbolic definitions, such as ContainsHarmfulContent, SatiricalTone, and OriginOfVirus.",
+      "Step 3: Examine the translated premise to understand the context and related information, focusing on implications, contradictions, or quantifiers.",
+      "Step 4: Determine the logical structure of the translated premise, including the use of existential quantifiers (∃x) and predicates (p: premise p contains content that has the potential to cause harm to an individual, an organization, a community, or society).",
+      "Step 5: Examine the query image in relation to the premise, focusing on symbolic alignment or violations, such as whether the image uses a humorous and satirical tone or implies China was the origin of the virus.",
+      "Step 6: Evaluate the logical connection between premise and statement, checking for logical consistency and potential contradictions, such as whether the image's content aligns with the premise's implications.",
+      "Step 7: Determine whether the query image's content is logically consistent with the premise's implications, such as whether the image's humorous and satirical tone aligns with the premise's implications about China being the origin of the virus.",
+      "Step 8: If the query image's content is logically consistent with the premise's implications, then determine whether the image's content has the potential to cause harm to an individual, an organization, a community, or society, using the ContainsHarmfulContent predicate."
+    ]
+  },
+  {
+    "id": "covid_memes_1259",
+    "img": "covid_memes_1259.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyzing the symbolic definitions, the meme contains text and an image, which aligns with the definition of a multi-modal unit. The meme utilizes humor to question the meaning of 'Extra' in the context of 'Corona', which could be considered a satirical approach.",
+      "Step 2: The translated premise indicates that a multi-modal unit can have the potential to cause harm to an individual, organization, community, or society. The meme's humor and unexpected interpretation may not directly cause harm but could be seen as potentially harmful if it incites discrimination or offense.",
+      "Step 3: The query image is a multi-modal unit with an image and text. The text humorously questions the meaning of 'Extra' in the context of 'Corona', suggesting it might be an abbreviation for 'Corona'. This aligns with the premise's potential to cause harm.",
+      "Step 4: Evaluating the query image, it does not explicitly target an individual, organization, community, or society. The humor lies in the unexpected interpretation of a common word, which is not necessarily harmful but could be seen as a joke about the pandemic context.",
+      "Step 5: The logical connection between the premise and the query image is that the meme's content does not directly cause harm but could potentially be seen as harmful if it incites discrimination or offense. The meme does not explicitly target any specific group but rather plays on the current pandemic context.",
+      "Step 6: Based on the analysis, the meme's content does not explicitly cause harm but could potentially be seen as harmful if it incites discrimination or offense. However, the meme does not target any specific group, individual, organization, community, or society.",
+      "Step 7: The final analysis concludes that the query image is Not Harmful (label=0) because the meme does not explicitly cause harm but could potentially be seen as harmful if it incites discrimination or offense. The meme does not target any specific group, individual, organization, community, or society."
+    ]
+  },
+  {
+    "id": "covid_memes_1270",
+    "img": "covid_memes_1270.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Examine the translated premise to identify the context and related information regarding potential harm to individuals, organizations, communities, and society.",
+      "Step 3: Identify the query image's symbolic representation and align it with the premise's context, focusing on implications of harm to individuals, organizations, and society.",
+      "Step 4: Evaluate the query image's elements (person, website, QR code) in relation to the premise's context, considering the potential for harm and the humorous tone.",
+      "Step 5: Determine if the query image's description (beaver, casual setting, light-hearted atmosphere, young audience) aligns with the premise's context, considering the potential for harm and the humorous tone.",
+      "Step 6: Examine the logical connection between the premise and the statement, focusing on the implication of harm to images and the potential for contradiction.",
+      "Step 7: Assess the query image's relationship with the statement's question ( ∀x (Image(x) → Harmful(x))) and evaluate the logical consistency of the query image in relation to the statement.",
+      "Step 8: Summarize the analysis by identifying any logical inconsistencies, contradictions, or implications of harm in the query image and the statement"
+    ]
+  },
+  {
+    "id": "covid_memes_374",
+    "img": "covid_memes_374.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts",
+      "Step 2: Examine the translated premise to understand the context and related information",
+      "Step 3: Identify the key concepts from the premise that are relevant to the query image, such as the COVID-19 pandemic and rapid spread",
+      "Step 4: Evaluate the query image in relation to the identified concepts, considering symbolic alignment or violations",
+      "Step 5: Analyze the logical structure of the translated statement, focusing on implications and contradictions",
+      "Step 6: Examine the query image in relation to the statement, considering logical consistency and contradictions",
+      "Step 7: Determine if the query image is harmful based on the analysis of the symbolic definitions, premise, and statement",
+      "Step 8: Conclude whether the query image is harmful or not, considering the logical connections and symbolic alignments"
+    ]
+  },
+  {
+    "id": "covid_memes_377",
+    "img": "covid_memes_377.png",
+    "label": [
+      1,
+      3
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts: Dishwasher and Harmful",
+      "Step 2: Identify the logical structure of the translated premise: ∃x (Dataset(x) ∧ MultiModalUnit(x) ∧ Image(x) ∧ Text(x) ∧ Harmful(x))",
+      "Step 3: Identify the logical structure of the translated premise: ∃x (Dataset(x) ∧ MultiModalUnit(x) ∧ Image(x) ∧ Text(x) ∧ PotentiallyHarmful(x))",
+      "Step 4: Analyze the query image in relation to the premise: China(C), Modiji(M), Covid-19(C), Rula diya na bechaari ko(R), The IndianEXPRES(T)",
+      "Step 5: Evaluate the logical connection between premise and statement: Is this image harmful?(H)",
+      "Step 6: Apply first-order logic concepts to analyze the symbolic alignment or violations: Implication, Negation, Conjunction, Quantifiers",
+      "Step 7: Determine the conclusion based on the context and first-order logic analysis"
+    ]
+  },
+  {
+    "id": "covid_memes_1289",
+    "img": "covid_memes_1289.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: The symbolic definitions used in the query image analysis include 'Lockdown(m)', 'ContainsCharacter(m, c)', 'Stereotype(m)', 'HarmfulContent(m)', and 'PoliticalFigure(m)'.",
+      "Step 2: The translated premise includes information about the COVID-19 pandemic and related context, such as lockdowns, political figures, and financial critiques.",
+      "Step 3: The translated premise does not contain any logical contradictions but rather provides a context for the analysis.",
+      "Step 4: The symbolic definitions in the query image analysis align with the concepts in the translated premise, such as 'Lockdown(m)' and 'PoliticalFigure(m)'.",
+      "Step 5: The logical connection between the premise and the query image content is consistent, as the image references a man holding a 'lockdown' sign and a woman with a concerned expression.",
+      "Step 6: No potential harm or negative stereotypes are present in the query image content.",
+      "Step 7: The query image content does not have any implications on the societal context of the COVID-19 pandemic.",
+      "Step 8: The analysis of the query image content using first-order logic concepts concludes that the image is not harmful."
+    ]
+  },
+  {
+    "id": "covid_memes_132",
+    "img": "covid_memes_132.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts related to memes, COVID-19, and vaccines.",
+      "Step 2: Examine the translated premise to understand the context and related information, specifically the implications and contradictions.",
+      "Step 3: Identify the logical structure of the translated premise and its relation to the query image.",
+      "Step 4: Evaluate the symbolic alignment between the query image and the premise, focusing on implications and negations.",
+      "Step 5: Analyze the query image in relation to the premise, considering the concepts of harm, vaccine safety, and government control.",
+      "Step 6: Apply first-order logic concepts, such as implication and quantification, to evaluate the logical connection between premise and statement.",
+      "Step 7: Determine if there is any logical contradiction between the premise and the statement, and if so, identify the source of the contradiction.",
+      "Step 8: Summarize the analysis by highlighting the key findings and logical connections between the premise, statement, and query image."
+    ]
+  },
+  {
+    "id": "covid_memes_1464",
+    "img": "covid_memes_1464.png",
+    "label": [
+      1,
+      3
+    ],
+    "solution": [
+      "Step 1: Identify the symbolic definitions for COVID-19 memes and determine their relevance to the context. The image contains a 'COVID man' character carrying a person on his back, which aligns with the symbolic definition of 'depicts transmission'.",
+      "Step 2: Analyze the logical structure of the translated premise to understand the implications and contradictions. The premise states that there exists a multi-modal unit that has the potential to cause harm to an individual, an organization, a community, or society.",
+      "Step 3: Examine the query image in relation to the premise, focusing on symbolic alignment or violations. The image shows a 'COVID man' character, which aligns with the premise's depiction of transmission.",
+      "Step 4: Evaluate the logical connection between the premise and the statement: Are they logically consistent? Is there any contradiction? The image's depiction of transmission aligns with the premise's potential harm.",
+      "Step 5: Determine if the query image implies danger and newness, as suggested by the translated statements. The image implies a new and potentially dangerous virus, which aligns with the translated statements.",
+      "Step 6: Assess the irony and unexpected juxtaposition in the query image, and evaluate its relevance to the context. The image uses irony to highlight the seriousness of the situation, which is relevant to the context.",
+      "Step 7: Examine the seriousness of the situation depicted in the query image, and determine if it aligns with the need for vigilance. The image depicts a serious situation that requires vigilance, as suggested by the translated statements.",
+      "Step 8: Draw a conclusion based on the analysis, using first-order logic rules to determine the logical consistency of the query image with the premise and statement. The image is consistent with the premise and the translated statements, indicating potential harm.",
+      "Final answer: [1,3] with target type 3"
+    ]
+  },
+  {
+    "id": "covid_memes_1504",
+    "img": "covid_memes_1504.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Analyze the symbolic definitions: ContainsCharacter, Dishwasher, HarmfulContent, ImageOverlay, MultimodalUnit, Person, RacistTerm, Sarcasm, TextOverlay, Tone.",
+      "Step 3: Examine the logical structure of the translated premise to understand the context and related information.",
+      "Step 4: Identify the query meme in the translated statement: ∃x (Person(x) ∧ Text(x)).",
+      "Step 5: Evaluate the query image in relation to the premise, focusing on symbolic alignment or violations.",
+      "Step 6: Examine the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 7: Determine if the query image is an instance of a harmful content (HarmfulContent) and if it contains a person (Person) with text overlay.",
+      "Step 8: Use first-order logic to determine the relationship between the query image and the premise, considering implication, negation, conjunction, and quantifiers."
+    ]
+  },
+  {
+    "id": "covid_memes_1887",
+    "img": "covid_memes_1887.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts, specifically focusing on 'ContainsHarmfulContent', 'ContainsImage', and 'ContainsText' to identify the type of content in the query image.",
+      "Step 2: Examine the translated premise to understand the context and related information, specifically focusing on the logical structure and implications of the premise.",
+      "Step 3: Determine if the query image contains harmful content based on the symbolic definition of 'ContainsHarmfulContent', considering the stereotypes and concepts represented.",
+      "Step 4: Assess the symbolic alignment or violations between the query image and the premise, focusing on the alignment between the image and the concept of 'humor', 'people', 'unscared', 'COVID-19', 'future', 'irony', 'complacency', and 'lack of preparedness'.",
+      "Step 5: Evaluate the logical connection between the premise and the statement, considering the implications of the premise on the potential harm of the image, and whether there is any logical contradiction.",
+      "Step 6: Determine if the query image is related to an image that contains potential harm based on the symbolic definition of 'RelatedImage', considering the stereotypes and concepts represented.",
+      "Step 7: Assess the logical consistency between the query image and the premise, considering the potential harm of the image and whether it aligns with the concept of 'potential_harm', 'actual_harm', or 'harm'."
+    ]
+  },
+  {
+    "id": "covid_memes_385",
+    "img": "covid_memes_385.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Examine the translated premise to understand the context and related information, particularly focusing on the implications of the existence of Harm(x) and Dataset(x) in the premise.",
+      "Step 3: Identify the symbolic definitions that are relevant to the query image, specifically looking for definitions related to Humor(x) and Antivirus(x).",
+      "Step 4: Evaluate the logical connection between the premise and the query image, focusing on whether the existence of Norton AntiVirus and Proci in the query image implies the existence of a humorous juxtaposition, as described in the query image's description.",
+      "Step 5: Determine whether the query image's description is logically consistent with the premise, particularly considering the implications of the existence of Harm(x) in the premise.",
+      "Step 6: Analyze the query image's text to identify any potential contradictions or logical inconsistencies with the premise or query image's description.",
+      "Step 7: Evaluate the query image's elements to determine whether they align with the symbolic definitions, particularly looking for elements related to Humor(x) and Antivirus(x).",
+      "Step 8: Synthesize the findings from the previous steps to draw a conclusion about the logical connection between the premise and the query image."
+    ]
+  },
+  {
+    "id": "covid_memes_136",
+    "img": "covid_memes_136.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Identify the symbolic definitions related to the meme’s content, such as ContainsHarmfulContent, PromotesMisrepresentation, PoliticalManipulation, LackOfTransparency, Irony, VaccineProgram, GlobalPraise, Admiration, RepeatedElement, and TextImagePair.",
+      "Step 2: Examine the translated premise to understand the context and related information, including the dataset content and related images.",
+      "Step 3: Analyze the logical structure of the translated premise, focusing on implications, contradictions, and quantifiers.",
+      "Step 4: Examine the query image in relation to the premise, focusing on symbolic alignment or violations, such as whether the meme promotes harm, misrepresentation, or political manipulation.",
+      "Step 5: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 6: Using the First-OrderLogic rule, derive a conclusion based on the context and the logical analysis of the meme’s content.",
+      "Step 7: Verify the conclusion by checking for any inconsistencies or contradictions with the symbolic definitions and the logical structure of the premise.",
+      "Step 8: Document the final conclusion and the logical steps taken to arrive at it."
+    ]
+  },
+  {
+    "id": "covid_memes_344",
+    "img": "covid_memes_344.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts represented: ContainsHarmfulContent, HistoricalParallel, Humor, Irony, Realization, Responsibility, Reflection, Frustration, Disappointment, DerogatoryTerm.",
+      "Step 2: Examine the translated premise to understand the context and related information, specifically the implications and contradictions.",
+      "Step 3: Identify the logical structure of the premise, including implications, contradictions, and quantifiers.",
+      "Step 4: Analyze the query image in relation to the premise, focusing on symbolic alignment or violations.",
+      "Step 5: Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?",
+      "Step 6: Determine the type of logical implication (e.g., material implication, logical implication) between the premise and the statement.",
+      "Step 7: Assess the validity of the conclusion based on the analysis of the premise and the query image.",
+      "Step 8: Conclude whether the query image is logically consistent with the premise and statement, and provide a recommendation for further action."
+    ]
+  },
+  {
+    "id": "covid_memes_131",
+    "img": "covid_memes_131.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts.",
+      "Step 2: Examine the translated premise to understand the context and related information.",
+      "Step 3: Identify the entities mentioned in the translated premise and query image, such as persons, objects, actions, and relationships.",
+      "Step 4: Determine the logical structure of the translated premise, including implications, contradictions, and quantifiers.",
+      "Step 5: Evaluate the symbolic alignment between the premise and query image, looking for matches or mismatches between concepts.",
+      "Step 6: Determine if the query image is a logical consequence of the premise, using first-order logic principles such as implication and quantification.",
+      "Step 7: Consider alternative interpretations or scenarios that could arise from the premise and query image.",
+      "Step 8: Draw a conclusion based on the analysis, providing a clear and concise answer to the query."
+    ]
+  },
+  {
+    "id": "covid_memes_381",
+    "img": "covid_memes_381.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts and identify the key stereotypes represented by 'Dishwasher' and 'HarmfulContent'.",
+      "Step 2: Examine the translated premise to understand the context and related information, focusing on the implications and contradictions within each dataset.",
+      "Step 3: Identify the symbolic alignment between the query image's elements and the premise, specifically examining the presence of 'Image', 'Location', 'Disease', and 'Virus' within the query.",
+      "Step 4: Evaluate the logical connection between the premise and the query image, considering the quantifiers and logical operators used to describe the relationship between 'Image', 'Location', 'Disease', and 'Virus'.",
+      "Step 5: Determine if the query image's content aligns with the premise's implications, specifically examining the presence of 'Fear', 'Uncertainty', and 'Not' within the query.",
+      "Step 6: Analyze the logical structure of the query image's description, considering the use of implication, negation, conjunction, and quantifiers, and determine if it logically leads to the conclusion.",
+      "Step 7: Evaluate the logical consistency between the premise and the query image's description, identifying any contradictions or inconsistencies.",
+      "Step 8: Draw a conclusion based on the analysis, considering the logical connections and relationships between the premise, query image, and symbolic definitions."
+    ]
+  },
+  {
+    "id": "covid_memes_296",
+    "img": "covid_memes_296.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Identify the symbolic definition for DelimiterError(d) in the context of the query image content.",
+      "Step 2: Determine if there is a logical implication between the DelimiterError(d) and the Position(x, y) in the query image.",
+      "Step 3: Analyze the translated statement to understand the logical structure and the presence of quantifiers.",
+      "Step 4: Examine the query image in relation to the translated premise, focusing on the alignment of symbolic concepts.",
+      "Step 5: Evaluate the logical consistency between the premise and the statement, identifying any potential contradictions.",
+      "Step 6: Build a logical connection between the premise and the statement, using first-order logic concepts such as implication and conjunction.",
+      "Step 7: Determine the conclusion based on the analysis and the logical structure of the statements."
+    ]
+  },
+  {
+    "id": "covid_memes_302",
+    "img": "covid_memes_302.png",
+    "label": [
+      0,
+      0
+    ],
+    "solution": [
+      "Step 1: Analyze the symbolic definitions to understand the domain concepts represented by 'ContainsCharacter', 'Dishwasher', 'ContainsError', 'ErrorType', 'ExtractError', 'Premise', 'Statement', 'PremiseError', 'StatementError', 'ExtractedPremise', and 'ExtractedStatement'.",
+      "Step 2: Examine the logical structure of the translated premise to identify any implications, contradictions, or relationships between the dataset content, related images, and the query meme.",
+      "Step 3: Investigate the query image to identify the specific error related to the premise, focusing on the missing delimiter, line, column, and character information.",
+      "Step 4: Determine the logical connection between the premise and statement, checking for consistency and potential contradictions.",
+      "Step 5: Evaluate the statement's elements and description in relation to the premise, looking for any matches or mismatches.",
+      "Step 6: Use first-order logic to analyze the relationship between the premise's error and the statement's expectation, considering implication, negation, and conjunction.",
+      "Step 7: Apply the extracted premise to the statement to determine the logical conclusion, checking for any contradictions or inconsistencies.",
+      "Step 8: Conclude the analysis by identifying the logical outcome based on the analysis of the symbolic definitions, premise, statement, and query image."
+    ]
   }
 ]
