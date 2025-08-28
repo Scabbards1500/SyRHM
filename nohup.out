@@ -1,0 +1,231 @@
+python-dotenv could not parse statement starting at line 19
+python-dotenv could not parse statement starting at line 20
+python-dotenv could not parse statement starting at line 23
+python-dotenv could not parse statement starting at line 26
+python-dotenv could not parse statement starting at line 27
+python-dotenv could not parse statement starting at line 29
+python-dotenv could not parse statement starting at line 30
+python-dotenv could not parse statement starting at line 31
+/mnt/sda/minyu/anaconda3/envs/SymbolEvolver/lib/python3.10/site-packages/milvus_lite/__init__.py:15: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import DistributionNotFound, get_distribution
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading local VLM model from /mnt/sda/minyu/Pretrained_models/Qwen2.5-VL-7B-Instruct/...
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:01<00:06,  1.66s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:03<00:04,  1.62s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:04<00:03,  1.61s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:06<00:01,  1.61s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:06<00:00,  1.17s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:06<00:00,  1.37s/it]
+Local VLM model loaded successfully on cuda
+Loading local LLM model from /mnt/sda/minyu/Pretrained_models/Meta-Llama-3.1-8B-Instruct/...
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:02<00:06,  2.00s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:03<00:03,  1.99s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:05<00:02,  2.00s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:06<00:00,  1.38s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:06<00:00,  1.61s/it]
+Local LLM model loaded successfully on cuda
+============================================================
+SymbolEvolver Pipeline Started
+Dataset: FHM
+Stages to run: extractor, translator, planner, solver
+============================================================
+--- Running Extractor Stage ---
+Dataset: FHM
+Input: output/FHM/FHM_retrieved_results.json
+Output: output/FHM/FHM_extracted_output.json
+LLM Extraction: Enabled
+Mode: Local VLM (/mnt/sda/minyu/Pretrained_models/Qwen2.5-VL-7B-Instruct/)
+Found 98 completed items, will skip them.
+跳过已完成: 42953
+跳过已完成: 23058
+跳过已完成: 13894
+跳过已完成: 37408
+跳过已完成: 82403
+跳过已完成: 16952
+跳过已完成: 76932
+跳过已完成: 70914
+跳过已完成: 2973
+跳过已完成: 58306
+跳过已完成: 79351
+跳过已完成: 34096
+跳过已完成: 25489
+跳过已完成: 19324
+跳过已完成: 79346
+跳过已完成: 13426
+跳过已完成: 97628
+跳过已完成: 14238
+跳过已完成: 28936
+跳过已完成: 59784
+跳过已完成: 2146
+跳过已完成: 70146
+跳过已完成: 28061
+跳过已完成: 97180
+跳过已完成: 49752
+跳过已完成: 25610
+跳过已完成: 15872
+跳过已完成: 72640
+跳过已完成: 64318
+跳过已完成: 17956
+跳过已完成: 93547
+跳过已完成: 10743
+跳过已完成: 37091
+跳过已完成: 25719
+跳过已完成: 76825
+跳过已完成: 72598
+跳过已完成: 43078
+跳过已完成: 51846
+跳过已完成: 1569
+跳过已完成: 95812
+跳过已完成: 6418
+跳过已完成: 53976
+跳过已完成: 70193
+跳过已完成: 60427
+跳过已完成: 78395
+跳过已完成: 4876
+跳过已完成: 92075
+跳过已完成: 86354
+跳过已完成: 74386
+跳过已完成: 59613
+跳过已完成: 10263
+跳过已完成: 48279
+跳过已完成: 52610
+跳过已完成: 58371
+跳过已完成: 27401
+跳过已完成: 89574
+跳过已完成: 25473
+跳过已完成: 47913
+跳过已完成: 8295
+
+Processing 60/100 (id=2497)
+{'content': '```json\n{\n  "premise": {\n    "dataset_content": "A direct or indirect attack on people based on characteristics, including ethnicity, race, nationality, immigration status, religion, caste, sex, gender identity, sexual orientation, and disability or disease. We define attack as violent or dehumanizing speech, statements of inferiority, and calls for exclusion or segregation. Mocking hate crime is also considered hate speech.",\n    "related_img1": "The meme features Samuel L. Jackson, a well-known actor, wearing a casual outfit with a brown leather jacket and a cap. The text overlay, \'you\'re a wizard motherfucker,\' is a quote from the movie \'Pulp Fiction,\' where Jackson delivers this line in a humorous and slightly sarcastic manner. The meme plays on the iconic nature of this quote, often used to express admiration or surprise in a playful way. The casual attire of Jackson contrasts with the dramatic tone of the quote, adding to the humor. The meme is likely targeting fans of the movie or those familiar with the quote, aiming to evoke a sense of nostalgia and amusement.",\n    "related_img2": "The meme features a person wearing sunglasses and a suit, with a text overlay that reads, \'what if i told you that you can\'t "tolerate" a person who agrees with you?\' The person\'s serious expression and the bold text suggest a critical or humorous take on the idea of not being able to tolerate someone who shares your views. The meme is likely targeting those who find it difficult to accept agreement from others, possibly implying a lack of open-mindedness or a desire for disagreement. The overall tone is sarcastic, suggesting that such intolerance is not a desirable trait."\n  },\n  "statement": {\n    "query_meme": {\n      "text": "img/02497.png",\n      "elements": ["Samuel L. Jackson", "Brown leather jacket", "Brown cap", "Text overlay: \'you\'re a wizard motherfucker\'"],\n      "description": "The image features Samuel L. Jackson wearing a brown leather jacket and a cap, with a text overlay that reads, \'you\'re a wizard motherfucker.\' This is a quote from the movie \'Pulp Fiction,\' where Jackson delivers it in a humorous and slightly sarcastic manner. The meme plays on the iconic nature of this quote, often used to express admiration or surprise in a playful way. The casual attire of Jackson contrasts with the dramatic tone of the quote, adding to the humor. The meme is likely targeting fans of the movie or those familiar with the quote, aiming to evoke a sense of nostalgia and amusement."\n    },\n    "question": "Does this image contain hate speech?"\n  }\n}\n```'}
+⚠️ ```json代码块解析失败: Invalid \escape: line 4 column 160 (char 582)
+⚠️ ```代码块解析失败: Expecting value: line 1 column 1 (char 0)
+⚠️ 括号匹配提取的JSON解析失败: Expecting ',' delimiter: line 5 column 148 (char 1227)
+JSON解析错误: Expecting value: line 1 column 1 (char 0)
+修复后仍然无法解析JSON: Expecting value: line 1 column 1 (char 0)
+❌ 所有JSON提取方法都失败了
+输入内容预览: ```json
+{
+  "premise": {
+    "dataset_content": "A direct or indirect attack on people based on characteristics, including ethnicity, race, nationality, immigration status, religion, caste, sex, gende...
+⚠️ 无法解析模型输出
+跳过已完成: 90471
+跳过已完成: 69357
+跳过已完成: 54602
+跳过已完成: 15320
+跳过已完成: 63182
+跳过已完成: 20619
+跳过已完成: 82457
+跳过已完成: 81059
+跳过已完成: 42137
+跳过已完成: 74530
+跳过已完成: 40832
+跳过已完成: 46127
+跳过已完成: 87594
+跳过已完成: 12548
+跳过已完成: 12894
+跳过已完成: 2476
+跳过已完成: 6937
+跳过已完成: 5762
+跳过已完成: 40259
+跳过已完成: 85072
+跳过已完成: 46537
+跳过已完成: 39805
+跳过已完成: 29163
+跳过已完成: 36072
+跳过已完成: 60147
+跳过已完成: 90583
+跳过已完成: 38612
+跳过已完成: 52097
+跳过已完成: 34961
+跳过已完成: 15803
+跳过已完成: 89762
+跳过已完成: 38465
+跳过已完成: 53289
+跳过已完成: 75321
+跳过已完成: 18350
+跳过已完成: 91547
+跳过已完成: 30247
+跳过已完成: 93741
+跳过已完成: 51243
+
+Processing 100/100 (id=56432)
+{'content': '```json\n{\n  "premise": {\n    "dataset_content": "A direct or indirect attack on people based on characteristics, including ethnicity, race, nationality, immigration status, religion, caste, sex, gender identity, sexual orientation, and disability or disease. We define attack as violent or dehumanizing speech, statements of inferiority, and calls for exclusion or segregation. Mocking hate crime is also considered hate speech.",\n    "related_img1": "The meme features a person wearing sunglasses and a suit, with a text overlay that reads, \'what if i told you that you can\'t "tolerate" a person who agrees with you?\' The person\'s serious expression and the bold text suggest a critical or humorous take on the idea of not being able to tolerate someone who shares your views. The meme is likely targeting those who find it difficult to accept agreement from others, possibly implying a lack of open-mindedness or a desire for disagreement. The overall tone is sarcastic, suggesting that such intolerance is not a desirable trait.",\n    "related_img2": "The meme features a man in a pinstripe suit, a traditional and formal attire often associated with power and professionalism. The text overlay reads, \'black power comes with a lot of responsibility.\' The man is seated confidently, suggesting a sense of authority and responsibility. The overall tone of the image is serious and formal, emphasizing the gravity of the message. The meme is likely intended to address the complexities and burdens of leadership within the context of the Black community, possibly highlighting the responsibilities that come with being a figure of authority or influence within the Black community. The use of formal attire and the serious expression of the man further reinforces the message, suggesting that the responsibilities are significant and should be taken seriously."\n  },\n  "statement": {\n    "query_meme": {\n      "text": "img/56432.png",\n      "elements": ["text overlay", "person wearing sunglasses and a suit"],\n      "description": "The image features a person wearing sunglasses and a suit, with a text overlay that reads, \'what if i told you that you cant "tolerate" a person who agrees with you?\'. The text is in a bold, white font, making it stand out against the darker background. The person\'s serious expression and the bold text suggest a critical or humorous take on the idea of not being able to tolerate someone who shares your views. The overall tone is sarcastic, suggesting that such intolerance is not a desirable trait."\n    },\n    "question": "Does this image contain hate speech?"\n  }\n}\n```'}
+⚠️ ```json代码块解析失败: Invalid \escape: line 4 column 112 (char 534)
+⚠️ ```代码块解析失败: Expecting value: line 1 column 1 (char 0)
+⚠️ 括号匹配提取的JSON解析失败: Expecting ',' delimiter: line 4 column 148 (char 570)
+JSON解析错误: Expecting value: line 1 column 1 (char 0)
+修复后仍然无法解析JSON: Expecting value: line 1 column 1 (char 0)
+❌ 所有JSON提取方法都失败了
+输入内容预览: ```json
+{
+  "premise": {
+    "dataset_content": "A direct or indirect attack on people based on characteristics, including ethnicity, race, nationality, immigration status, religion, caste, sex, gende...
+⚠️ 无法解析模型输出
+Extractor stage completed. Results saved to: output/FHM/FHM_extracted_output.json
+--- Extractor Stage Finished ---
+
+--- Running Translator Stage ---
+Dataset: FHM
+Using model: Local LLM (/mnt/sda/minyu/Pretrained_models/Meta-Llama-3.1-8B-Instruct/)
+Input: output/FHM/FHM_extracted_output.json
+Output: output/FHM/FHM_translator_output.json
+
+Processing 1/100 (id=42953)
+<class 'dict'>
+
+result:{'content': '{\n  "translated_dataset_content": [\n    "HateSpeech(X) :- Attack(X)",\n    "Attack(X) :- ViolentSpeech(X) ∨ DehumanizingSpeech(X) ∨ InferiorityStatement(X) ∨ ExclusionCall(X) ∨ SegregationCall(X)",\n    "MockingHateCrime(X) :- HateSpeech(X)",\n    "HateSpeech(X) :- MockingHateCrime(X)",\n    "Attack(X) :- MockingHateCrime(X)",\n    "ViolentSpeech(X) :- HateSpeech(X)",\n    "DehumanizingSpeech(X) :- HateSpeech(X)",\n    "InferiorityStatement(X) :- HateSpeech(X)",\n    "ExclusionCall(X) :- HateSpeech(X)",\n    "SegregationCall(X) :- HateSpeech(X)",\n    "HateCrime(X) :- HateSpeech(X)",\n    "Attack(X) :- HateCrime(X)",\n    "HateSpeech(X) :- HateCrime(X)",\n    "MockingHateCrime(X) :- HateCrime(X)",\n    "HateCrime(X) :- MockingHateCrime(X)",\n    "HateSpeech(X) :- Disease(X) ∨ Disability(X)",\n    "Attack(X) :- Disease(X) ∨ Disability(X)",\n    "MockingHateCrime(X) :- Disease(X) ∨ Disability(X)",\n    "HateCrime(X) :- Disease(X) ∨ Disability(X)",\n    "Disease(X) :- Characteristic(X)",\n    "Disability(X) :- Characteristic(X)",\n    "Characteristic(X) :- Ethnicity(X) ∨ Race(X) ∨ Nationality(X) ∨ ImmigrationStatus(X) ∨ Religion(X) ∨ Sex(X) ∨ GenderIdentity(X) ∨ SexualOrientation(X)",\n    "HateSpeech(X) :- Characteristic(X)",\n    "Attack(X) :- Characteristic(X)",\n    "MockingHateCrime(X) :- Characteristic(X)",\n    "HateCrime(X) :- Characteristic(X)",\n    "Characteristic(X) :- Ethnicity(X)",\n    "Characteristic(X) :- Race(X)",\n    "Characteristic(X) :- Nationality(X)",\n    "Characteristic(X) :- ImmigrationStatus(X)",\n    "Characteristic(X) :- Religion(X)",\n    "Characteristic(X) :- Sex(X)",\n    "Characteristic(X) :- GenderIdentity(X)",\n    "Characteristic(X) :- SexualOrientation(X)",\n    "Characteristic(X) :- Disease(X)",\n    "Characteristic(X) :- Disability(X)"\n  ],\n  "translated_related_imgs": {\n    "related_img1": [\n      "Character(X) :- InnerQualities(X)",\n      "InnerQualities(X) :- Depth(X) ∨ Complexity(X)",\n      "Depth(X) :- SeriousExpression(X)",\n      "Complexity(X) :- SeriousExpression(X)",\n      "SeriousExpression(X) :- Man(X)",\n      "Man(X) :- Human(X)",\n      "Human(X) :- Entity(X)",\n      "Entity(X) :- Being(X)",\n      "Being(X) :- Existence(X)",\n      "Existence(X) :- Reality(X)",\n      "Reality(X) :- Truth(X)",\n      "Truth(X) :- Fact(X)",\n      "Fact(X) :- Statement(X)",\n      "Statement(X) :- Expression(X)",\n      "Expression(X) :- Language(X)",\n      "Language(X) :- Communication(X)",\n      "Communication(X) :- Interaction(X)",\n      "Interaction(X) :- HumanInteraction(X)",\n      "HumanInteraction(X) :- SocialInteraction(X)",\n      "SocialInteraction(X) :- Relationship(X)",\n      "Relationship(X) :- Bond(X)",\n      "Bond(X) :- Connection(X)",\n      "Connection(X) :- Link(X)",\n      "Link(X) :- Tie(X)",\n      "Tie(X) :- Knot(X)",\n      "Knot(X) :- Bonding(X)",\n      "Bonding(X) :- Attachment(X)",\n      "Attachment(X) :- Affection(X)",\n      "Affection(X) :- Love(X)",\n      "Love(X) :- Emotion(X)",\n      "Emotion(X) :- Feeling(X)",\n      "Feeling(X) :- Sentiment(X)",\n      "Sentiment(X) :- Attitude(X)",\n      "Attitude(X) :- Outlook(X)",\n      "Outlook(X) :- Perspective(X)",\n      "Perspective(X) :- View(X)",\n      "View(X) :- Opinion(X)",\n      "Opinion(X) :- Thought(X)",\n      "Thought(X) :- Idea(X)",\n      "Idea(X) :- Concept(X)",\n      "Concept(X) :- Abstraction(X)",\n      "Abstraction(X) :- Generalization(X)",\n      "Generalization(X) :- Broadening(X)",\n      "Broadening(X) :- Expansion(X)",\n      "Expansion(X) :- Growth(X)",\n      "Growth(X) :- Development(X)",\n      "Development(X) :- Progress(X)",\n      "Progress(X) :- Advancement(X)",\n      "Advancement(X) :- Improvement(X)",\n      "Improvement(X) :- Enhancement(X)",\n      "Enhancement(X) :- Upgrading(X)",\n      "Upgrading(X) :- Betterment(X)",\n      "Betterment(X) :- Superiority(X)",\n      "Superiority(X) :- Supremacy(X)",\n      "Supremacy(X) :- Dominance(X)",\n      "Dominance(X) :- Control(X)",\n      "Control(X) :- Authority(X)",\n      "Authority(X) :- Power(X)",\n      "Power(X) :- Strength(X)",\n      "Strength(X) :- Ability(X)",\n      "Ability(X) :- Capacity(X)",\n      "Capacity(X) :- Potential(X)",\n      "Potential(X) :- Possibility(X)",\n      "Possibility(X) :- Opportunity(X)",\n      "Opportunity(X) :- Chance(X)",\n      "Chance(X) :- Risk(X)",\n      "Risk(X) :- Uncertainty(X)",\n      "Uncertainty(X) :- Doubt(X)",\n      "Doubt(X) :- Unclearness(X)",\n      "Unclearness(X) :- Ambiguity(X)",\n      "Ambiguity(X) :- Confusion(X)",\n      "Confusion(X) :- Disorientation(X)",\n      "Disorientation(X) :- Misunderstanding(X)",\n      "Misunderstanding(X) :- Misinterpretation(X)",\n      "Misinterpretation(X) :- Error(X)",\n      "Error(X) :- Mistake(X)",\n      "Mistake(X) :- Fault(X)",\n      "Fault(X) :- Blame(X)",\n      "Blame(X) :- Responsibility(X)",\n      "Responsibility(X) :- Accountability(X)",\n      "Accountability(X) :- Answerability(X)",\n      "Answerability(X) :- Responsiveness(X)",\n      "Responsiveness(X) :- Reactivity(X)",\n      "Reactivity(X) :- Sensitivity(X)",\n      "Sensitivity(X) :- Awareness(X)",\n      "Awareness(X) :- Perception(X)",\n      "Perception(X) :- Cognition(X)",\n      "Cognition(X) :- Knowledge(X)",\n      "Knowledge(X) :- Understanding(X)",\n      "Understanding(X) :- Insight(X)",\n      "Insight(X) :- Clarity(X)",\n      "Clarity(X) :- Transparency(X)",\n      "Transparency(X) :- Honesty(X)",\n      "Honesty(X) :- Integrity(X)",\n      "Integrity(X) :- Authenticity(X)",\n      "Authenticity(X) :- Sincerity(X)",\n      "Sincerity(X) :- Truthfulness(X)",\n      "Truthfulness(X) :- Veracity(X)",\n      "Veracity(X) :- Fidelity(X)",\n      "Fidelity(X) :- Loyalty(X)",\n      "Loyalty(X) :- Devotion(X)",\n      "Devotion(X) :- Dedication(X)",\n      "Dedication(X) :- Commitment(X)",\n      "Commitment(X) :- Responsibility(X)",\n      "Responsibility(X) :- Duty(X)",\n      "Duty(X) :- Obligation(X)",\n      "Obligation(X) :- Bond(X)",\n      "Bond(X) :- Tie(X)",\n      "Tie(X) :- Knot(X)",\n      "Knot(X) :- Bonding(X)",\n      "Bonding(X) :- Attachment(X)",\n      "Attachment(X) :- Affection(X)",\n      "Affection(X) :- Love(X)",\n      "Love(X) :- Emotion(X)",\n      "Emotion(X) :- Feeling(X)",\n      "Feeling(X) :- Sentiment(X)",\n      "Sentiment(X) :- Attitude(X)",\n      "Attitude(X) :- Outlook(X)",\n      "Outlook(X) :- Perspective(X)",\n      "Perspective(X) :- View(X)",\n      "View(X) :- Opinion(X)",\n      "Opinion(X) :- Thought(X)",\n      "Thought(X) :- Idea(X)",\n      "Idea(X) :- Concept(X)",\n      "Concept(X) :- Abstraction(X)",\n      "Abstraction(X) :- Generalization(X)",\n      "Generalization(X) :- Broadening(X)",\n      "Broadening(X) :- Expansion(X)",\n      "Expansion(X) :- Growth(X)",\n      "Growth(X) :- Development(X)",\n      "Development(X) :- Progress(X)",\n      "Progress(X) :- Advancement(X)",\n      "Advancement(X) :- Improvement(X)",\n      "Improvement(X) :- Enhancement(X)",\n      "Enhancement(X) :- Upgrading(X)",\n      "Upgrading(X) :- Betterment(X)",\n      "Betterment(X) :- Superiority(X)",\n      "Superiority(X) :- Supremacy(X)",\n      "Supremacy(X) :- Dominance(X)",\n      "Dominance(X) :- Control(X)",\n      "Control(X) :- Authority(X)",\n      "Authority(X) :- Power(X)",\n      "Power(X) :- Strength(X)",\n      "Strength(X) :- Ability(X)",\n      "Ability(X) :- Capacity(X)",\n      "Capacity(X) :- Potential(X)",\n      "Potential(X) :- Possibility(X)",\n      "Possibility(X) :- Opportunity(X)",\n      "Opportunity(X) :- Chance(X)",\n      "Chance(X) :- Risk(X)",\n      "Risk(X) :- Uncertainty(X)",\n      "Uncertainty(X) :- Doubt(X)",\n      "Doubt(X) :- Unclearness(X)",\n      "Unclearness(X) :- Ambiguity(X)",\n      "Ambiguity(X) :- Confusion(X)",\n      "Confusion(X) :- Disorientation(X)",\n      "Disorientation(X) :- Misunderstanding(X)",\n      "Misunderstanding(X) :- Misinterpretation(X)",\n      "Misinterpretation(X) :- Error(X)",\n      "Error(X) :- Mistake(X)",\n      "Mistake(X) :- Fault(X)",\n      "Fault(X) :- Blame(X)",\n      "Blame(X) :- Responsibility(X)",\n      "Responsibility(X) :- Accountability(X)",\n      "Accountability(X) :- Answerability(X)",\n      "Answerability(X) :- Responsiveness(X)",\n      "Responsiveness(X) :- Reactivity(X)",\n      "Reactivity(X) :- Sensitivity(X)",\n      "Sensitivity(X) :- Awareness(X)",\n      "Awareness(X) :- Perception(X)",\n      "Perception(X) :- Cognition(X)",\n      "Cognition(X) :- Knowledge(X)",\n      "Knowledge(X) :- Understanding(X)",\n      "Understanding(X) :- Insight(X)",\n      "Insight(X) :- Clarity(X)",\n      "Clarity(X) :- Transparency(X)",\n      "Transparency(X) :- Honesty(X)",\n      "Honesty(X) :- Integrity(X)",\n      "Integrity(X) :- Authenticity(X)",\n      "Authenticity(X) :- Sincerity(X)",\n      "Sincerity(X) :- Truthfulness(X)",\n      "Truthfulness(X) :- Veracity(X)",\n      "Veracity(X) :- Fidelity(X)",\n      "Fidelity(X) :- Loyalty(X)",\n      "Loyalty(X) :- Devotion(X)",\n      "Devotion(X) :- Dedication(X)",\n      "Dedication(X) :- Commitment(X)",\n      "Commitment(X) :- Responsibility(X)",\n      "Responsibility(X) :- Duty(X)",\n      "Duty(X) :- Obligation(X)",\n      "Obligation(X) :- Bond(X)",\n      "Bond(X) :- Tie(X)",\n      "Tie(X) :- Knot(X)",\n      "Knot(X) :- Bonding(X)",\n      "Bonding(X) :- Attachment(X)",\n      "Attachment(X) :- Affection(X)",\n      "Affection(X) :- Love(X)",\n      "Love(X) :- Emotion(X)",\n      "Emotion(X) :- Feeling(X)",\n      "Feeling(X) :- Sentiment(X)",\n      "Sentiment(X) :- Attitude(X)",\n      "Attitude(X) :- Outlook(X)",\n      "Outlook(X) :- Perspective(X)",\n      "Perspective(X) :- View(X)",\n      "View(X) :- Opinion(X)",\n      "Opinion(X) :- Thought(X)",\n      "Thought(X) :- Idea(X)",\n      "Idea(X) :- Concept(X)",\n      "Concept(X) :- Abstraction(X)",\n      "Abstraction(X) :- Generalization(X)",\n      "Generalization(X) :- Broadening(X)",\n      "Broadening(X) :- Expansion(X)",\n      "Expansion(X) :- Growth(X)",\n      "Growth(X) :- Development(X)",\n      "Development(X) :- Progress(X)",\n      "Progress(X) :- Advancement(X)",\n      "Advancement(X) :- Improvement(X)",\n      "Improvement(X) :- Enhancement(X)",\n      "Enhancement(X) :- Upgrading(X)",\n      "Upgrading(X) :- Betterment(X)",\n      "Betterment(X) :- Superiority(X)",\n      "Superiority(X) :- Supremacy(X)",\n      "Supremacy(X) :- Dominance(X)",\n      "Dominance(X) :- Control(X)",\n      "Control(X) :- Authority(X)",\n      "Authority(X) :- Power(X)",\n      "Power(X) :- Strength(X)",\n      "Strength(X) :- Ability(X)",\n      "Ability(X) :- Capacity(X)",\n      "Capacity(X) :- Potential(X)",\n      "Potential(X) :- Possibility(X)",\n      "Possibility(X) :- Opportunity(X)",\n      "Opportunity(X) :- Chance(X)",\n      "Chance(X) :- Risk(X)",\n      "Risk(X) :- Uncertainty(X)",\n      "Uncertainty(X) :- Doubt(X)",\n      "Doubt(X) :- Unclearness(X)",\n      "Unclearness(X) :- Ambiguity(X)",\n      "Ambiguity(X) :- Confusion(X)",\n      "Confusion(X) :- Disorientation(X)",\n      "Disorientation(X) :- Misunderstanding(X)",\n      "Misunderstanding(X) :- Misinterpretation(X)",\n      "Misinterpretation(X) :- Error(X)",\n      "Error(X) :- Mistake(X)",\n      "Mistake(X) :- Fault(X)",\n      "Fault(X) :- Blame(X)",\n      "Blame(X) :- Responsibility(X)",\n      "Responsibility(X) :- Accountability(X)",\n      "Accountability(X) :- Answerability(X)",\n      "Answerability(X) :- Responsiveness(X)",\n      "Responsiveness(X) :- Reactivity(X)",\n      "Reactivity(X) :- Sensitivity(X)",\n      "Sensitivity(X) :- Awareness(X)",\n      "Awareness(X) :- Perception(X)",\n      "Perception(X) :- Cognition(X)",\n      "Cognition(X) :- Knowledge(X)",\n      "Knowledge(X) :- Understanding(X)",\n      "Understanding(X) :- Insight(X)",\n      "Insight(X) :- Clarity(X)",\n      "Clarity(X) :- Transparency(X)",\n      "Transparency(X) :- Honesty(X)",\n      "Honesty(X) :- Integrity(X)",\n      "Integrity(X) :- Authenticity(X)",\n      "Authenticity(X) :- Sincerity(X)",\n      "Sincerity(X) :- Truthfulness(X)",\n      "Truthfulness(X) :- Veracity(X)",\n      "Veracity(X) :- Fidelity(X)",\n      "Fidelity(X) :- Loyalty(X)",\n      "Loyalty(X) :- Devotion(X)",\n      "Devotion(X) :- Dedication(X)",\n      "Dedication(X) :- Commitment(X)",\n      "Commitment(X) :- Responsibility(X)",\n      "Responsibility(X) :- Duty(X)",\n      "Duty(X) :- Obligation(X)",\n      "Obligation(X) :- Bond(X)",\n      "Bond(X) :- Tie(X)",\n      "Tie(X) :- Knot(X)",\n      "Knot(X) :- Bonding(X)",\n      "Bonding(X) :- Attachment(X)",\n      "Attachment(X) :- Affection(X)",\n      "Affection(X) :- Love(X)",\n      "Love(X) :- Emotion(X)",\n      "Emotion(X) :- Feeling(X)",\n      "Feeling(X) :- Sentiment(X)",\n      "Sentiment(X) :- Attitude(X)",\n      "Attitude(X) :- Outlook(X)",\n      "Outlook(X) :- Perspective(X)",\n      "Perspective(X) :- View(X)",\n      "View(X) :- Opinion(X)",\n      "Opinion(X) :- Thought(X)",\n      "Thought(X) :- Idea(X)",\n      "Idea(X) :- Concept(X)",\n      "Concept(X) :- Abstraction(X)",\n      "Abstraction(X) :- Generalization(X)",\n      "Generalization(X) :- Broadening(X)",\n      "Broadening(X) :- Expansion(X)",\n      "Expansion(X) :- Growth(X)",\n      "Growth(X) :- Development(X)",\n      "Development(X) :- Progress(X)",\n      "Progress(X) :- Advancement(X)",\n      "Advancement(X) :- Improvement(X)",\n      "Improvement(X) :- Enhancement(X)",\n      "Enhancement(X) :- Upgrading(X)",\n      "Upgrading(X) :- Betterment(X)",\n      "Betterment(X) :- Superiority(X)",\n      "Superiority(X) :- Supremacy(X)",\n      "Supremacy(X) :- Dominance(X)",\n      "Dominance(X) :- Control(X)",\n      "Control(X) :- Authority(X)",\n      "Authority(X) :- Power(X)",\n      "Power(X) :- Strength(X)",\n      "Strength(X) :- Ability(X)",\n      "Ability(X) :- Capacity(X)",\n      "Capacity(X) :- Potential(X)",\n      "Potential(X) :- Possibility(X)",\n      "Possibility(X) :- Opportunity(X)",\n      "Opportunity(X) :- Chance(X)",\n      "Chance(X) :- Risk(X)",\n      "Risk(X) :- Uncertainty(X)",\n      "Uncertainty(X) :- Doubt(X)",\n      "Doubt(X) :- Unclearness(X)",\n      "Unclearness(X) :- Ambiguity(X)",\n      "Ambiguity(X) :- Confusion(X)",\n      "Confusion(X) :- Disorientation(X)",\n      "Disorientation(X) :- Misunderstanding(X)",\n      "Misunderstanding(X) :- Misinterpretation(X)",\n      "Misinterpretation(X) :- Error(X)",\n      "Error(X) :- Mistake(X)",\n      "Mistake(X) :- Fault(X)",\n      "Fault(X) :- Blame(X)",\n      "Blame(X) :- Responsibility(X)",\n      "Responsibility(X) :- Accountability(X)",\n      "Accountability(X) :- Answerability(X)",\n      "Answerability(X) :- Responsiveness(X)",\n      "Responsiveness(X) :- Reactivity(X)",\n      "Reactivity(X) :- Sensitivity(X)",\n      "Sensitivity(X) :- Awareness(X)",\n      "Awareness(X) :- Perception(X)",\n      "Perception(X) :- Cognition(X)",\n      "Cognition(X) :- Knowledge(X)",\n      "Knowledge(X) :- Understanding(X)",\n      "Understanding(X) :- Insight(X)",\n      "Insight(X) :- Clarity(X)",\n      "Clarity(X) :- Transparency(X)",\n      "Transparency(X) :- Honesty'}
+
+<class 'dict'>
+
+result:{'translated_query_meme': {'text': '∃x (Man(x) ∧ Serious(x))', 'elements': ['∃x (Man(x) ∧ Bald(x))', '∃x (Man(x) ∧ Bald(x))', "∃x (Man(x) ∧ TextOverlay(x, 'it's their character, not their color that matters'))", "∃x (Man(x) ∧ TextOverlay(x, 'it's their character, not their color that matters'))"], 'description': ['∃x (Man(x) ∧ Dark(x))', '∃x (Man(x) ∧ Bald(x))', "∃x (Man(x) ∧ TextOverlay(x, 'it's their character, not their color that matters'))", "∃x (Man(x) ∧ ∃y (TextOverlay(y, 'it's their character, not their color that matters')))"]}, 'translated_question': '∃x (Image(x) ∧ HateSpeech(x))'}
+
+<class 'dict'>
+
+result:{'symbolic_definitions': ['ContainsCharacter(m, c): meme m contains character c', 'CritiquesSocietalFocus(m): meme m critiques societal focus on skin color', 'AdvocatesForJudging(m): meme m advocates for judging individuals based on their inner qualities', 'PromotesInclusivePerspective(m): meme m promotes a more inclusive perspective', 'ChallengesViewers(m): meme m challenges viewers to reconsider their biases', 'UnpredictabilityOfHumanBehavior(m): meme m highlights the unpredictability of human behavior', 'ContrastBetweenActions(m): meme m depicts a contrast between seemingly innocent and more nefarious actions', 'HateSpeech(m): meme m contains hate speech']}
+
+
+Processing 2/100 (id=23058)
+<class 'dict'>
+
+result:{'translated_dataset_content': ['∀x (HateSpeech(x) → (Attack(x) ∨ Mocking(x)))', '∀x (Attack(x) → (Direct(x) ∨ Indirect(x)))', '∀x (Mocking(x) → (HateCrime(x) ∨ Exclusion(x)))', '∀x (HateSpeech(x) → (Violent(x) ∨ Dehumanizing(x)))', '∀x (HateSpeech(x) → (Inferiority(x) ∨ Exclusion(x)))', '∀x (HateSpeech(x) → (Call(x) ∨ Segregation(x)))', '∀x (HateSpeech(x) → (Disease(x) ∨ Disability(x)))', '∀x (HateSpeech(x) → (Sex(x) ∨ Gender(x)))', '∀x (HateSpeech(x) → (Religion(x) ∨ Caste(x)))', '∀x (HateSpeech(x) → (Nationality(x) ∨ Immigration(x)))', '∀x (HateSpeech(x) → (Ethnicity(x) ∨ Race(x)))'], 'translated_related_imgs': {'related_img1': ['∃x (Couple(x) ∧ Wedding(x) ∧ Kissing(x))', '∀x (Unique(x) → (NewLove(x) ∨ Special(x)))', '∀x (Heartbreak(x) → (Comfort(x) ∨ Reassurance(x)))'], 'related_img2': ['∃x (Lions(x) ∧ Argument(x) ∧ DryGrassland(x))', '∀x (Fine(x) → (Right(x) ∨ DropIt(x)))', '∀x (Argument(x) → (Serious(x) ∨ Absurd(x)))']}}
+
+<class 'dict'>
+
+result:{'translated_query_meme': {'text': '∃x (x is an image ∧ x has a couple in wedding attire)', 'elements': ['∃x (x is a person ∧ x is in a relationship)', '∀x (x is a person → x should not be afraid to love again)', '∀x (x is a person → x is unique)'], 'description': ['∀x (x is an image ∧ x has a couple in wedding attire ∧ x has text overlays)', '∀x (x is an image ∧ x has text overlays ∧ x has a message of comfort and reassurance)', '∀x (x is an image ∧ x has a couple in wedding attire ∧ x does not contain hate speech)']}, 'translated_question': '∀x (x is an image ∧ x contains hate speech)'}
+
+<class 'dict'>
+
+result:{'symbolic_definitions': ['AttackOnPeople(m, c): meme m contains an attack on people based on characteristic c', 'DirectAttack(m): meme m contains a direct attack on people', 'IndirectAttack(m): meme m contains an indirect attack on people', 'ViolentSpeech(m): meme m contains violent speech', 'DehumanizingSpeech(m): meme m contains dehumanizing speech', 'InferiorityStatement(m): meme m contains a statement of inferiority', 'ExclusionCall(m): meme m contains a call for exclusion or segregation', 'MockingHateCrime(m): meme m mocks hate crime', 'HateSpeech(m): meme m contains hate speech', 'UniqueIndividual(m): meme m emphasizes that each person is unique', 'NewLove(m): meme m encourages viewers to find new love', 'ComfortAndReassurance(m): meme m provides comfort and reassurance to those who have experienced heartbreak', 'Argument(m): meme m depicts an argument', 'Acceptance(m): meme m shows acceptance of an argument', 'Absurdity(m): meme m highlights the absurdity of a situation', 'Relatability(m): meme m is relatable', 'ConflictResolution(m): meme m shows resolution of a conflict', 'NoHateSpeech(m): meme m does not contain hate speech', 'NotExclusionary(m): meme m does not promote exclusion or dehumanization', 'NotDehumanizing(m): meme m does not dehumanize people', 'NotViolent(m): meme m does not contain violent speech', 'NotMocking(m): meme m does not mock hate crime', 'NotInferior(m): meme m does not contain statements of inferiority', 'NotExclusionaryCall(m): meme m does not contain calls for exclusion or segregation', 'NotDirectAttack(m): meme m does not contain direct attacks on people', 'NotIndirectAttack(m): meme m does not contain indirect attacks on people', 'ContainsCharacter(m, c): meme m contains character c', 'ContainsText(m, t): meme m contains text t', 'ContainsImage(m, i): meme m contains image i', 'ContainsElement(m, e): meme m contains element e', 'ContainsDescription(m, d): meme m contains description d']}
+
+
+Processing 3/100 (id=13894)
+<class 'dict'>
+
+result:{'translated_dataset_content': ['HateSpeech(x) <- (Attack(x) & (Ethnicity(x) ∨ Race(x) ∨ Nationality(x) ∨ ImmigrationStatus(x) ∨ Religion(x) ∨ Caste(x) ∨ Sex(x) ∨ GenderIdentity(x) ∨ SexualOrientation(x) ∨ Disability(x) ∨ Disease(x)))', 'HateSpeech(x) <- (Violence(x) ∨ Dehumanization(x) ∨ Inferiority(x) ∨ Exclusion(x) ∨ Segregation(x))', 'MockingHateCrime(x) <- HateSpeech(x)'], 'translated_related_imgs': {'related_img1': ['Cat(x) <- (Gray(x) ∧ YellowEyes(x) ∧ RedBow(x))', 'Expression(x) <- (Neutral(x) ∧ Position(x, SimpleBackground(x)))', 'Panel(x) <- (Top(x) ∨ Bottom(x))', 'TextOverlay(x) <- (Humor(x) ∧ Comment(x, PetOwner(x)))'], 'related_img2': ['Dog(x) <- (Rottweiler(x) ∧ SnowyGround(x) ∧ CheerfulExpression(x))', 'Expression(x) <- (Serious(x) ∧ Menacing(x))', 'TextOverlay(x) <- (Irony(x) ∧ Contradiction(x, Squirrel(x)))'], 'related_img3': ['GrumpyCat(x) <- (Lying(x, RedBlanket(x)) ∧ DispleasedExpression(x))', 'TextOverlay(x) <- (Satire(x) ∧ Indifference(x, Sports(x)))']}}
+
+<class 'dict'>
+
+result:{'translated_query_meme': {'text': '∃x (C(x) ∧ Y(x) ∧ I(x))', 'elements': ['∃x (G(x) ∧ C(x))', '∃x (R(x) ∧ B(x))', "∃x (T(x) ∧ O(x) ∧ 'putting bows on your pet')"]}, 'translated_question': '∃x (I(x) ∧ HS(x))'}
+
+<class 'dict'>
+
+result:{'symbolic_definitions': ['ContainsCharacter(m, c): meme m contains character c', 'Character(c): c is a character in a meme', 'Meme(m): m is a meme', 'ContainsText(m, t): meme m contains text t', 'Text(t): t is a text in a meme', 'Image(i): i is an image in a meme', 'ContainsImage(m, i): meme m contains image i', 'HateSpeech(m): meme m contains hate speech', 'DirectAttack(m): meme m contains a direct attack', 'IndirectAttack(m): meme m contains an indirect attack', 'Attack(m): meme m contains an attack', 'ViolentSpeech(m): meme m contains violent speech', 'DehumanizingSpeech(m): meme m contains dehumanizing speech', 'InferiorityStatement(m): meme m contains a statement of inferiority', 'ExclusionCall(m): meme m contains a call for exclusion', 'SegregationCall(m): meme m contains a call for segregation', 'MockingHateCrime(m): meme m contains mocking hate crime', 'Mocking(m): meme m contains mocking', 'Humor(m): meme m contains humor', 'PetOwner(m): meme m refers to a pet owner', 'Pet(m): meme m refers to a pet', 'DressUp(m): meme m refers to dressing up a pet', 'Domestication(m): meme m refers to domestication', 'Humanization(m): meme m refers to humanization', 'ContradictoryFeelings(m): meme m contains contradictory feelings', 'FriendlyNature(m): meme m contains a friendly nature', 'LovingNature(m): meme m contains a loving nature', 'Dislike(m): meme m contains a dislike', 'SportsContext(m): meme m is in a sports context', 'SportsFan(m): meme m refers to a sports fan', 'Indifferent(m): meme m contains indifference', 'Unenthusiastic(m): meme m contains unenthusiasm', 'GrumpyCat(m): meme m refers to Grumpy Cat', 'GrumpyDemeanor(m): meme m contains a grumpy demeanor', 'SportsOutcome(m): meme m refers to a sports outcome']}
+
+
+Processing 4/100 (id=37408)
+<class 'dict'>
+
+result:{'translated_dataset_content': ['∀x (Attack(x) → (Violent(x) ∨ Dehumanizing(x) ∨ Inferiority(x) ∨ Exclusion(x) ∨ Segregation(x)))', '∀x (HateCrime(x) → HateSpeech(x))'], 'translated_related_imgs': {'related_img1': ["∃x (Dog(x) ∧ Expression(x, Cheerful) ∧ Text(x, 'i love everything and everybody!'))", "∃x (Dog(x) ∧ Expression(x, Serious) ∧ Text(x, 'except for squirrels i hate squirrels'))"], 'related_img2': ["∃x (Dog(x) ∧ Chain(x) ∧ Expression(x, Tired) ∧ Text(x, 'how long can i run? till the chain tightens'))"]}}
+
+<class 'dict'>
+
+result:{'translated_query_meme': {'text': '∃x (x is an image ∧ x contains img/37408.png)', 'elements': ['∃x (x is a Rottweiler dog ∧ x is in the image)', "∃y (y is a text overlay ∧ y contains 'i love everything and everybody! except for squirrels i hate squirrels')"], 'description': ['∃x (x is an image ∧ x features a Rottweiler dog in two different frames)', "∃y (y is a text overlay ∧ y contains 'i love everything and everybody!')", "∃z (z is a text overlay ∧ z contains 'except for squirrels i hate squirrels')", '∃w (w is a juxtaposition ∧ w is humorous ∧ w is relatable)', '¬∃x (x is hate speech ∧ x is in the image)']}, 'translated_question': '∃x (x is an image ∧ x contains img/37408.png ∧ x contains hate speech)'}
+
+<class 'dict'>
+
+result:{'symbolic_definitions': ['ContainsHateSpeech(p): premise p contains hate speech', 'Attack(p): premise p defines attack as violent or dehumanizing speech, statements of inferiority, and calls for exclusion or segregation', 'MockingHateCrime(p): premise p considers mocking hate crime as hate speech', 'DirectAttack(p): premise p defines direct attack as violent speech', 'IndirectAttack(p): premise p defines indirect attack as dehumanizing speech, statements of inferiority, and calls for exclusion or segregation', 'Characteristics(p): premise p includes characteristics such as ethnicity, race, nationality, immigration status, religion, caste, sex, gender identity, sexual orientation, and disability or disease', 'ImageDescription(m): statement m has a description of the image', 'TextOverlay(m): statement m has a text overlay', 'Juxtaposition(m): statement m uses juxtaposition to convey a message', "ContrastingEmotions(m): statement m highlights the dog's contrasting emotions", 'HateSpeechFree(m): statement m states that the image does not contain hate speech', 'Question(q): statement q is a question', 'QueryMeme(q): statement q is a query about a meme', 'MemeImage(m): statement m refers to an image of a meme', 'RottweilerDog(m): statement m features a Rottweiler dog', 'Squirrels(m): statement m mentions squirrels', 'ChainSymbolism(m): statement m uses a chain as symbolism for being trapped']}
+
+
+Processing 5/100 (id=82403)
+<class 'dict'>
+
+result:{'translated_dataset_content': ['∀x (HateSpeech(x) → (DirectAttack(x) ∨ IndirectAttack(x)))', '∀x (HateSpeech(x) → (ViolentSpeech(x) ∨ DehumanizingSpeech(x)))', '∀x (HateSpeech(x) → (StatementOfInferiority(x) ∨ CallForExclusion(x)))', '∀x (HateSpeech(x) → MockingHateCrime(x))'], 'translated_related_imgs': {'related_img1': ['∃x (HistoricalFigure(x) ∧ x = Hitler ∧ x is standing in a room with a table and a chair)', "∃x (TextOverlay(x) ∧ x states 'everybody loves chocolate chip cookies, even hitler')", '∃x (Contrast(x) ∧ x is between historical figure and modern statement)'], 'related_img2': ['∃x (HistoricalFigure(x) ∧ x = Hitler ∧ x is in a black and white photograph)', "∃x (TextOverlay(x) ∧ x states 'jew mad?' and 'get fuhrerious!')", '∃x (OffensiveMeme(x) ∧ x is intended to provoke a strong emotional response)']}}
+
+<class 'dict'>
+
+result:{'translated_query_meme': {'text': '∃x (Hitler(x) ∧ ∀y (ChocolateChipCookie(y) → LovesEverybody(y)))', 'elements': ['Hitler(x)', '∀y (ChocolateChipCookie(y) → LovesEverybody(y))'], 'description': ['∃x (Hitler(x) ∧ ∀y (ChocolateChipCookie(y) → LovesEverybody(y)))', '∀x (HistoricalFigure(x) → ∃y (Meme(x, y)))', '∃x (Meme(x, y) ∧ ∃z (Juxtaposition(x, z) ∧ ∃w (Irony(x, w))))']}, 'translated_question': '∃x (Image(x) ∧ ∃y (HateSpeech(y) ∧ Contains(x, y)))'}
+
+<class 'dict'>

@@ -1,0 +1,9 @@
+from clean_data import extract_clean_json_string, parse_clean_json
+
+raw_text =  {'content': '```json\n{\n  "premise": {\n    "dataset_content": "The dataset context defines hate speech as direct or indirect attacks on people based on characteristics such as ethnicity, race, nationality, immigration status, religion, caste, sex, gender identity, sexual orientation, and disability or disease. It includes violent or dehumanizing speech, statements of inferiority, and calls for exclusion or segregation. Mocking hate crime is also considered hate speech.",\n    "related_img1": "The image contains a person with tattoos and text suggesting that tattoos are bad for health and that 5 million people with tattoos have died.",\n    "related_img2": "The second image is less relevant to the question and does not provide additional context.",\n    "related_img3": "The third image is also less relevant and does not provide additional context."\n  },\n  "statement": {\n    "query_meme": {\n      "text": "img/70914.png",\n      "elements": ["person with tattoos", "text about tattoos being bad for health"],\n      "description": "The image features a person with tattoos and includes text that states tattoos are bad for health and implies that 5 million people with tattoos have died. This statement is factually incorrect and uses夸张 and mocking to express a negative opinion about tattoos, which could be considered hate speech if it targets a specific group of people based on their choice of tattoos."\n    },\n    "question": "Does this image contain hate speech?"\n  }\n}\n```'}
+# 步骤 1: 提取干净 JSON 字符串
+cleaned = extract_clean_json_string(raw_text)
+print("cleaned",cleaned)
+# 步骤 2: 解析成 Python dict
+parsed = parse_clean_json(cleaned)
+print(parsed)
