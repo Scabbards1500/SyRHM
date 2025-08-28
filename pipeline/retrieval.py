@@ -15,9 +15,11 @@ class InsertionStage:
     """数据插入阶段：将解析后的数据插入到 Milvus 向量数据库"""
 
     def __init__(self):
-        self.client = MilvusClient("milvus_demo.db")
         self.weight_elements = 2.0
         self.weight_description = 1.5
+        self.client = None
+
+
 
     def meme_exists(self, meme_id):
         """判断 meme 是否已存在于 Milvus"""
@@ -36,14 +38,15 @@ class InsertionStage:
 
     def run(self, dataset_config):
         print("--- Running Insertion Stage ---")
+        self.client = MilvusClient("milvus_demo.db")
         print(f"Dataset: {dataset_config.dataset_name} (for insertion)")
         print(f"Data source: {dataset_config.parsed_output}")
 
         if not self.client.has_collection(COLLECTION_NAME):
             print("Creating new Milvus collection...")
-            create_collection()
+            create_collection(self.client)
             print("Creating index...")
-            create_index(COLLECTION_NAME)
+            create_index(client=self.client,collection_name=COLLECTION_NAME)
 
         if not os.path.exists(dataset_config.parsed_output):
             print(f"Error: Parsed data file not found at {dataset_config.parsed_output}")
@@ -67,9 +70,11 @@ class InsertionStage:
             try:
                 print(f"[{idx + 1}] Inserting new meme ID: {meme_id}")
                 insert_from_json2(
+                    client= self.client,
                     json_path=None,  # 改为直接插入一条数据
                     single_meme=meme,  # 你需要在 insert_from_json2 中支持这个参数
-                    img_base_path=f"dataset/{dataset_config.dataset_name}/img",
+                    # img_base_path=f"dataset/{dataset_config.dataset_name}/img",
+                    img_base_path=dataset_config.image_dir,
                     weight_elements=self.weight_elements,
                     weight_description=self.weight_description
                 )
@@ -84,10 +89,10 @@ class RetrievalStage:
     """检索阶段：基于 Milvus 向量数据库进行相似性检索"""
 
     def __init__(self):
-        self.client = MilvusClient("milvus_demo.db")
         self.top_k = 5  # 检索的相似项目数量
         self.weight_elements = 2.0  # 元素权重
         self.weight_description = 1.5  # 描述权重
+        self.client = None
 
     def _retrieve_similar_items(self, item, dataset_config):
         """为单个项目检索相似项目"""
@@ -109,6 +114,7 @@ class RetrievalStage:
         try:
             # 使用图像+文本进行检索
             retrieved_items = query_by_image_text2(
+                client=self.client,
                 img_path=img_path,
                 text=text,
                 elements=elements,
@@ -123,6 +129,7 @@ class RetrievalStage:
             return []
 
     def run(self, dataset_config):
+        self.client = MilvusClient("milvus_demo.db")
         try:
             stats = self.client.get_collection_stats(COLLECTION_NAME)
             total_entities = stats.get("row_count", 0)
@@ -200,27 +207,3 @@ class RetrievalStage:
         print(f"Statistics: Total {total_retrieved} items retrieved, average {avg_retrieved:.1f} per item.")
 
         print("--- Retrieval Stage Finished ---\n")
-
-
-if __name__ == "__main__":
-    from config import DatasetConfig
-
-    # 这是一个如何使用新类的示例
-    # 在实际的主流程中，您会分别配置和调用这两个阶段
-
-    # 1. 假设我们为 "FHM" 数据集运行插入阶段（使用训练数据）
-    # 注意: 在实际使用中, 您需要确保 'parsed_output' 指向解析后的 *训练* 数据
-    print("--- Example: Running Insertion for FHM Training Data ---")
-    fhm_train_config = DatasetConfig("FHM")
-    # 假设解析后的训练数据在 fhm_train_config.parsed_output
-    insertion = InsertionStage()
-    insertion.run(fhm_train_config)
-
-    # 2. 然后，为 "FHM" 数据集运行检索阶段（使用测试数据）
-    # 注意: 在实际使用中, 您需要确保 'parsed_output' 指向解析后的 *测试* 数据
-    print("--- Example: Running Retrieval for FHM Test Data ---")
-    fhm_test_config = DatasetConfig("FHM")
-    # 假设解析后的测试数据也在 fhm_test_config.parsed_output
-    # 并且 fhm_test_config.retrieved_output 是您想保存检索结果的地方
-    retrieval = RetrievalStage()
-    retrieval.run(fhm_test_config)

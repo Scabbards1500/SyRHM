@@ -3,19 +3,31 @@ import json
 import os
 import base64
 from config import Config
-from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, OpenAIVLModelCaller, QwenVLModelCaller
-
+import re
+from utils.modle_caller import (OpenAILLMModelCaller, QwenLLMModelCaller, 
+                               OpenAIVLModelCaller, QwenVLModelCaller,
+                               LocalVLMModelCaller, LocalLLMModelCaller)
 
 class ExtractorStage:
     """Extraction stage: Convert retrieval results to Premise and Statement format"""
 
-    def __init__(self, use_openai=False, use_llm=False, use_vlm=False):
+    def __init__(self, use_openai=False, use_llm=False, use_vlm=False, 
+                 use_local_model=False, local_vlm_model=None, local_llm_model=None):
         self.use_openai = use_openai
         self.use_llm = use_llm
         self.use_vlm = use_vlm
+        self.use_local_model = use_local_model
 
         if self.use_llm or self.use_vlm:
-            if self.use_openai:
+            if self.use_local_model:
+                # 使用本地模型
+                if self.use_vlm :
+                    self.model_caller = local_vlm_model
+                elif self.use_llm :
+                    self.model_caller = local_llm_model
+                else:
+                    raise ValueError("Local model path not provided for the specified model type")
+            elif self.use_openai:
                 if self.use_vlm:
                     self.model_caller = OpenAIVLModelCaller()
                 else:
@@ -31,39 +43,153 @@ class ExtractorStage:
         with open(image_path, "rb") as image_file:
             return base64.b64encode(image_file.read()).decode("utf-8")
 
-    def call_model(self, prompt: str, max_tokens: int = 4096, temperature: float = 0.2, base64_img: str = None) -> str:
+    def build_schema(self,related_num: int):
+        # 动态生成 related_imgN 的 properties 和 required
+        related_imgs = {
+            f"related_img{i}": {"type": "string"}
+            for i in range(1, related_num + 1)
+        }
+
+        schema = {
+            "type": "object",
+            "properties": {
+                "premise": {
+                    "type": "object",
+                    "properties": {
+                        "dataset_content": {"type": "string"},
+                        **related_imgs
+                    },
+                    "required": ["dataset_content"] + [f"related_img{i}" for i in range(1, related_num + 1)],
+                    "additionalProperties": False
+                },
+                "statement": {
+                    "type": "object",
+                    "properties": {
+                        "query_meme": {
+                            "type": "object",
+                            "properties": {
+                                "text": {"type": "string"},
+                                "elements": {
+                                    "type": "array",
+                                    "items": {"type": "string"},
+                                    "minItems": 1
+                                },
+                                "description": {"type": "string"}
+                            },
+                            "required": ["text", "elements", "description"],
+                            "additionalProperties": False
+                        },
+                        "question": {"type": "string"}
+                    },
+                    "required": ["query_meme", "question"],
+                    "additionalProperties": False
+                }
+            },
+            "required": ["premise", "statement"],
+            "additionalProperties": False
+        }
+
+        return schema
+
+    def call_model(self, prompt: str, max_tokens: int = 4096, temperature: float = 0.5,
+               base64_img: str = None, image_path: str = None) -> str:
         """Call LLM/VLM model to extract key content"""
         try:
-            if self.use_vlm and base64_img:
-                # VLM模式，包含图片输入
-                image_url = f"data:image/png;base64,{base64_img}"
-                user_content = [
-                    {"type": "text", "text": prompt},
-                    {"type": "image_url", "image_url": {"url": image_url}},
-                ]
+            if self.use_vlm:
+                if self.use_local_model:
+                    # 本地 VLM：直接传“原图路径”或 PIL.Image —— 不用 base64
+                    if not image_path or not os.path.exists(image_path):
+                        raise FileNotFoundError(f"Local VLM needs image_path, got: {image_path}")
+                    user_content = [
+                        {"type": "text", "text": prompt},
+                        {"type": "image", "image": image_path},  # Qwen2.5-VL 期望的键是 image
+                    ]
+                else:
+                    # 远程(OpenAI / Qwen API)：继续用 base64 的 data URI
+                    if not base64_img:
+                        raise ValueError("VLM with remote API requires base64_img")
+                    image_url = f"data:image/png;base64,{base64_img}"
+                    # OpenAI 用 image_url；阿里云Qwen也兼容 image_url
+                    user_content = [
+                        {"type": "text", "text": prompt},
+                        {"type": "image_url", "image_url": {"url": image_url}},
+                    ]
             else:
-                # LLM模式，仅文本输入
+                # 纯 LLM：文本
                 user_content = prompt
 
-            result = self.model_caller.call_model(
-                system_prompt="You are an API. Respond ONLY with a valid JSON object and nothing else.",
-                user_content=user_content,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                response_format={"type": "json_object"} if self.use_openai else None,
-            )
+            system_prompt = """
+            You are a JSON-only API for structured content extraction.
             
-            # 处理不同的返回格式
-            if hasattr(result, 'choices'):
-                raw_text = result.choices[0].message.content
-            elif isinstance(result, dict) and 'choices' in result:
-                raw_text = result['choices'][0]['message']['content']
+            You must return ONLY a single, valid JSON object.
+            - Do NOT repeat the output format multiple times.
+            - Do NOT add commentary or clarification.
+            - The output must be a single instance of the requested JSON structure.
+            
+            If uncertain, do your best based on the input. But never explain — just return one clean JSON object.
+            """
+
+            if self.use_vlm:
+                result = self.model_caller.call_model(
+                    system_prompt=system_prompt,
+                    user_content=user_content,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    response_format={"type": "json_object"},
+                )
+                if isinstance(result, dict) and "content" in result:
+                    # 如果结果是 {"content": "{\n  \"premise\": {...}\n}"} 格式
+                    content = result["content"]
+
+                    # 去除 Markdown 代码块标记
+                    if content.startswith("```json\n") and content.endswith("\n```"):
+                        content = content[7:-4]  # 去除 ```json\n 和 \n```
+                    elif content.startswith("```") and content.endswith("```"):
+                        content = content[3:-3]  # 去除 ``` 标记
+
+                    # 🔧 关键修复：处理转义字符
+                    try:
+                        # 方法1：直接解析转义的JSON字符串
+                        cleaned_result = json.loads(content)
+                        result = json.dumps(cleaned_result, ensure_ascii=False)
+                    except json.JSONDecodeError:
+                        try:
+                            # 方法2：如果直接解析失败，尝试处理转义字符
+                            # 替换常见的转义序列
+                            content = content.replace('\\n', '\n').replace('\\t', '\t')
+                            content = content.replace('\\"', '"').replace("\\'", "'")
+                            # 再次尝试解析
+                            cleaned_result = json.loads(content)
+                            result = json.dumps(cleaned_result, ensure_ascii=False)
+                        except json.JSONDecodeError:
+                            try:
+                                # 方法3：使用 ast.literal_eval 作为最后手段
+                                import ast
+                                cleaned_result = ast.literal_eval(content)
+                                result = json.dumps(cleaned_result, ensure_ascii=False)
+                            except (ValueError, SyntaxError):
+                                # 如果所有方法都失败，返回原始结果
+                                print(f"Warning: Could not parse cleaned content, using original result")
+                                result = json.dumps(result, ensure_ascii=False)
+                else:
+                    result = json.dumps(result, ensure_ascii=False)
+
+                print(f"result: {result}")
+                return result
             else:
-                raw_text = str(result)
-                
-            return raw_text
+                schema = self.build_schema(related_num=3)
+                result = self.model_caller.call_model(
+                    schema=schema,
+                    system_prompt=system_prompt,
+                    user_content=user_content,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    response_format={"type": "json_object"},
+                )
+                return result
         except Exception as e:
             print(f"Error calling model: {e}")
+            print(f"result: {result}\n")
             return json.dumps({
                 "premise": "ERROR: Could not extract premise",
                 "statement": "ERROR: Could not extract statement"
@@ -73,13 +199,20 @@ class ExtractorStage:
         """Extract premise and statement using LLM/VLM"""
         # 准备图片输入
         base64_img = None
+        img_path_for_local = None
         if self.use_vlm and image_path and os.path.exists(image_path):
-            base64_img = self.encode_image_to_base64(image_path)
-        
+            if self.use_local_model:
+                img_path_for_local = image_path  # 本地直接传原图路径
+            else:
+                base64_img = self.encode_image_to_base64(image_path)  # 远程走 base64
+
         # Prepare input for LLM
         retrieved_info = ""
         if retrieved_items and isinstance(retrieved_items, list):
-            for i, ret_item in enumerate(retrieved_items[:3], 1):
+            # print(retrieved_items[0])
+            # print("\n")
+            # print(retrieved_items[1])
+            for i, ret_item in enumerate(retrieved_items[1:4], 1):
                 if isinstance(ret_item, dict):
                     img_name = ret_item.get("img", "")
                     score = ret_item.get("score", 0)
@@ -102,55 +235,54 @@ class ExtractorStage:
             You are tasked with analyzing visual and textual information to extract factual and reasoning-relevant content. You now have direct access to the query image. Please examine the image content directly and use it to enhance your analysis while following the extraction guidelines below.
 
             Avoid emotional evaluations or unsupported personal opinions. However, if communicative strategies (e.g., irony, sarcasm, exaggeration, self-deprecation) or socially charged visual signals (e.g., sexualized posture, objectification cues, stereotypes) are clearly implied by the content, you are encouraged to identify and describe them explicitly.
-            
+
             Focus on visual elements, textual content, and the relationships or contrasts among them. Where relevant, infer expressive intent and humor mechanisms to aid accurate downstream reasoning.
 
             ---
-
-            **Dataset Context Definition:**  
+                
+            Dataset Context Definition:
             {context_definition}
 
             ---
 
-            **Retrieved Related Images (if any):**  
+            Retrieved Related Images (if any):
             {retrieved_info if retrieved_info else "None"}
 
             ---
 
-            **Query Image Information:**  
+            Query Image Information:
             - Image: {item.get('img', '')}
             - Elements: {', '.join(str(elem) for elem in item.get('elements', [])) if item.get('elements') else 'None'}
-
+            - Description: {item.get('description', '')}
             ---
 
-            **Question:**  
+            Question:
             {question}
-
             ---
+            Important: You now have direct access to the query image. Please examine the image content directly and use it to enhance your analysis. Focus on objective relationships or contrasts between the image elements, the dataset context, and the question.
 
-            **Important:** You now have direct access to the query image. Please examine the image content directly and use it to enhance your analysis. Focus on objective relationships or contrasts between the image elements, the dataset context, and the question.
-
-            **Expected Output:**  
+            Expected Output:
             Please return a JSON object with the following structure:
 
-            ```json
             {{
               "premise": {{
                 "dataset_content": "A concise description of the dataset's context.",
                 "related_img1": "Key factual content from first retrieved image (if any).",
-                "related_img2": "Key factual content from second retrieved image (if any).",
+                "related_img2": ......,
+                "related_img3": ......,
                 ...
               }},
               "statement": {{
                 "query_meme": {{
-                  "text": "Image name or identifier",
-                  "elements": ["element1", "element2"],
+                  "text": "Image caption",
+                  "elements": ["element1", "element2",.....],
                   "description": "A fact-based description that integrates the query image content with the question. In addition to describing visual and textual elements, you may infer clearly implied expressive intent (e.g., self-deprecating, ironic, mocking others) and humor mechanisms (e.g., contrast, exaggeration, stereotype reversal) when relevant. Avoid unsupported emotional judgments or speculative interpretations."
                 }},
                 "question": "{question}"
               }}
             }}
             """
+
         else:
             # LLM模式的提示词，保持原有格式
             prompt = f"""
@@ -189,51 +321,38 @@ class ExtractorStage:
               "premise": {{
                 "dataset_content": "A concise description of the dataset's context.",
                 "related_img1": "Key factual content from first retrieved image (if any).",
-                "related_img2": "Key factual content from second retrieved image (if any).",
+                "related_img2": ......,
+                "related_img3": ......,
                 ...
               }},
               "statement": {{
                 "query_meme": {{
-                  "text": "Image name or identifier",
+                  "text": "Image caption",,
                   "elements": ["element1", "element2"],
                   "description": "A fact-based description that combines the query image content with the question, without reusing the original description. Avoid subjective phrases or evaluations. Focus on objective relationships or contrasts between the image elements, the dataset context, and the question."
                 }},
                 "question": "{question}"
               }}
             }}
+            
+            Validate your JSON against this schema before returning. If it fails, fix and retry internally, then return only the final JSON
+            Do not include any other text or explanations. Output only the JSON object and immediately after the final closing brace, output the exact string:
+            
+            ===END===
+            
+            Stop generating after this.
             """
 
-        raw_text = self.call_model(prompt, base64_img=base64_img)
+        raw_text = self.call_model(prompt, base64_img=base64_img, image_path=img_path_for_local)
+        parsed = json.loads(raw_text)
 
-        try:
-            # 首先尝试直接解析
-            raw_text = raw_text.replace(""", "\"").replace(""", "\"").replace("'", "'")
-            
-            # 尝试解析标准JSON
-            try:
-                parsed = json.loads(raw_text)
-            except json.JSONDecodeError:
-                # 如果标准JSON解析失败，尝试解析Python字典格式
-                try:
-                    # 将Python字典格式转换为标准JSON格式
-                    import ast
-                    parsed = ast.literal_eval(raw_text)
-                except (ValueError, SyntaxError):
-                    # 如果都失败，尝试安全解析
-                    from utils.clean_data import safe_json_parse
-                    parsed = safe_json_parse(raw_text, None)
-                    if not parsed:
-                        raise json.JSONDecodeError("Failed to parse both JSON and Python dict", raw_text, 0)
-            
-            premise = parsed.get("premise", "ERROR: Could not extract premise")
-            statement = parsed.get("statement", "ERROR: Could not extract statement")
-            return premise, statement
-            
-        except Exception as e:
-            print(f"\n❌ JSON decode error in LLM extraction!")
-            print(f"Raw LLM output:\n{raw_text}")
-            print(f"Exception: {e}\n")
-            return "ERROR: Could not parse LLM output", "ERROR: Could not parse LLM output"
+        if not parsed:
+            print("⚠️ 无法解析模型输出")
+            return "ERROR: Could not extract premise", "ERROR: Could not extract statement"
+
+        premise = parsed.get("premise", "ERROR: Could not extract premise")
+        statement = parsed.get("statement", "ERROR: Could not extract statement")
+        return premise, statement
 
     def _format_premise(self, context_definition: str, retrieved_items: list) -> dict:
         """Format premise information as structured JSON
@@ -251,10 +370,11 @@ class ExtractorStage:
 
         # Add retrieved image information - keep original format
         if retrieved_items and isinstance(retrieved_items, list):
-            for i, item in enumerate(retrieved_items[:3], 1):  # Only take top 3 most relevant
+            for i, item in enumerate(retrieved_items[1:4], 1):  # Only take top 3 most relevant
                 if isinstance(item, dict):
-                    # Keep the original retrieved item structure
-                    premise[f"related_img{i}"] = item
+                    # Keep only selected fields
+                    selected_fields = {k: item[k] for k in ["id", "text", "elements", "description"] if k in item}
+                    premise[f"related_img{i}"] = selected_fields
         else:
             premise["related_img1"] = "No related images found"
 
@@ -271,14 +391,15 @@ class ExtractorStage:
             Formatted statement dictionary
         """
         # Get query image information
-        img_name = item.get("img", "")
+        text = item.get("text", "")
+        print("==text==",text)
         elements = item.get("elements", [])
         description = item.get("description", "")
 
         # Create statement structure matching the expected format
         statement = {
             "query_meme": {
-                "text": img_name,
+                "text": text,
                 "elements": elements if elements else [],
                 "description": description if description else ""
             },
@@ -295,7 +416,12 @@ class ExtractorStage:
         print(f"Output: {dataset_config.extracted_output}")
         print(f"LLM Extraction: {'Enabled' if (self.use_llm or self.use_vlm) else 'Disabled'}")
         if self.use_llm or self.use_vlm:
-            if self.use_vlm:
+            if self.use_local_model:
+                if self.use_vlm:
+                    print(f"Mode: Local VLM ({Config.LOCAL_VLM_PATH})")
+                elif self.use_llm:
+                    print(f"Mode: Local LLM ({Config.LOCAL_LLM_PATH})")
+            elif self.use_vlm:
                 print(f"Mode: VLM ({'OpenAI' if self.use_openai else 'Qwen'})")
             else:
                 print(f"Mode: LLM ({'OpenAI' if self.use_openai else 'Qwen'})")
@@ -379,8 +505,9 @@ class ExtractorStage:
                         image_path
                     )
                 else:
+                    filtered_context_definition = " ".join(dataset_config.context_definition.split())
                     premise = self._format_premise(
-                        dataset_config.context_definition,
+                        filtered_context_definition,
                         item.get("retrieved", [])
                     )
                     statement = self._format_statement(item, question)

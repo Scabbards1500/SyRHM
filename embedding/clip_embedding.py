@@ -4,13 +4,15 @@ from pymilvus import MilvusClient, FieldSchema, CollectionSchema, DataType
 import torch
 from transformers import CLIPModel, CLIPImageProcessor, CLIPTokenizer
 from PIL import Image
+from config import Config
 
 # ✅ 用这个替代你之前的导入
 
+
 # 模型路径
-model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32")
-tokenizer = CLIPTokenizer.from_pretrained("openai/clip-vit-base-patch32")
-image_processor = CLIPImageProcessor.from_pretrained("openai/clip-vit-base-patch32")
+model = CLIPModel.from_pretrained(Config.LOCAL_CLIP_PATH)
+tokenizer = CLIPTokenizer.from_pretrained(Config.LOCAL_CLIP_PATH)
+image_processor = CLIPImageProcessor.from_pretrained(Config.LOCAL_CLIP_PATH)
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 model.to(device)

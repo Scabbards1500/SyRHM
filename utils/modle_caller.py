@@ -1,10 +1,15 @@
 import json
+import os
 from typing import Dict, List, Union, Optional
 import requests
 import openai
 from config import Config
 
+from vllm import LLM, SamplingParams
+from vllm.sampling_params import GuidedDecodingParams
 
+
+"""=====================================OPENAI API===================================="""
 class OpenAIVLModelCaller:
     """适用于 GPT-4o 等新模型的 OpenAI vision annd language 模型调用类"""
 
@@ -20,7 +25,7 @@ class OpenAIVLModelCaller:
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_content}
         ]
-        
+
         create_params = {
             "model": self.model,
             "messages": messages,
@@ -34,11 +39,11 @@ class OpenAIVLModelCaller:
         response_content = ""
         try:
             response = self.client.chat.completions.create(**create_params)
-            
+
             # 检查响应内容是否为空
             if not response.choices or not response.choices[0].message or not response.choices[0].message.content:
                 raise Exception("OpenAI API returned empty response content")
-            
+
             response_content = response.choices[0].message.content.strip()
             if response_content.startswith("```json\n"):
                 response_content = response_content[7:-3].strip()
@@ -64,7 +69,7 @@ class OpenAILLMModelCaller:
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_content}
         ]
-        
+
         create_params = {
             "model": self.model,
             "messages": messages,
@@ -78,11 +83,11 @@ class OpenAILLMModelCaller:
         response_content = ""
         try:
             response = self.client.chat.completions.create(**create_params)
-            
+
             # 检查响应内容是否为空
             if not response.choices or not response.choices[0].message or not response.choices[0].message.content:
                 raise Exception("OpenAI API returned empty response content")
-            
+
             response_content = response.choices[0].message.content.strip()
             if response_content.startswith("```json\n"):
                 response_content = response_content[7:-3].strip()
@@ -92,7 +97,7 @@ class OpenAILLMModelCaller:
         except Exception as e:
             raise Exception(f"OpenAI API request failed: {str(e)}")
 
-
+"""=====================================QWEN API===================================="""
 class QwenVLModelCaller:
     """通用的 Qwen vision and language 模型调用类"""
 
@@ -148,11 +153,11 @@ class QwenVLModelCaller:
             response = requests.post(self.base_url, headers=self.headers, json=data)
             response.raise_for_status()
             result = response.json()
-            
+
             # 检查响应内容是否为空
             if not result.get("choices") or not result["choices"][0].get("message") or not result["choices"][0]["message"].get("content"):
                 raise Exception("API returned empty response content")
-            
+
             response_content = result["choices"][0]["message"]["content"].strip()
             if response_content.startswith("```json\n"):
                 response_content = response_content[7:-3].strip()
@@ -205,11 +210,11 @@ class QwenLLMModelCaller:
             response = requests.post(self.base_url, headers=self.headers, json=data)
             response.raise_for_status()
             result = response.json()
-            
+
             # 检查响应内容是否为空
             if not result.get("choices") or not result["choices"][0].get("message") or not result["choices"][0]["message"].get("content"):
                 raise Exception("API returned empty response content")
-            
+
             response_content = result["choices"][0]["message"]["content"].strip()
             if response_content.startswith("```json\n"):
                 response_content = response_content[7:-3].strip()
@@ -222,3 +227,280 @@ class QwenLLMModelCaller:
             raise Exception(f"Unexpected error: {str(e)}")
 
 
+"""=====================================LOCAL MODEL===================================="""
+import torch
+import json
+from typing import Union, List, Dict, Optional
+from transformers import AutoTokenizer, AutoModel, AutoProcessor, GenerationConfig, AutoModelForCausalLM, AutoConfig, StoppingCriteria, StoppingCriteriaList
+from qwen_vl_utils import process_vision_info  # 你需要确保这个模块存在
+
+class StopOnEndStr(StoppingCriteria):
+    def __init__(self, tokenizer, stop_str="END"):
+        super().__init__()
+        self.tokenizer = tokenizer
+        self.stop_str = stop_str
+        self.stop_token_ids = tokenizer(stop_str, add_special_tokens=False).input_ids
+
+    def __call__(self, input_ids, scores, **kwargs):
+        # 检查当前生成的token序列的末尾是否出现了停止字符串对应的token序列
+        if len(input_ids[0]) < len(self.stop_token_ids):
+            return False
+        if input_ids[0][-len(self.stop_token_ids):].tolist() == self.stop_token_ids:
+            return True
+        return False
+
+"""============== normal ============"""
+class LocalVLMModelCaller:
+    """本地视觉语言模型调用类，兼容 Qwen2.5-VL / LLaVA 等"""
+
+    def __init__(self):
+        self.model_path = Config.LOCAL_VLM_PATH
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self.model = None
+        self.tokenizer = None
+        self.processor = None
+        self._load_model()
+
+    def _load_model(self):
+        """自动加载视觉语言模型及其处理器"""
+        try:
+            print(f"Loading local VLM model from {self.model_path}...")
+
+            config = AutoConfig.from_pretrained(self.model_path, trust_remote_code=True)
+            self.tokenizer = AutoTokenizer.from_pretrained(self.model_path, trust_remote_code=True)
+            self.processor = AutoProcessor.from_pretrained(self.model_path, trust_remote_code=True)
+
+            # 判断模型类型（适配 Qwen2.5-VL / LLaVA）
+            if config.model_type.startswith("qwen"):
+                from transformers import Qwen2_5_VLForConditionalGeneration
+                self.model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+                    self.model_path,
+                    torch_dtype=torch.float16 if self.device == "cuda" else torch.float32,
+                    device_map="auto",
+                    trust_remote_code=True
+                )
+            else:
+                self.model = AutoModel.from_pretrained(
+                    self.model_path,
+                    torch_dtype=torch.float16 if self.device == "cuda" else torch.float32,
+                    device_map="auto" if self.device == "cuda" else None,
+                    trust_remote_code=True
+                )
+
+            print(f"Local VLM model loaded successfully on {self.device}")
+        except Exception as e:
+            raise Exception(f"Failed to load local VLM model from {self.model_path}: {str(e)}")
+
+    def call_model(self, system_prompt: str, user_content: Union[str, List[Dict]],
+                   temperature: float = 1.0, max_tokens: int = 512, response_format: Optional[Dict] = None, **kwargs) -> Dict:
+        """调用本地VLM模型，支持文本或图文混合输入"""
+
+        try:
+            if isinstance(user_content, str):
+                # 文本-only 模式（可用于纯语言模型）
+                full_prompt = f"{system_prompt}\n\n{user_content}"
+                inputs = self.tokenizer(full_prompt, return_tensors="pt", truncation=True, max_length=2048)
+                inputs = inputs.to(self.device)
+
+            elif isinstance(user_content, list):
+                # 图文多模态模式
+                messages = [
+                    {
+                        "role": "system",
+                        "content": [{"type": "text", "text": system_prompt}]
+                    },
+                    {
+                        "role": "user",
+                        "content": user_content
+                    }
+                ]
+                text = self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+
+                image_inputs, video_inputs = process_vision_info(messages)
+
+                inputs = self.processor(
+                    text=[text],
+                    images=image_inputs,
+                    videos=video_inputs,
+                    padding=True,
+                    return_tensors="pt"
+                )
+                inputs = inputs.to(self.device)
+            else:
+                raise ValueError("user_content must be str or list of multimodal dicts")
+
+            # 推理生成
+
+            generation_config = GenerationConfig(
+                max_new_tokens=max_tokens,
+                temperature=temperature,
+                do_sample=temperature > 0,
+                pad_token_id=self.tokenizer.eos_token_id,
+                eos_token_id=self.tokenizer.eos_token_id,
+                **kwargs
+            )
+            with torch.no_grad():
+                outputs = self.model.generate(
+                    **inputs,
+                    generation_config=generation_config
+                )
+            # 解码文本（跳过 prompt 部分）
+            if hasattr(inputs, "input_ids"):
+                generated_ids_trimmed = [
+                    out_ids[len(in_ids):] for in_ids, out_ids in zip(inputs.input_ids, outputs)
+                ]
+            else:
+                generated_ids_trimmed = outputs
+
+            # output_text = self.processor.batch_decode(
+            #     generated_ids_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False
+            # )[0]
+
+            output_text = self.processor.batch_decode(
+                generated_ids_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False
+            )[0]
+            if response_format and response_format.get("type") == "json_object":
+                try:
+                    json_start = output_text.find('{')
+                    json_end = output_text.rfind('}') + 1
+                    if json_start != -1 and json_end != 0:
+                        json_str = output_text[json_start:json_end]
+                        return json.loads(json_str)
+                except json.JSONDecodeError:
+                    pass
+
+            return {"content": output_text.strip()}
+
+        except Exception as e:
+            raise Exception(f"Local VLM model call failed: {str(e)}")
+
+
+
+class LocalLLMModelCaller:
+    """本地大语言模型调用类"""
+
+    def __init__(self):
+        self.model_path = Config.LOCAL_LLM_PATH
+        self.model = None
+        self.tokenizer = None
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self._load_model()
+
+    def _load_model(self):
+        """加载本地模型"""
+        try:
+            print(f"Loading local LLM model from {self.model_path}...")
+            self.tokenizer = AutoTokenizer.from_pretrained(self.model_path, trust_remote_code=True)
+            self.model = AutoModelForCausalLM.from_pretrained(
+                self.model_path,
+                torch_dtype=torch.float16 if self.device == "cuda" else torch.float32,
+                device_map="auto" if self.device == "cuda" else None,
+                trust_remote_code=True
+            )
+
+            if self.device == "cpu":
+                self.model = self.model.to(self.device)
+
+            print(f"Local LLM model loaded successfully on {self.device}")
+        except Exception as e:
+            raise Exception(f"Failed to load local LLM model from {self.model_path}: {str(e)}")
+
+    def call_model(self, system_prompt: str, user_content: str,
+                   temperature: float = 1.0, max_tokens: int = 4096, response_format: Optional[Dict] = None, **kwargs) -> Dict:
+        """调用本地LLM模型"""
+        try:
+            # 构建完整提示词
+            full_prompt = f"{system_prompt}\n\n{user_content}"
+
+            # 编码输入
+            inputs = self.tokenizer(full_prompt, return_tensors="pt", truncation=True, max_length=2048)
+            inputs = inputs.to(self.device)
+
+            stopping_criteria = StoppingCriteriaList([StopOnEndStr(self.tokenizer, stop_str="END")])
+
+            # 生成配置
+            generation_config = GenerationConfig(
+                max_new_tokens=max_tokens,
+                temperature=temperature,
+                do_sample=temperature > 0,
+                pad_token_id=self.tokenizer.eos_token_id,
+                eos_token_id=self.tokenizer.eos_token_id,
+                **kwargs
+            )
+
+            # 生成回复
+            with torch.no_grad():
+                outputs = self.model.generate(
+                    **inputs,
+                    generation_config=generation_config,
+                    stopping_criteria = stopping_criteria
+                )
+
+            # 解码输出
+            response_text = self.tokenizer.decode(outputs[0][inputs['input_ids'].shape[1]:], skip_special_tokens=True)
+
+            # 尝试解析JSON响应
+            try:
+                if response_format and response_format.get("type") == "json_object":
+                    # 尝试提取JSON部分
+                    json_start = response_text.find('{')
+                    json_end = response_text.rfind('}') + 1
+                    if json_start != -1 and json_end != 0:
+                        json_str = response_text[json_start:json_end]
+                        return json.loads(json_str)
+                    else:
+                        # 如果没有找到JSON，返回原始文本
+                        return {"content": response_text.strip()}
+                else:
+                    return {"content": response_text.strip()}
+            except json.JSONDecodeError:
+                return {"content": response_text.strip()}
+
+        except Exception as e:
+            raise Exception(f"Local LLM model call failed: {str(e)}")
+
+"""============== vllm ============"""
+class LocalLLMModelCaller_VLLM:
+    """本地大语言模型调用类"""
+
+    def __init__(self):
+        self.model_path = Config.LOCAL_LLM_PATH
+        self.model = None
+        self.tokenizer = None
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self._load_model()
+
+    def _load_model(self):
+        """加载本地模型"""
+        os.environ["CUDA_VISIBLE_DEVICES"] = "1,2"
+        try:
+            print(f"Loading local LLM model from {self.model_path}...")
+            self.model = LLM(model=self.model_path,
+                        trust_remote_code=True,
+                        gpu_memory_utilization=0.7,
+                        max_model_len=7200,
+                        tensor_parallel_size=2)
+            # self.device = "cuda"
+            print(f"Local LLM model loaded successfully on {self.device}")
+        except Exception as e:
+            raise Exception(f"Failed to load local LLM model from {self.model_path}: {str(e)}")
+
+    def call_model(self,schema, system_prompt: str, user_content: str,
+                   temperature: float = 1.0, max_tokens: int = 4096, response_format: Optional[Dict] = None, **kwargs) -> Dict:
+        """调用本地LLM模型"""
+        try:
+            full_prompt = f"{system_prompt}\n\n{user_content}"
+            guided = GuidedDecodingParams(json=schema)
+            sampling = SamplingParams(
+                temperature=temperature,
+                max_tokens=max_tokens,
+                guided_decoding=guided
+            )
+            outputs = self.model.generate(
+                prompts=full_prompt,
+                sampling_params=sampling
+            )
+            print(outputs[0].outputs[0].text)
+            return outputs[0].outputs[0].text
+        except Exception as e:
+            raise Exception(f"Local LLM model call failed: {str(e)}")
