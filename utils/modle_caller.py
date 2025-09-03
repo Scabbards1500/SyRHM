@@ -292,7 +292,7 @@ class LocalVLMModelCaller:
             raise Exception(f"Failed to load local VLM model from {self.model_path}: {str(e)}")
 
     def call_model(self, system_prompt: str, user_content: Union[str, List[Dict]],
-                   temperature: float = 1.0, max_tokens: int = 512, response_format: Optional[Dict] = None, **kwargs) -> Dict:
+                   temperature: float = 1.0, max_tokens: int = 1024, response_format: Optional[Dict] = None, **kwargs) -> Dict:
         """调用本地VLM模型，支持文本或图文混合输入"""
 
         try:
@@ -472,13 +472,13 @@ class LocalLLMModelCaller_VLLM:
 
     def _load_model(self):
         """加载本地模型"""
-        os.environ["CUDA_VISIBLE_DEVICES"] = "1,2"
+        os.environ["CUDA_VISIBLE_DEVICES"] = "2,3"
         try:
             print(f"Loading local LLM model from {self.model_path}...")
             self.model = LLM(model=self.model_path,
                         trust_remote_code=True,
                         gpu_memory_utilization=0.7,
-                        max_model_len=7200,
+                        max_model_len=5200,
                         tensor_parallel_size=2)
             # self.device = "cuda"
             print(f"Local LLM model loaded successfully on {self.device}")
@@ -486,7 +486,7 @@ class LocalLLMModelCaller_VLLM:
             raise Exception(f"Failed to load local LLM model from {self.model_path}: {str(e)}")
 
     def call_model(self,schema, system_prompt: str, user_content: str,
-                   temperature: float = 1.0, max_tokens: int = 4096, response_format: Optional[Dict] = None, **kwargs) -> Dict:
+                   temperature: float = 1.0, max_tokens: int = 5200, response_format: Optional[Dict] = None, **kwargs) -> Dict:
         """调用本地LLM模型"""
         try:
             full_prompt = f"{system_prompt}\n\n{user_content}"

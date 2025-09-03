@@ -1,10 +1,8 @@
 import json
 import os
-from prompts.planner.with_retrieved.FHM_planner_prompt import planner_prompt as FHM_prompt
-from prompts.planner.with_retrieved.HarM_planner_prompt import planner_prompt as MMF_prompt
-from prompts.planner.with_retrieved.MAMI_planner_prompt import planner_prompt as MAMI_prompt
 from config import Config
 from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller
+from prompts.planner.planner_prompt import FHM_prompt,HarM_prompt,MAMI_prompt,MultiOff_prompt
 
 
 # clean_input 不再需要，因为我们现在直接处理新的数据结构
@@ -29,9 +27,11 @@ class PlannerStage:
         if dataset_name == "FHM":
             return FHM_prompt
         elif dataset_name == "HarM":
-            return MMF_prompt
+            return HarM_prompt
         elif dataset_name == "MAMI":
             return MAMI_prompt
+        elif dataset_name == "MultiOff":
+            return MultiOff_prompt
         else:
             raise ValueError(f"Unsupported dataset: {dataset_name}")
 
@@ -52,44 +52,59 @@ class PlannerStage:
         }
 
         try:
+            # 提取premise和statement数据
+            premise_data = item_data.get("Translated Premise", {})
+            statement_data = item_data.get("Translated Statement", {})
+
+            # 构建结构化的输入格式
+            structured_input = self._format_structured_input(premise_data, statement_data)
+
             # 构建专门用于生成 step-by-step 计划的提示词
             prompt = f"""
-            Please derive a step-by-step plan using the First-OrderLogic rule for determining the conclusion based on the context.
+            Please derive a detailed step-by-step plan using First-Order Logic rules to answer the question in the statement.
 
+            ==================== PREMISE (Background Knowledge & Rules) ====================
+            {structured_input['premise_section']}
 
-            Input Data:
-            {json.dumps(item_data, indent=2, ensure_ascii=False)}
+            ==================== STATEMENT (Content to be Evaluated) ====================
+            {structured_input['statement_section']}
 
-            Requirements:
-            1. Begin with an analysis of the symbolic definitions and what concepts or stereotypes they represent.
-            2. Then, analyze the logical structure of the translated premise (e.g., implications, contradictions).
-            3. Examine the query image in relation to the premise, focusing on symbolic alignment or violations.
-            4. Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?
-            5. Build your steps in a way that each step logically leads to the next.
-            6. Emphasize first-order logic concepts such as implication, negation, conjunction, and quantifiers when appropriate.
+            ==================== ANALYSIS INSTRUCTIONS ====================
+            1. Automatically extract all **groups, individuals, and events** mentioned in the statement.
+            2. For each extracted group or individual, generate a **specific check step** referencing the relevant premise rule contained in premise_section's "dataset_content"
+            3. Steps must explicitly mention which entity/group they apply to and which premise rule is being used.
+            4. Include a **Logical Synthesis Step** that combines all entity/group checks using contained in premise_section's "dataset_content.
+            5. Include a **Final Classification Step** that outputs Offensive=1 or Non-Offensive=0 based on the synthesis.
+            6. Generate **6-12 steps**, depending on the number of key entities/groups. There should be:
+               - extraction steps
+               - 1 step per key entity/group for checks
+               - synthesis steps
+               - 1 final classification step
 
+            ==================== LOGICAL REASONING HINTS ====================
+            - Use Universal/Existential Instantiation to apply premise rules to the statement
+            - Apply Modus Ponens/Modus Tollens for logical inference
+            - Check for contradictions between premise definitions and statement content
+            - Ensure each step builds logically upon the previous ones
+            - Be specific about which groups/individuals are being checked and which premise rules apply
+            - For each group/entity, explicitly check all relevant offensive criteria described in premise
+
+            ==================== STEP FORMAT ====================
+            Step N: [Check Type] - Check [specific entity/group] for [specific criteria] using [premise rule].
 
             IMPORTANT: You must respond with ONLY a valid JSON object. Do not include any other text, explanations, or markdown formatting.
-
-            Generate 6-8 logical steps that systematically analyze the query image content.
-            The Hints for the plan: 
-             -Analyze the symbolic definitions to understand the domain concepts
-             -Examination the translated premise to understand the context and related information",
-             -Compare with retrieved memes using Universal/Existential Instantiation",
-             -Apply symbolic_context using Modus Tollens to test hate speech criteria",
-             -Conclusion 
-            You can use consistent FOL notation (∀, ∃, ∧, ∨, →) to make your plan more logical.
             Expected Output Format:
             {{
                 "step_by_step_plan": [
-                    "Step 1: ...",
-                    "Step 2: ...",
-                    ...
-                    "Step N: Conclude ..... "
+                    "Step 1: Content Extraction - Extract all key entities/groups/events from the statement...",
+                    "Step 2: [Entity/Group] Check - Check [criteria] using [premise rule]...",
+                    "...",
+                    "Step N: Logical Synthesis - Combine all previous steps using Offensive ↔ (ContainsHateSpeech ∨ ContainsDiscriminatoryLanguage ∨ ContainsVulgarity ∨ MocksOrBelittles)...",
+                    "Step N+1: Final Classification - If any previous check is true, then label=1 (Offensive), else label=0 (Non-Offensive)..."
                 ]
             }}
             """
-            prompt = prompt + planner_prompt
+            # prompt = prompt + planner_prompt
             result = self.model_caller.call_model(
                 schema=schema,
                 system_prompt="You are an API that generates step-by-step analysis plans. You must respond ONLY with a valid JSON object in the exact format specified. Do not include any explanations, markdown, or additional text outside the JSON object.",
@@ -102,6 +117,51 @@ class PlannerStage:
         except Exception as e:
             print(f"Error generating step-by-step plan: {e}")
             return {"step_by_step_plan": ["ERROR: Could not generate step-by-step plan"]}
+
+    def _format_structured_input(self, premise_data, statement_data):
+        """格式化输入数据，清晰区分premise和statement"""
+
+        # 格式化premise部分
+        premise_section = "=== DOMAIN DEFINITIONS ===\n"
+        if "dataset_content" in premise_data:
+            for i, content in enumerate(premise_data["dataset_content"], 1):
+                if isinstance(content, str):
+                    premise_section += f"{i}. {content}\n"
+
+        premise_section += "\n=== RELATED CONTEXT EXAMPLES ===\n"
+        for key, value in premise_data.items():
+            if key.startswith("related_img") and isinstance(value, list):
+                premise_section += f"\n{key.upper()}:\n"
+                for j, content in enumerate(value, 1):
+                    if isinstance(content, str):
+                        premise_section += f"  {j}. {content}\n"
+
+        # 格式化statement部分
+        statement_section = ""
+        if "query_meme" in statement_data:
+            query_meme = statement_data["query_meme"]
+
+            statement_section += "=== QUERY CONTENT ===\n"
+            if "text" in query_meme:
+                statement_section += f"Text: {query_meme['text']}\n"
+
+            if "elements" in query_meme:
+                statement_section += f"\nIdentified Elements:\n"
+                for i, element in enumerate(query_meme["elements"], 1):
+                    statement_section += f"{i}. {element}\n"
+
+            if "description" in query_meme:
+                statement_section += f"\nContent Description:\n"
+                for i, desc in enumerate(query_meme["description"], 1):
+                    statement_section += f"{i}. {desc}\n"
+
+        if "question" in statement_data:
+            statement_section += f"\n=== EVALUATION QUESTION ===\n{statement_data['question']}\n"
+
+        return {
+            "premise_section": premise_section,
+            "statement_section": statement_section
+        }
 
     def run(self, dataset_config):
         """执行规划阶段，逐条处理并支持断点续跑"""

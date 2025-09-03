@@ -29,20 +29,6 @@ class ParserStage:
             return base64.b64encode(image_file.read()).decode("utf-8")
 
     def generate_image_description(self, img_input, img_text: str, id) -> dict:
-        # schema={
-        #     "type": "object",
-        #     "additionalProperties": False,
-        #     "required": ["elements", "description"],
-        #     "properties": {
-        #         "elements": {
-        #             "type": "array",
-        #             "items": {"type": "string"},
-        #             "minItems": 1,
-        #             "maxItems": 8,
-        #         },
-        #         "description": {"type": "string"}
-        #     }
-        # }
 
         if self.use_openai:
             image_url = f"data:image/png;base64,{img_input}"
@@ -70,7 +56,7 @@ class ParserStage:
         else:
 
             user_content = [
-                {"type": "text","text": "Please analyze this meme carefully. Elements: extract relevant objects in the image, especially those that contribute to the theme . Description: explain the meaning of the meme and hidden intent clearly."},
+                {"type": "text","text": "Please analyze this meme carefully. Elements: extract relevant objects in the image, especially those that contribute to the theme. Description: explain the meaning of the meme and hidden intent clearly."},
                 {"type": "text","text": user_content_text},
                 {"type": "image", "image": img_input},  # ← 路径或 PIL.Image，绝对不要传 base64
                 {"type": "text", "text": img_text}
@@ -83,8 +69,11 @@ class ParserStage:
                     temperature=0.2,
                     response_format={"type": "json_object"}
                 )
-                result = json.loads(json.dumps(result, ensure_ascii=False))
                 print("result:", result)
+                result = process_model_response_simple(result)
+
+                result = json.loads(json.dumps(result, ensure_ascii=False))
+
 
                 return {
                     "elements": result.get("elements", []),
@@ -167,9 +156,9 @@ class ParserStage:
             with open(dataset_config.parsed_output, "w", encoding="utf-8") as f:
                 json.dump(output, f, indent=2, ensure_ascii=False)
             count += 1
-            if count >= self.limit_count:
-                print(f"Limit reached: {count} items")
-                break
+            # if count >= self.limit_count:
+            #     print(f"Limit reached: {count} items")
+            #     break
 
         print(f"Parser stage completed. Total processed: {len(output)} items")
         print(f"Output saved to: {dataset_config.parsed_output}")
@@ -181,7 +170,7 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, required=True, help="数据集名称 (FHM/HarM/MAMI)")
+    parser.add_argument("--dataset", type=str, required=True, help="数据集名称 (FHM/HarM/MAMI/MultiOff)")
     parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI GPT-4o模型")
     args = parser.parse_args()
 

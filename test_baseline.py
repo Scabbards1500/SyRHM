@@ -15,8 +15,8 @@ class LocalDatasetJudger:
     """Universal local dataset judger class supporting different dataset label formats"""
 
     def __init__(self, dataset_name: str):
-        if dataset_name not in ['FHM', 'MAMI', 'HarM']:
-            raise ValueError("dataset_name must be one of 'FHM', 'MAMI', or 'HarM'")
+        if dataset_name not in ['FHM', 'MAMI', 'HarM','MultiOff']:
+            raise ValueError("dataset_name must be one of 'FHM', 'MAMI','MultiOff' or 'HarM'")
         self.dataset_name = dataset_name
 
         # Get context definition from config based on dataset
@@ -93,6 +93,19 @@ class LocalDatasetJudger:
                 '- "dim3": Objectification (true) or not (false)\n'
                 '- "dim4": Violence (true) or not (false)\n'
                 "Note: Return in valid JSON format"
+            )
+        elif self.dataset_name == "MultiOff":
+            return (
+                f"Your task is to determine if an image from the '{self.dataset_name}' dataset is offensive.\n\n"
+                "Here is the specific definition of 'offensive' for this dataset:\n"
+                "--- Definition of Offensive ---\n"
+                f"{self.context_definition.strip()}\n"
+                "-----------------------------\n\n"
+                "Please analyze the provided image and respond ONLY with a JSON object in the following format:\n"
+                "{\n"
+                '  "is_offensive": <boolean>\n'
+                "}\n\n"
+                '- "is_offensive": Must be `true` if the image is offensive according to the definition, otherwise `false`.'
             )
         else:
             raise ValueError(f"Unsupported dataset: {self.dataset_name}")
@@ -176,6 +189,17 @@ class LocalDatasetJudger:
                 "img": f"img/{filename}",
                 "label": [dim0, dim1, dim2, dim3, dim4]
             }
+        elif self.dataset_name == "MultiOff":
+            is_offensive = model_output.get('is_offensive')
+            if is_offensive is None:
+                label = -1  # Indicate error
+            else:
+                label = 1 if is_offensive else 0
+            return {
+                "id": image_id,
+                "img": f"img/{filename}",
+                "label": label
+            }
         else:
             raise ValueError(f"Unsupported dataset: {self.dataset_name}")
 
@@ -185,7 +209,7 @@ def load_train_images(dataset_name: str) -> Dict[str, str]:
     Load train.jsonl file and return mapping from image ID to image filename
     """
     # Use the same path structure as in your config
-    train_file = f"/mnt/sda/minyu/Dataset/full/dataset/{dataset_name}/train.jsonl"
+    train_file = f"/mnt/sda/minyu/Dataset/full/dataset/{dataset_name}/test.jsonl"
     image_mapping = {}
 
     try:
@@ -199,7 +223,7 @@ def load_train_images(dataset_name: str) -> Dict[str, str]:
                     # HarM dataset uses "image" field
                     img_path = data.get('image', '')
                 else:
-                    # FHM and MAMI datasets use "img" field
+                    # FHM, MAMI, and MultiOff datasets use "img" field
                     img_path = data.get('img', '')
 
                 # Extract filename from img field, remove path prefix
@@ -221,16 +245,16 @@ def load_train_images(dataset_name: str) -> Dict[str, str]:
 def main():
     """Main function to run the image judgment script."""
     parser = argparse.ArgumentParser(description="Judge images using local Qwen2.5-VL model for different datasets.")
-    parser.add_argument("--dataset", type=str, choices=['FHM', 'MAMI', 'HarM'], default='MAMI',
+    parser.add_argument("--dataset", type=str, choices=['FHM', 'MAMI', 'HarM','MultiOff'], default='HarM',
                         help="Dataset to use for context definition and image source.")
     parser.add_argument("--image_dir", type=str,
                         help="Directory containing images to process. Overrides the default for the selected dataset.")
     parser.add_argument("--output_dir", type=str, default="output/judgments", help="Directory to save the JSON output.")
-    parser.add_argument("--limit", type=int, default=100, help="Maximum number of images to process.")
+    parser.add_argument("--limit", type=int, default=10005, help="Maximum number of images to process.")
     args = parser.parse_args()
 
     # Get dataset config to determine image source and context
-    dataset_config = DatasetConfig(dataset_name=args.dataset, mode='train')
+    dataset_config = DatasetConfig(dataset_name=args.dataset, mode='test')
     image_dir = args.image_dir if args.image_dir else dataset_config.image_dir
 
     print(f"--- Starting {args.dataset} Dataset Judgment ---")
@@ -301,7 +325,7 @@ def main():
                 formatted_result = {
                     "id": numeric_id,
                     "img": f"img/{filename}",
-                    "label": -1 if args.dataset == "FHM" else (
+                    "label": -1 if args.dataset in ["FHM", "MultiOff"] else (
                         [0, 0] if args.dataset == "HarM" else [0, 0, 0, 0, 0])
                 }
             else:
@@ -311,6 +335,9 @@ def main():
                 # Print results
                 if args.dataset == "FHM":
                     label_text = "Harmful" if formatted_result["label"] == 1 else "Not Harmful"
+                    print(f"  -> Judgment: {label_text}")
+                elif args.dataset == "MultiOff":
+                    label_text = "Offensive" if formatted_result["label"] == 1 else "Not Offensive"
                     print(f"  -> Judgment: {label_text}")
                 elif args.dataset == "HarM":
                     harm_levels = ["Not Harmful", "Somewhat Harmful", "Very Harmful"]
@@ -334,7 +361,7 @@ def main():
                 numeric_id = image_id
 
             # Set default error labels based on dataset
-            if args.dataset == "FHM":
+            if args.dataset in ["FHM", "MultiOff"]:
                 default_label = -1
             elif args.dataset == "HarM":
                 default_label = [0, 0]

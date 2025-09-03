@@ -35,6 +35,8 @@ user_content_text = """
         - Emphasize how the visual elements contribute to the meme's core message.
         
         Be precise and insightful. Do not return anything except the required JSON.
+        **Do not repeat the elements that you have extracted**
+        The number of elements you extracted can not exceed 10.
         """
 
 # 1. ELEMENTS:

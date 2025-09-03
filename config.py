@@ -74,9 +74,17 @@ class DatasetConfig:
                 (weak or strong, implicitly or cexplicitly) having as target a woman or a group of women. 
                 Misogyny can be expressed in the form of shaming, stereotype, objectification, and/or violence.
             """
-        elif self.dataset_name == "HarM":
+        elif self.dataset_name == "HarM" or self.dataset_name == "HarM-P":
             self.context_definition = """
                 Multi-modal unit consisting of an image and an embedded text that has the potential 
                 to cause harm to an individual, an organization, a community, or society
             """
+        elif self.dataset_name == "MultiOff":
+            self.context_definition = """
+                       A meme is considered offensive if it contains content that is likely to offend, insult, 
+                       or upset people based on factors such as race, ethnicity, religion, gender, sexual orientation, 
+                       political views, or other personal characteristics. Offensive content may include hate speech, 
+                       discriminatory language, vulgarity, or content that mocks or belittles specific groups or individuals.
+                   """
+
 

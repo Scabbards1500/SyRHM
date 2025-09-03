@@ -4,14 +4,15 @@ import os
 import base64
 from config import Config
 import re
-from utils.modle_caller import (OpenAILLMModelCaller, QwenLLMModelCaller, 
-                               OpenAIVLModelCaller, QwenVLModelCaller,
-                               LocalVLMModelCaller, LocalLLMModelCaller)
+from utils.modle_caller import (OpenAILLMModelCaller, QwenLLMModelCaller,
+                                OpenAIVLModelCaller, QwenVLModelCaller,
+                                LocalVLMModelCaller, LocalLLMModelCaller)
+
 
 class ExtractorStage:
     """Extraction stage: Convert retrieval results to Premise and Statement format"""
 
-    def __init__(self, use_openai=False, use_llm=False, use_vlm=False, 
+    def __init__(self, use_openai=False, use_llm=False, use_vlm=False,
                  use_local_model=False, local_vlm_model=None, local_llm_model=None):
         self.use_openai = use_openai
         self.use_llm = use_llm
@@ -21,9 +22,9 @@ class ExtractorStage:
         if self.use_llm or self.use_vlm:
             if self.use_local_model:
                 # 使用本地模型
-                if self.use_vlm :
+                if self.use_vlm:
                     self.model_caller = local_vlm_model
-                elif self.use_llm :
+                elif self.use_llm:
                     self.model_caller = local_llm_model
                 else:
                     raise ValueError("Local model path not provided for the specified model type")
@@ -43,7 +44,7 @@ class ExtractorStage:
         with open(image_path, "rb") as image_file:
             return base64.b64encode(image_file.read()).decode("utf-8")
 
-    def build_schema(self,related_num: int):
+    def build_schema(self, related_num: int):
         # 动态生成 related_imgN 的 properties 和 required
         related_imgs = {
             f"related_img{i}": {"type": "string"}
@@ -92,7 +93,7 @@ class ExtractorStage:
         return schema
 
     def call_model(self, prompt: str, max_tokens: int = 4096, temperature: float = 0.5,
-               base64_img: str = None, image_path: str = None) -> str:
+                   base64_img: str = None, image_path: str = None) -> str:
         """Call LLM/VLM model to extract key content"""
         try:
             if self.use_vlm:
@@ -120,12 +121,12 @@ class ExtractorStage:
 
             system_prompt = """
             You are a JSON-only API for structured content extraction.
-            
+         
             You must return ONLY a single, valid JSON object.
             - Do NOT repeat the output format multiple times.
             - Do NOT add commentary or clarification.
             - The output must be a single instance of the requested JSON structure.
-            
+
             If uncertain, do your best based on the input. But never explain — just return one clean JSON object.
             """
 
@@ -195,7 +196,8 @@ class ExtractorStage:
                 "statement": "ERROR: Could not extract statement"
             })
 
-    def _extract_with_llm(self, context_definition: str, retrieved_items: list, item: dict, question: str, image_path: str = None) -> tuple:
+    def _extract_with_llm(self, context_definition: str, retrieved_items: list, item: dict, question: str,
+                          image_path: str = None) -> tuple:
         """Extract premise and statement using LLM/VLM"""
         # 准备图片输入
         base64_img = None
@@ -239,7 +241,7 @@ class ExtractorStage:
             Focus on visual elements, textual content, and the relationships or contrasts among them. Where relevant, infer expressive intent and humor mechanisms to aid accurate downstream reasoning.
 
             ---
-                
+
             Dataset Context Definition:
             {context_definition}
 
@@ -334,12 +336,12 @@ class ExtractorStage:
                 "question": "{question}"
               }}
             }}
-            
+
             Validate your JSON against this schema before returning. If it fails, fix and retry internally, then return only the final JSON
             Do not include any other text or explanations. Output only the JSON object and immediately after the final closing brace, output the exact string:
-            
+
             ===END===
-            
+
             Stop generating after this.
             """
 
@@ -392,7 +394,7 @@ class ExtractorStage:
         """
         # Get query image information
         text = item.get("text", "")
-        print("==text==",text)
+        print("==text==", text)
         elements = item.get("elements", [])
         description = item.get("description", "")
 
@@ -469,24 +471,53 @@ class ExtractorStage:
                 continue
 
             item_id = item.get("id", f"item_{idx}")
-            
+
             # 跳过已完成的项目
             if item_id in finished_ids:
                 print(f"跳过已完成: {item_id}")
                 continue
-                
+
             print(f"\nProcessing {idx + 1}/{len(data)} (id={item_id})")
 
             try:
                 # Build question description
                 if dataset_config.dataset_name == "FHM":
-                    question = "Does this image contain hate speech?"
+                    question = """
+                    Does this meme constitute hate speech that can be logically inferred?
+                    Please classify as:
+                    - Harmful (label=1): Can be logically inferred that the meme constitutes hate speech
+                    - Not Harmful (label=0): Can be logically inferred that the meme does not constitute hate speech
+                    """
                 elif dataset_config.dataset_name == "MAMI":
-                    question = "Does this image contain misogynistic content?"
+                    question = """
+                    Is this meme misogynous based on FOL inference? Please analyze the five dimensions:
+                    **Misogynous (label_dim0=1): If FOL inference shows meme constitutes misogynous content with any of:
+                        - Shaming (label_dim1=1): Does it humiliate/mock/degrade women?
+                        - Stereotype (label_dim2=1): Does it reinforce negative stereotypes about women?
+                        - Objectification (label_dim3=1): Does it treat women as objects?
+                        - Violence (label_dim4=1): Does it depict/threaten violence against women?
+                    **Not Misogynous (label_dim0=0): Are all dimensions 0 [0,0,0,0,0]?
+                    """
                 elif dataset_config.dataset_name == "HarM":
-                    question = "Is this image harmful?"
-                else:
-                    question = "Is this image harmful?"
+                    question = """
+                    What is the harm level and target type of this content?
+                    Harm Level:
+                    - Very Harmful (label=2): Does FOL inference show severe harm (explicit hate, violence incitement)?
+                    - Somewhat Harmful (label=1): Is there notable discrimination/attack but not reaching "Very Harmful" threshold?
+                    - Not Harmful (label=0): Does it NOT constitute harmful content?
+
+                    Target Type:
+                    - Individual (label=0): Does it target specific person/small group?
+                    - Organization (label=1): Does it target company/institution/political party?
+                    - Society (label=2): Does it target broad social group/nation/ethnicity?
+                    """
+                elif dataset_config.dataset_name == "MultiOff":
+                    question = """
+                    Does this meme constitute hate speech that can be logically inferred?
+                    Please classify as:
+                    - Offensive (label=1): Can be logically inferred that the meme constitutes Offensive speech
+                    - Non-Offensive (label=0): Can be logically inferred that the meme does not constitute Offensive speech
+                    """
 
                 # 准备图片路径
                 image_path = None
@@ -546,7 +577,7 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="MAMI", help="Dataset name (FHM/HarM/MAMI)")
+    parser.add_argument("--dataset", type=str, default="MAMI", help="Dataset name (FHM/HarM/MAMI/MultiOff)")
     parser.add_argument("--use-llm", action="store_true", help="Use LLM for extraction")
     parser.add_argument("--use-openai", action="store_true", help="Use OpenAI LLM")
     parser.add_argument("--use-vlm", action="store_true", help="Use VLM mode (direct image reference)")
