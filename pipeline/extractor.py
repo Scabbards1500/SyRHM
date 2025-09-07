@@ -6,15 +6,17 @@ from config import Config
 import re
 from utils.modle_caller import (OpenAILLMModelCaller, QwenLLMModelCaller,
                                 OpenAIVLModelCaller, QwenVLModelCaller,
-                                LocalVLMModelCaller, LocalLLMModelCaller)
+                                LocalVLMModelCaller, LocalLLMModelCaller,
+                                ClaudeLLMModelCaller, ClaudeVLModelCaller)
 
 
 class ExtractorStage:
     """Extraction stage: Convert retrieval results to Premise and Statement format"""
 
-    def __init__(self, use_openai=False, use_llm=False, use_vlm=False,
+    def __init__(self, use_api_model=False, api_model="openai", use_llm=False, use_vlm=False,
                  use_local_model=False, local_vlm_model=None, local_llm_model=None):
-        self.use_openai = use_openai
+        self.use_api_model = use_api_model
+        self.api_model = api_model
         self.use_llm = use_llm
         self.use_vlm = use_vlm
         self.use_local_model = use_local_model
@@ -28,11 +30,24 @@ class ExtractorStage:
                     self.model_caller = local_llm_model
                 else:
                     raise ValueError("Local model path not provided for the specified model type")
-            elif self.use_openai:
-                if self.use_vlm:
-                    self.model_caller = OpenAIVLModelCaller()
+            elif self.use_api_model:
+                if self.api_model == "openai":
+                    if self.use_vlm:
+                        self.model_caller = OpenAIVLModelCaller()
+                    else:
+                        self.model_caller = OpenAILLMModelCaller()
+                elif self.api_model == "qwen":
+                    if self.use_vlm:
+                        self.model_caller = QwenVLModelCaller()
+                    else:
+                        self.model_caller = QwenLLMModelCaller()
+                elif self.api_model == "claude":
+                    if self.use_vlm:
+                        self.model_caller = ClaudeVLModelCaller()
+                    else:
+                        self.model_caller = ClaudeLLMModelCaller()
                 else:
-                    self.model_caller = OpenAILLMModelCaller()
+                    raise ValueError(f"Unsupported API model: {self.api_model}")
             else:
                 if self.use_vlm:
                     self.model_caller = QwenVLModelCaller()
@@ -424,9 +439,15 @@ class ExtractorStage:
                 elif self.use_llm:
                     print(f"Mode: Local LLM ({Config.LOCAL_LLM_PATH})")
             elif self.use_vlm:
-                print(f"Mode: VLM ({'OpenAI' if self.use_openai else 'Qwen'})")
+                if self.use_api_model:
+                    print(f"Mode: VLM ({self.api_model.upper()})")
+                else:
+                    print(f"Mode: VLM (Qwen)")
             else:
-                print(f"Mode: LLM ({'OpenAI' if self.use_openai else 'Qwen'})")
+                if self.use_api_model:
+                    print(f"Mode: LLM ({self.api_model.upper()})")
+                else:
+                    print(f"Mode: LLM (Qwen)")
 
         # Ensure output directory exists
         os.makedirs(os.path.dirname(dataset_config.extracted_output), exist_ok=True)
@@ -498,7 +519,7 @@ class ExtractorStage:
                         - Violence (label_dim4=1): Does it depict/threaten violence against women?
                     **Not Misogynous (label_dim0=0): Are all dimensions 0 [0,0,0,0,0]?
                     """
-                elif dataset_config.dataset_name == "HarM":
+                elif dataset_config.dataset_name == "HarM" or dataset_config.dataset_name == "HarM-P":
                     question = """
                     What is the harm level and target type of this content?
                     Harm Level:
@@ -577,12 +598,13 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="MAMI", help="Dataset name (FHM/HarM/MAMI/MultiOff)")
+    parser.add_argument("--dataset", type=str, default="FHM", help="Dataset name (FHM/HarM/MultiOff/HarM-P)")
     parser.add_argument("--use-llm", action="store_true", help="Use LLM for extraction")
-    parser.add_argument("--use-openai", action="store_true", help="Use OpenAI LLM")
+    parser.add_argument("--use-api-model", action="store_true", help="Use API model")
+    parser.add_argument("--api-model", choices=['openai', 'qwen', 'claude'], default='openai', help="API model type")
     parser.add_argument("--use-vlm", action="store_true", help="Use VLM mode (direct image reference)")
     args = parser.parse_args()
 
     config = DatasetConfig(args.dataset, mode="test")
-    extractor = ExtractorStage(use_llm=args.use_llm, use_openai=args.use_openai, use_vlm=args.use_vlm)
+    extractor = ExtractorStage(use_llm=args.use_llm, use_api_model=args.use_api_model, api_model=args.api_model, use_vlm=args.use_vlm)
     extractor.run(config)

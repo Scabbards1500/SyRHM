@@ -4,20 +4,28 @@ import os
 import time
 from prompts.translator.translator_prompt import system_prompt
 from config import Config
-from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller
+from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, ClaudeLLMModelCaller
 
 
 class TranslatorStage:
     """翻译阶段：将 meme 内容翻译为符号逻辑表达式"""
 
-    def __init__(self, use_openai=False, use_local_model=False, local_llm_model=None):
-        self.use_openai = use_openai
+    def __init__(self, use_api_model=False, api_model="openai", use_local_model=False, local_llm_model=None):
+        self.use_api_model = use_api_model
+        self.api_model = api_model
         self.use_local_model = use_local_model
 
         if self.use_local_model:
             self.model_caller = local_llm_model
-        elif self.use_openai:
-            self.model_caller = OpenAILLMModelCaller()
+        elif self.use_api_model:
+            if self.api_model == "openai":
+                self.model_caller = OpenAILLMModelCaller()
+            elif self.api_model == "qwen":
+                self.model_caller = QwenLLMModelCaller()
+            elif self.api_model == "claude":
+                self.model_caller = ClaudeLLMModelCaller()
+            else:
+                raise ValueError(f"Unsupported API model: {self.api_model}")
         else:
             self.model_caller = QwenLLMModelCaller()
 
@@ -31,10 +39,15 @@ class TranslatorStage:
                 max_tokens=max_tokens,
                 response_format={"type": "json_object"}
             )
-            # 步骤 1: 提取干净 JSON 字符串
+            # 根据模型类型处理结果
             print("result", result)
-            parsed = json.loads(result)
-            return parsed
+            if self.use_api_model:
+                # API模型返回的已经是解析好的字典
+                return result
+            else:
+                # 本地模型返回的是字符串，需要解析
+                parsed = json.loads(result)
+                return parsed
         except Exception as e:
             print(f"\nresult:{result}\n")
             print(f"Error calling model: {e}")
@@ -399,8 +412,10 @@ class TranslatorStage:
         print(f"Dataset: {dataset_config.dataset_name}")
         if self.use_local_model:
             print(f"Using model: Local LLM ({Config.LOCAL_LLM_PATH})")
+        elif self.use_api_model:
+            print(f"Using model: {self.api_model.upper()}")
         else:
-            print(f"Using model: {'OpenAI' if self.use_openai else 'Qwen'}")
+            print(f"Using model: Qwen")
         print(f"Input: {dataset_config.extracted_output}")
         print(f"Output: {dataset_config.translated_output}")
 
@@ -567,10 +582,11 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="MAMI", help="数据集名称 (FHM/HarM/MAMI/HarM-P)")
-    parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI GPT-4o模型")
+    parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
+    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
     args = parser.parse_args()
 
     config = DatasetConfig(args.dataset, mode="test")
-    translator = TranslatorStage(use_openai=args.use_openai)
+    translator = TranslatorStage(use_api_model=args.use_api_model, api_model=args.api_model)
     translator.run(config)

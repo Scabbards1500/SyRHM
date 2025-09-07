@@ -5,8 +5,8 @@ import requests
 import openai
 from config import Config
 
-from vllm import LLM, SamplingParams
-from vllm.sampling_params import GuidedDecodingParams
+# from vllm import LLM, SamplingParams
+# from vllm.sampling_params import GuidedDecodingParams
 
 
 """=====================================OPENAI API===================================="""
@@ -221,6 +221,203 @@ class QwenLLMModelCaller:
             return json.loads(response_content)
         except requests.exceptions.RequestException as e:
             raise Exception(f"API request failed: {str(e)}")
+        except json.JSONDecodeError as e:
+            raise Exception(f"Failed to parse response as JSON: {str(e)}. Raw content: '{response_content}'")
+        except Exception as e:
+            raise Exception(f"Unexpected error: {str(e)}")
+
+
+"""=====================================CLAUDE API===================================="""
+class ClaudeVLModelCaller:
+    """Claude vision and language 模型调用类"""
+
+    def __init__(self):
+        if not Config.CLAUDE_VL_API_KEY:
+            raise ValueError("CLAUDE_VL_API_KEY not set.")
+        self.api_key = Config.CLAUDE_VL_API_KEY
+        self.model = Config.CLAUDE_VL_MODEL
+        self.headers = {
+            "Content-Type": "application/json",
+            "x-api-key": self.api_key,
+            "anthropic-version": "2023-06-01"
+        }
+
+    def _prepare_messages(self, system_prompt: str, user_content: Union[str, List[Dict]]) -> Dict:
+        """准备Claude API的消息格式"""
+        if isinstance(user_content, str):
+            # 纯文本模式
+            return {
+                "model": self.model,
+                "max_tokens": 4096,
+                "system": system_prompt,
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": user_content
+                    }
+                ]
+            }
+        elif isinstance(user_content, list):
+            # 多模态模式
+            content = []
+            for item in user_content:
+                if item["type"] == "text":
+                    content.append({
+                        "type": "text",
+                        "text": item["text"]
+                    })
+                elif item["type"] == "image":
+                    # 处理图片路径
+                    import base64
+                    with open(item["image"], "rb") as image_file:
+                        image_data = base64.b64encode(image_file.read()).decode("utf-8")
+                    content.append({
+                        "type": "image",
+                        "source": {
+                            "type": "base64",
+                            "media_type": "image/png",
+                            "data": image_data
+                        }
+                    })
+                elif item["type"] == "image_url":
+                    # 处理base64图片URL
+                    image_url = item["image_url"]["url"]
+                    if image_url.startswith("data:image"):
+                        # 提取base64数据
+                        header, data = image_url.split(",", 1)
+                        media_type = header.split(":")[1].split(";")[0]
+                        content.append({
+                            "type": "image",
+                            "source": {
+                                "type": "base64",
+                                "media_type": media_type,
+                                "data": data
+                            }
+                        })
+            
+            return {
+                "model": self.model,
+                "max_tokens": 4096,
+                "system": system_prompt,
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": content
+                    }
+                ]
+            }
+        else:
+            raise ValueError("user_content must be str or list of multimodal dicts")
+
+    def call_model(self, system_prompt: str, user_content: Union[str, List[Dict]],
+                   temperature: float = 1.0, max_tokens: int = 4096, response_format: Optional[Dict] = None, **kwargs) -> Dict:
+        """调用Claude VL模型"""
+        data = self._prepare_messages(system_prompt, user_content)
+        data["max_tokens"] = max_tokens
+        data["temperature"] = temperature
+
+        response_content = ""
+        try:
+            response = requests.post(
+                "https://api.anthropic.com/v1/messages",
+                headers=self.headers,
+                json=data
+            )
+            response.raise_for_status()
+            result = response.json()
+
+            # 检查响应内容是否为空
+            if not result.get("content") or not result["content"][0].get("text"):
+                raise Exception("Claude API returned empty response content")
+
+            response_content = result["content"][0]["text"].strip()
+            
+            # 处理JSON响应格式
+            if response_format and response_format.get("type") == "json_object":
+                try:
+                    # 尝试提取JSON部分
+                    json_start = response_content.find('{')
+                    json_end = response_content.rfind('}') + 1
+                    if json_start != -1 and json_end != 0:
+                        json_str = response_content[json_start:json_end]
+                        return json.loads(json_str)
+                except json.JSONDecodeError:
+                    pass
+            
+            # 如果不是JSON格式或解析失败，返回原始文本
+            return {"content": response_content}
+            
+        except requests.exceptions.RequestException as e:
+            raise Exception(f"Claude API request failed: {str(e)}")
+        except json.JSONDecodeError as e:
+            raise Exception(f"Failed to parse response as JSON: {str(e)}. Raw content: '{response_content}'")
+        except Exception as e:
+            raise Exception(f"Unexpected error: {str(e)}")
+
+
+class ClaudeLLMModelCaller:
+    """Claude LLM 模型调用类"""
+
+    def __init__(self):
+        if not Config.CLAUDE_LLM_API_KEY:
+            raise ValueError("CLAUDE_LLM_API_KEY not set.")
+        self.api_key = Config.CLAUDE_LLM_API_KEY
+        self.model = Config.CLAUDE_LLM_MODEL
+        self.headers = {
+            "Content-Type": "application/json",
+            "x-api-key": self.api_key,
+            "anthropic-version": "2023-06-01"
+        }
+
+    def call_model(self, system_prompt: str, user_content: str,
+                   temperature: float = 1.0, max_tokens: int = 4096, response_format: Optional[Dict] = None, **kwargs) -> Dict:
+        """调用Claude LLM模型"""
+        data = {
+            "model": self.model,
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+            "system": system_prompt,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": user_content
+                }
+            ]
+        }
+
+        response_content = ""
+        try:
+            response = requests.post(
+                "https://api.anthropic.com/v1/messages",
+                headers=self.headers,
+                json=data
+            )
+            response.raise_for_status()
+            result = response.json()
+
+            # 检查响应内容是否为空
+            if not result.get("content") or not result["content"][0].get("text"):
+                raise Exception("Claude API returned empty response content")
+
+            response_content = result["content"][0]["text"].strip()
+            
+            # 处理JSON响应格式
+            if response_format and response_format.get("type") == "json_object":
+                try:
+                    # 尝试提取JSON部分
+                    json_start = response_content.find('{')
+                    json_end = response_content.rfind('}') + 1
+                    if json_start != -1 and json_end != 0:
+                        json_str = response_content[json_start:json_end]
+                        return json.loads(json_str)
+                except json.JSONDecodeError:
+                    pass
+            
+            # 如果不是JSON格式或解析失败，返回原始文本
+            return json.loads(response_content)
+            
+        except requests.exceptions.RequestException as e:
+            raise Exception(f"Claude API request failed: {str(e)}")
         except json.JSONDecodeError as e:
             raise Exception(f"Failed to parse response as JSON: {str(e)}. Raw content: '{response_content}'")
         except Exception as e:
@@ -460,47 +657,47 @@ class LocalLLMModelCaller:
             raise Exception(f"Local LLM model call failed: {str(e)}")
 
 """============== vllm ============"""
-class LocalLLMModelCaller_VLLM:
-    """本地大语言模型调用类"""
-
-    def __init__(self):
-        self.model_path = Config.LOCAL_LLM_PATH
-        self.model = None
-        self.tokenizer = None
-        self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self._load_model()
-
-    def _load_model(self):
-        """加载本地模型"""
-        os.environ["CUDA_VISIBLE_DEVICES"] = "2,3"
-        try:
-            print(f"Loading local LLM model from {self.model_path}...")
-            self.model = LLM(model=self.model_path,
-                        trust_remote_code=True,
-                        gpu_memory_utilization=0.7,
-                        max_model_len=5200,
-                        tensor_parallel_size=2)
-            # self.device = "cuda"
-            print(f"Local LLM model loaded successfully on {self.device}")
-        except Exception as e:
-            raise Exception(f"Failed to load local LLM model from {self.model_path}: {str(e)}")
-
-    def call_model(self,schema, system_prompt: str, user_content: str,
-                   temperature: float = 1.0, max_tokens: int = 5200, response_format: Optional[Dict] = None, **kwargs) -> Dict:
-        """调用本地LLM模型"""
-        try:
-            full_prompt = f"{system_prompt}\n\n{user_content}"
-            guided = GuidedDecodingParams(json=schema)
-            sampling = SamplingParams(
-                temperature=temperature,
-                max_tokens=max_tokens,
-                guided_decoding=guided
-            )
-            outputs = self.model.generate(
-                prompts=full_prompt,
-                sampling_params=sampling
-            )
-            print(outputs[0].outputs[0].text)
-            return outputs[0].outputs[0].text
-        except Exception as e:
-            raise Exception(f"Local LLM model call failed: {str(e)}")
+# class LocalLLMModelCaller_VLLM:
+#     """本地大语言模型调用类"""
+#
+#     def __init__(self):
+#         self.model_path = Config.LOCAL_LLM_PATH
+#         self.model = None
+#         self.tokenizer = None
+#         self.device = "cuda" if torch.cuda.is_available() else "cpu"
+#         self._load_model()
+#
+#     def _load_model(self):
+#         """加载本地模型"""
+#         os.environ["CUDA_VISIBLE_DEVICES"] = "2,3"
+#         try:
+#             print(f"Loading local LLM model from {self.model_path}...")
+#             self.model = LLM(model=self.model_path,
+#                         trust_remote_code=True,
+#                         gpu_memory_utilization=0.7,
+#                         max_model_len=5200,
+#                         tensor_parallel_size=2)
+#             # self.device = "cuda"
+#             print(f"Local LLM model loaded successfully on {self.device}")
+#         except Exception as e:
+#             raise Exception(f"Failed to load local LLM model from {self.model_path}: {str(e)}")
+#
+#     def call_model(self,schema, system_prompt: str, user_content: str,
+#                    temperature: float = 1.0, max_tokens: int = 5200, response_format: Optional[Dict] = None, **kwargs) -> Dict:
+#         """调用本地LLM模型"""
+#         try:
+#             full_prompt = f"{system_prompt}\n\n{user_content}"
+#             guided = GuidedDecodingParams(json=schema)
+#             sampling = SamplingParams(
+#                 temperature=temperature,
+#                 max_tokens=max_tokens,
+#                 guided_decoding=guided
+#             )
+#             outputs = self.model.generate(
+#                 prompts=full_prompt,
+#                 sampling_params=sampling
+#             )
+#             print(outputs[0].outputs[0].text)
+#             return outputs[0].outputs[0].text
+#         except Exception as e:
+#             raise Exception(f"Local LLM model call failed: {str(e)}")

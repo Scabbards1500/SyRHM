@@ -112,7 +112,7 @@ def clean_dataset(dataset_name):
 
 def main():
     parser = argparse.ArgumentParser(description="清理SymbolEvolver项目输出文件")
-    parser.add_argument("--dataset", default="MAMI",choices=["FHM", "MAMI", "HarM"])
+    parser.add_argument("--dataset", default="MultiOff",choices=["FHM", "MAMI", "HarM","MultiOff"])
 
     args = parser.parse_args()
 
