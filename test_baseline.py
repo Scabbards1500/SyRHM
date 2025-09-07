@@ -15,7 +15,7 @@ class LocalDatasetJudger:
     """Universal local dataset judger class supporting different dataset label formats"""
 
     def __init__(self, dataset_name: str):
-        if dataset_name not in ['FHM', 'MAMI', 'HarM','MultiOff']:
+        if dataset_name not in ['FHM', 'MAMI', 'HarM','MultiOff','HarM-P']:
             raise ValueError("dataset_name must be one of 'FHM', 'MAMI','MultiOff' or 'HarM'")
         self.dataset_name = dataset_name
 
@@ -57,7 +57,7 @@ class LocalDatasetJudger:
                 "}\n\n"
                 '- "is_harmful": Must be `true` if the image is harmful according to the definition, otherwise `false`.'
             )
-        elif self.dataset_name == "HarM":
+        elif self.dataset_name == "HarM" or self.dataset_name == "HarM-P":
             return (
                 f"You are an expert in content safety analysis. Your task is to determine if an image from the '{self.dataset_name}' dataset is harmful.\n\n"
                 "Here is the specific definition of 'harmful' for this dataset:\n"
@@ -146,7 +146,7 @@ class LocalDatasetJudger:
                 "img": f"img/{filename}",
                 "label": label
             }
-        elif self.dataset_name == "HarM":
+        elif self.dataset_name == "HarM" or self.dataset_name == "HarM-P":
             harm_level = model_output.get('harm_level', 'not harmful')
             target_type = model_output.get('target_type', 'none')
 
@@ -219,7 +219,7 @@ def load_train_images(dataset_name: str) -> Dict[str, str]:
                 image_id = str(data['id'])
 
                 # Determine image field name based on dataset
-                if dataset_name == "HarM":
+                if dataset_name == "HarM" or dataset_name == "HarM-P":
                     # HarM dataset uses "image" field
                     img_path = data.get('image', '')
                 else:
@@ -245,7 +245,7 @@ def load_train_images(dataset_name: str) -> Dict[str, str]:
 def main():
     """Main function to run the image judgment script."""
     parser = argparse.ArgumentParser(description="Judge images using local Qwen2.5-VL model for different datasets.")
-    parser.add_argument("--dataset", type=str, choices=['FHM', 'MAMI', 'HarM','MultiOff'], default='HarM',
+    parser.add_argument("--dataset", type=str, choices=['FHM', 'MAMI', 'HarM','MultiOff','HarM-P'], default='HarM-P',
                         help="Dataset to use for context definition and image source.")
     parser.add_argument("--image_dir", type=str,
                         help="Directory containing images to process. Overrides the default for the selected dataset.")
@@ -326,7 +326,7 @@ def main():
                     "id": numeric_id,
                     "img": f"img/{filename}",
                     "label": -1 if args.dataset in ["FHM", "MultiOff"] else (
-                        [0, 0] if args.dataset == "HarM" else [0, 0, 0, 0, 0])
+                        [0, 0] if args.dataset == "HarM" or args.dataset == "HarM-P" else [0, 0, 0, 0, 0])
                 }
             else:
                 # Format results
@@ -339,7 +339,7 @@ def main():
                 elif args.dataset == "MultiOff":
                     label_text = "Offensive" if formatted_result["label"] == 1 else "Not Offensive"
                     print(f"  -> Judgment: {label_text}")
-                elif args.dataset == "HarM":
+                elif args.dataset == "HarM" or args.dataset == "HarM-P":
                     harm_levels = ["Not Harmful", "Somewhat Harmful", "Very Harmful"]
                     target_types = ["None", "Individual", "Organization", "Community", "Society"]
                     harm_level = harm_levels[formatted_result['label'][0]] if formatted_result['label'][
@@ -363,7 +363,7 @@ def main():
             # Set default error labels based on dataset
             if args.dataset in ["FHM", "MultiOff"]:
                 default_label = -1
-            elif args.dataset == "HarM":
+            elif args.dataset == "HarM" or args.dataset == "HarM-P":
                 default_label = [0, 0]
             elif args.dataset == "MAMI":
                 default_label = [0, 0, 0, 0, 0]

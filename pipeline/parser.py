@@ -122,7 +122,7 @@ class ParserStage:
         count = 0
         # 处理未处理的数据
         for i, item in enumerate(unprocessed_data):
-            img_filename = os.path.basename(item["image"] if dataset_config.dataset_name == "HarM" else item["img"])
+            img_filename = os.path.basename(item["image"] if dataset_config.dataset_name == "HarM" or dataset_config.dataset_name == "HarM-P" else item["img"])
             img_path = os.path.join(dataset_config.image_dir, img_filename)
             if not os.path.exists(img_path):
                 print(f"Missing image: {img_path}")
@@ -144,7 +144,7 @@ class ParserStage:
 
             output_item = {
                 "id": item["id"],
-                "img": item["image"] if dataset_config.dataset_name == "HarM" else item["img"],
+                "img": item["image"] if dataset_config.dataset_name == "HarM" or dataset_config.dataset_name == "HarM-P" else item["img"],
                 "label": item.get("label", item.get("labels", 0)),
                 "text": item["text"],
                 "elements": result["elements"],
@@ -170,7 +170,7 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, required=True, help="数据集名称 (FHM/HarM/MAMI/MultiOff)")
+    parser.add_argument("--dataset", type=str, required=True, help="数据集名称 (FHM/HarM/MAMI/MultiOff/HarM-P)")
     parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI GPT-4o模型")
     args = parser.parse_args()
 

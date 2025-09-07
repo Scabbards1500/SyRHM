@@ -383,7 +383,7 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="MAMI", help="数据集名称 (FHM/HarM/MAMI/MultiOff/HarM-P)")
+    parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
     parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI模型")
     parser.add_argument("--use_vlm", action="store_true", help="是否使用VLM模式（直接参考图片）")
     parser.add_argument("--use_local_model", action="store_true", help="是否使用本地模型")

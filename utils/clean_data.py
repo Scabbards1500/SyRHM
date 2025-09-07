@@ -161,3 +161,165 @@ def parse_clean_json(clean_json_str):
 
     # 最后用安全解析
     return safe_json_parse(clean_json_str, None)
+
+
+def process_model_response_simple(result):
+    """简单的模型响应处理方法"""
+    if isinstance(result, dict) and 'content' in result:
+        content_str = result['content']
+
+        # 方法1: 使用ast.literal_eval (更安全)
+        try:
+            import ast
+            content_dict = ast.literal_eval(content_str)
+            return content_dict
+        except (ValueError, SyntaxError):
+            pass
+
+        # 方法2: 使用正则表达式提取关键信息
+        try:
+            import re
+
+            # 提取elements
+            elements_match = re.search(r'"elements":\s*\[([^\]]+)\]', content_str)
+            elements = []
+            if elements_match:
+                elements_str = elements_match.group(1)
+                # 提取引号内的内容
+                elements = re.findall(r'"([^"]+)"', elements_str)
+
+            # 提取description
+            desc_match = re.search(r'"description":\s*"([^"]+)"', content_str)
+            description = desc_match.group(1) if desc_match else ""
+
+            return {
+                "elements": elements,
+                "description": description
+            }
+        except Exception as e:
+            print(f"Regex extraction failed: {e}")
+            return result
+
+    return result
+
+
+def fix_model_output(result_str):
+    """
+    修复模型输出的JSON格式问题
+
+    Args:
+        result_str (str): 模型返回的原始字符串
+
+    Returns:
+        dict: 修复后的字典
+    """
+    try:
+        # 如果已经是字典，直接返回
+        if isinstance(result_str, dict):
+            return result_str
+
+        # 如果输入是字符串，尝试解析
+        if isinstance(result_str, str):
+            # 尝试直接解析
+            try:
+                return json.loads(result_str)
+            except json.JSONDecodeError:
+                pass
+
+            # 如果直接解析失败，尝试修复常见问题
+            fixed_str = result_str
+
+            # 修复1: 处理solution字段中的列表格式问题
+            # 将 "solution": [\n    "Step 1: ...", \n    "Step 2: ...", \n    "label": 1\n  ] 修复为正确的格式
+            solution_pattern = r'"solution":\s*\[\s*((?:[^[\]]|\[[^[\]]*\])*)\s*\]'
+            match = re.search(solution_pattern, fixed_str)
+
+            if match:
+                solution_content = match.group(1)
+
+                # 分离solution步骤和label
+                lines = [line.strip() for line in solution_content.split('\n') if line.strip()]
+
+                # 找到label行
+                label_line = None
+                solution_steps = []
+
+                for line in lines:
+                    if line.startswith('"label"'):
+                        label_line = line
+                    elif line.startswith('"') and line.endswith('",'):
+                        # 这是solution步骤
+                        step = line.rstrip(',').strip('"')
+                        if step:
+                            solution_steps.append(step)
+                    elif line.startswith('"') and not line.endswith('",'):
+                        # 这是最后一个step（没有逗号）
+                        step = line.strip('"')
+                        if step:
+                            solution_steps.append(step)
+
+                # 重构JSON结构
+                fixed_json = {
+                    "translated_dataset_content": {
+                        "solution": solution_steps,
+                        "label": None
+                    },
+                    "translated_related_imgs": [],
+                    "symbolic_definitions": []
+                }
+
+                # 提取label值
+                if label_line:
+                    label_match = re.search(r'"label":\s*(\d+)', label_line)
+                    if label_match:
+                        fixed_json["translated_dataset_content"]["label"] = int(label_match.group(1))
+
+                return fixed_json
+
+            # 修复2: 尝试提取JSON部分
+            json_start = fixed_str.find('{')
+            json_end = fixed_str.rfind('}')
+
+            if json_start != -1 and json_end != -1:
+                json_part = fixed_str[json_start:json_end + 1]
+                try:
+                    parsed = json.loads(json_part)
+
+                    # 检查是否需要重构
+                    if 'solution' in parsed and isinstance(parsed['solution'], list):
+                        # 重构为正确的格式
+                        fixed_json = {
+                            "translated_dataset_content": {
+                                "solution": parsed['solution'],
+                                "label": parsed.get('label', None)
+                            },
+                            "translated_related_imgs": [],
+                            "symbolic_definitions": []
+                        }
+                        return fixed_json
+                    else:
+                        return parsed
+
+                except json.JSONDecodeError:
+                    pass
+
+        # 如果所有修复方法都失败，返回错误结构
+        return {
+            "translated_dataset_content": {
+                "solution": ["Error: Could not parse model output"],
+                "label": None
+            },
+            "translated_related_imgs": [],
+            "symbolic_definitions": []
+        }
+
+    except Exception as e:
+        print(f"Error in fix_model_output: {e}")
+        return {
+            "translated_dataset_content": {
+                "solution": [f"Error: {str(e)}"],
+                "label": None
+            },
+            "translated_related_imgs": [],
+            "symbolic_definitions": []
+        }

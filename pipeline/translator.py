@@ -567,7 +567,7 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="MAMI", help="数据集名称 (FHM/HarM/MAMI/HarM-P)")
+    parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
     parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI GPT-4o模型")
     args = parser.parse_args()
 

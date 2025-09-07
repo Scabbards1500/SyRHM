@@ -498,7 +498,7 @@ class ExtractorStage:
                         - Violence (label_dim4=1): Does it depict/threaten violence against women?
                     **Not Misogynous (label_dim0=0): Are all dimensions 0 [0,0,0,0,0]?
                     """
-                elif dataset_config.dataset_name == "HarM":
+                elif dataset_config.dataset_name == "HarM" or dataset_config.dataset_name == "HarM-P":
                     question = """
                     What is the harm level and target type of this content?
                     Harm Level:
@@ -577,7 +577,7 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="MAMI", help="Dataset name (FHM/HarM/MAMI/MultiOff)")
+    parser.add_argument("--dataset", type=str, default="FHM", help="Dataset name (FHM/HarM/MultiOff/HarM-P)")
     parser.add_argument("--use-llm", action="store_true", help="Use LLM for extraction")
     parser.add_argument("--use-openai", action="store_true", help="Use OpenAI LLM")
     parser.add_argument("--use-vlm", action="store_true", help="Use VLM mode (direct image reference)")

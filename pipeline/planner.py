@@ -26,7 +26,7 @@ class PlannerStage:
         """根据数据集名称获取对应的 prompt"""
         if dataset_name == "FHM":
             return FHM_prompt
-        elif dataset_name == "HarM":
+        elif dataset_name == "HarM" or dataset_name == "HarM-P":
             return HarM_prompt
         elif dataset_name == "MAMI":
             return MAMI_prompt
@@ -35,7 +35,7 @@ class PlannerStage:
         else:
             raise ValueError(f"Unsupported dataset: {dataset_name}")
 
-    def generate_step_by_step_plan(self, item_data, planner_prompt, temperature=0.7, max_tokens=2048) -> dict:
+    def generate_step_by_step_plan(self, item_data, planner_prompt, temperature=0.7, max_tokens=3200) -> dict:
         """生成 step-by-step 计划，分析 query image 中的内容"""
         schema = {
             "type": "object",
@@ -248,7 +248,7 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="MAMI", help="数据集名称 (FHM/HarM/MAMI)")
+    parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
     parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI模型")
     args = parser.parse_args()
 
