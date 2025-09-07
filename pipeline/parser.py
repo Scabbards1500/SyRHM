@@ -3,7 +3,7 @@ import json
 import base64
 import argparse
 from config import Config
-from utils.modle_caller import QwenVLModelCaller, OpenAIVLModelCaller, LocalVLMModelCaller
+from utils.modle_caller import QwenVLModelCaller, OpenAIVLModelCaller, LocalVLMModelCaller, ClaudeVLModelCaller
 from prompts.parser.parser_prompt import system_prompt,user_content_text
 from io import BytesIO
 from PIL import Image
@@ -12,15 +12,23 @@ from utils.clean_data import *
 class ParserStage:
     """解析阶段：使用 Qwen 或 OpenAI 模型解析图片"""
 
-    def __init__(self, use_openai=False, use_local_model=False,local_vlm_model = None):
-        self.use_openai = use_openai
+    def __init__(self, use_api_model=False, api_model="openai", use_local_model=False, local_vlm_model=None):
+        self.use_api_model = use_api_model
+        self.api_model = api_model
         self.use_local_model = use_local_model
-        self.limit_count = 100
+        self.limit_count = 6
 
         if self.use_local_model:
             self.model_caller = local_vlm_model
-        elif self.use_openai:
-            self.model_caller = OpenAIVLModelCaller()
+        elif self.use_api_model:
+            if self.api_model == "openai":
+                self.model_caller = OpenAIVLModelCaller()
+            elif self.api_model == "qwen":
+                self.model_caller = QwenVLModelCaller()
+            elif self.api_model == "claude":
+                self.model_caller = ClaudeVLModelCaller()
+            else:
+                raise ValueError(f"Unsupported API model: {self.api_model}")
         else:
             self.model_caller = QwenVLModelCaller()
 
@@ -30,7 +38,7 @@ class ParserStage:
 
     def generate_image_description(self, img_input, img_text: str, id) -> dict:
 
-        if self.use_openai:
+        if self.use_api_model and self.api_model == "openai":
             image_url = f"data:image/png;base64,{img_input}"
             user_content = [
                 {"type": "text",
@@ -72,12 +80,17 @@ class ParserStage:
                 print("result:", result)
                 result = process_model_response_simple(result)
 
-                result = json.loads(json.dumps(result, ensure_ascii=False))
-
+                # 根据模型类型处理结果
+                if self.use_api_model:
+                    # API模型返回的已经是解析好的字典
+                    processed_result = result
+                else:
+                    # 本地模型返回的是字符串，需要解析
+                    processed_result = json.loads(json.dumps(result, ensure_ascii=False))
 
                 return {
-                    "elements": result.get("elements", []),
-                    "description": result.get("description", "")
+                    "elements": processed_result.get("elements", []),
+                    "description": processed_result.get("description", "")
                 }
             except Exception as e:
                 print(f"result: {result}")
@@ -89,8 +102,10 @@ class ParserStage:
         print(f"Dataset: {dataset_config.dataset_name}")
         if self.use_local_model:
             print(f"Using model: Local VLM ({Config.LOCAL_VLM_PATH})")
+        elif self.use_api_model:
+            print(f"Using model: {self.api_model.upper()}")
         else:
-            print(f"Using model: {'OpenAI GPT-4o' if self.use_openai else 'Qwen'}")
+            print(f"Using model: Qwen")
         print(f"Input: {dataset_config.input_path}")
         print(f"Output: {dataset_config.parsed_output}")
         os.makedirs(os.path.dirname(dataset_config.parsed_output), exist_ok=True)
@@ -131,7 +146,7 @@ class ParserStage:
             print(f"Processing image {i + 1}/{len(unprocessed_data)}: {img_path}")
             base64_img = self.encode_image_to_base64(img_path)
             img_text = item["text"]
-            if self.use_openai:
+            if self.use_api_model and self.api_model == "openai":
                 base64_img = self.encode_image_to_base64(img_path)  # ✅ 只有 OpenAI 需要 base64
                 img_input = base64_img
             else:
@@ -171,10 +186,11 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", type=str, required=True, help="数据集名称 (FHM/HarM/MAMI/MultiOff/HarM-P)")
-    parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI GPT-4o模型")
+    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
     args = parser.parse_args()
 
     dataset = args.dataset
     config = DatasetConfig(dataset)
-    stage = ParserStage(use_openai=args.use_openai)
+    stage = ParserStage(use_api_model=args.use_api_model, api_model=args.api_model)
     stage.run(config)

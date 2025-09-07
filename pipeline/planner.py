@@ -1,7 +1,7 @@
 import json
 import os
 from config import Config
-from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller
+from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, ClaudeLLMModelCaller
 from prompts.planner.planner_prompt import FHM_prompt,HarM_prompt,MAMI_prompt,MultiOff_prompt
 
 
@@ -11,14 +11,22 @@ from prompts.planner.planner_prompt import FHM_prompt,HarM_prompt,MAMI_prompt,Mu
 class PlannerStage:
     """规划阶段：基于符号逻辑生成推理计划"""
 
-    def __init__(self, use_openai=False, use_local_model=False, local_llm_model=None, local_vlm_model=None):
-        self.use_openai = use_openai
+    def __init__(self, use_api_model=False, api_model="openai", use_local_model=False, local_llm_model=None, local_vlm_model=None):
+        self.use_api_model = use_api_model
+        self.api_model = api_model
         self.use_local_model = use_local_model
 
         if self.use_local_model:
             self.model_caller = local_llm_model
-        elif self.use_openai:
-            self.model_caller = OpenAILLMModelCaller()
+        elif self.use_api_model:
+            if self.api_model == "openai":
+                self.model_caller = OpenAILLMModelCaller()
+            elif self.api_model == "qwen":
+                self.model_caller = QwenLLMModelCaller()
+            elif self.api_model == "claude":
+                self.model_caller = ClaudeLLMModelCaller()
+            else:
+                raise ValueError(f"Unsupported API model: {self.api_model}")
         else:
             self.model_caller = QwenLLMModelCaller()
 
@@ -112,8 +120,15 @@ class PlannerStage:
                 temperature=temperature,  # 降低温度以获得更一致的输出
                 max_tokens=max_tokens
             )
-            parsed = json.loads(result)
-            return parsed
+            
+            # 根据模型类型处理结果
+            if self.use_api_model:
+                # API模型返回的已经是解析好的字典
+                return result
+            else:
+                # 本地模型返回的是字符串，需要解析
+                parsed = json.loads(result)
+                return parsed
         except Exception as e:
             print(f"Error generating step-by-step plan: {e}")
             return {"step_by_step_plan": ["ERROR: Could not generate step-by-step plan"]}
@@ -169,8 +184,10 @@ class PlannerStage:
         print(f"Dataset: {dataset_config.dataset_name}")
         if self.use_local_model:
             print(f"Using model: Local LLM ({Config.LOCAL_LLM_PATH})")
+        elif self.use_api_model:
+            print(f"Using model: {self.api_model.upper()}")
         else:
-            print(f"Using model: {'OpenAI' if self.use_openai else 'Qwen'}")
+            print(f"Using model: Qwen")
         print(f"Input: {dataset_config.translated_output}")
         print(f"Output: {dataset_config.planned_output}")
 
@@ -208,6 +225,7 @@ class PlannerStage:
             try:
                 # 生成 step-by-step 计划
                 result = self.generate_step_by_step_plan(item, planner_prompt)
+                print("result",result)
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
@@ -249,9 +267,10 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
-    parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI模型")
+    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
     args = parser.parse_args()
 
     config = DatasetConfig(args.dataset, mode="test")
-    planner = PlannerStage(use_openai=args.use_openai)
+    planner = PlannerStage(use_api_model=args.use_api_model, api_model=args.api_model)
     planner.run(config)

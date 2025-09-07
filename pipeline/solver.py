@@ -3,7 +3,7 @@ import re
 from astor.source_repr import statements
 
 from config import Config
-from utils.modle_caller import OpenAIVLModelCaller, QwenVLModelCaller, LocalVLMModelCaller
+from utils.modle_caller import OpenAIVLModelCaller, QwenVLModelCaller, LocalVLMModelCaller, ClaudeVLModelCaller
 import base64
 import json
 import os
@@ -25,9 +25,10 @@ def get_default_label(dataset_name):
 
 class SolverStage:
 
-    def __init__(self, use_openai=False, use_vlm=False, use_local_model=False, local_vlm_model=None,
+    def __init__(self, use_api_model=False, api_model="openai", use_vlm=False, use_local_model=False, local_vlm_model=None,
                  local_llm_model=None):
-        self.use_openai = use_openai
+        self.use_api_model = use_api_model
+        self.api_model = api_model
         self.use_vlm = use_vlm
         self.use_local_model = use_local_model
 
@@ -35,8 +36,15 @@ class SolverStage:
             self.model_caller = local_vlm_model
         elif self.use_local_model and self.use_vlm == False:
             self.model_caller = local_llm_model
-        elif self.use_openai:
-            self.model_caller = OpenAIVLModelCaller()
+        elif self.use_api_model:
+            if self.api_model == "openai":
+                self.model_caller = OpenAIVLModelCaller()
+            elif self.api_model == "qwen":
+                self.model_caller = QwenVLModelCaller()
+            elif self.api_model == "claude":
+                self.model_caller = ClaudeVLModelCaller()
+            else:
+                raise ValueError(f"Unsupported API model: {self.api_model}")
         else:
             self.model_caller = QwenVLModelCaller()
 
@@ -194,7 +202,7 @@ class SolverStage:
     def call_meme_harmful_solver_llm(self, schema, meme_input, dataset_config: str,
                                      temperature: float = 0.2, max_tokens: int = 4096) -> dict:
         input_data = meme_input
-        if self.use_openai:
+        if self.use_api_model and self.api_model == "openai":
             # OpenAI需要base64格式
             user_content = [
                 {"type": "text",
@@ -214,12 +222,17 @@ class SolverStage:
                 user_content=user_content,
                 temperature=temperature,
                 max_tokens=max_tokens,
-                response_format={"type": "json_object"} if self.use_openai else None,
+                response_format={"type": "json_object"} if (self.use_api_model and self.api_model == "openai") else None,
             )
 
-            parsed = json.loads(result)
-
-            return parsed
+            # 根据模型类型处理结果
+            if self.use_api_model:
+                # API模型返回的已经是解析好的字典
+                return result
+            else:
+                # 本地模型返回的是字符串，需要解析
+                parsed = json.loads(result)
+                return parsed
         except Exception as e:
             print(f"Model call error: {e}")
             return {
@@ -237,7 +250,7 @@ class SolverStage:
         """
         input_data = meme_input
 
-        if self.use_openai:
+        if self.use_api_model and self.api_model == "openai":
             # OpenAI需要base64格式
             image_url = f"data:image/png;base64,{base64_img}"
             user_content = [
@@ -266,9 +279,17 @@ class SolverStage:
             )
 
             print(f"result:{result}")
-            result = fix_model_output(result)
-            parsed = json.loads(json.dumps(result, ensure_ascii=False))
-            return parsed
+            
+            # 根据模型类型处理结果
+            if self.use_api_model:
+                # API模型返回的已经是解析好的字典，但仍需要fix_model_output处理
+                result = fix_model_output(result)
+                return result
+            else:
+                # 本地模型返回的是字符串，需要解析
+                result = fix_model_output(result)
+                parsed = json.loads(json.dumps(result, ensure_ascii=False))
+                return parsed
         except Exception as e:
             print(f"VLM Model call error: {e}")
             return {
@@ -312,8 +333,8 @@ class SolverStage:
         print(f"Dataset: {dataset_config.dataset_name}")
         if self.use_local_model and self.use_vlm:
             print(f"Using model: Local VLM ({Config.LOCAL_VLM_PATH})")
-        elif self.use_openai:
-            print(f"Using model: OpenAI")
+        elif self.use_api_model:
+            print(f"Using model: {self.api_model.upper()}")
         else:
             print(f"Using model: Qwen")
         print(f"Input: {dataset_config.planned_output}")
@@ -384,7 +405,8 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
-    parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI模型")
+    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
     parser.add_argument("--use_vlm", action="store_true", help="是否使用VLM模式（直接参考图片）")
     parser.add_argument("--use_local_model", action="store_true", help="是否使用本地模型")
     args = parser.parse_args()
@@ -396,6 +418,6 @@ if __name__ == "__main__":
     if args.use_local_model and args.use_vlm:
         local_vlm_model = LocalVLMModelCaller()
 
-    solver = SolverStage(use_openai=args.use_openai, use_vlm=args.use_vlm,
+    solver = SolverStage(use_api_model=args.use_api_model, api_model=args.api_model, use_vlm=args.use_vlm,
                          use_local_model=args.use_local_model, local_vlm_model=local_vlm_model)
     solver.run(config)

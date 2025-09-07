@@ -26,17 +26,20 @@ from pipeline import (ParserStage,
                       PlannerStage,
                       SolverStage
                       )
-from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller, LocalLLMModelCaller_VLLM
+from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller
+                                # LocalLLMModelCaller_VLLM)
 import multiprocessing as mp
 
 
 class SymbolEvolverPipeline:
     """SymbolEvolver 主控制器"""
-    def __init__(self, dataset_name: str, mode: str, use_openai_vl: bool = False, use_openai_llm: bool = True,
+    def __init__(self, dataset_name: str, mode: str, use_api_model: bool = True, api_model: str = "openai",
                  use_local_model: bool = False, use_vllm = True):
         self.mode = mode
         self.dataset_config = DatasetConfig(dataset_name, mode)
         self.use_local_model = use_local_model
+        self.use_api_model = use_api_model
+        self.api_model = api_model
 
         # ✅ 只在 use_local_model=True 且 use_vllm=False 时加载两个模型
         # ✅ 我们的硬件只支持加载一个模型（比如只加载 local_vlm_model）
@@ -53,22 +56,29 @@ class SymbolEvolverPipeline:
                 # self.local_llm_model = LocalLLMModelCaller()
 
 
-        self.parser = ParserStage(use_openai=use_openai_vl,
+        self.parser = ParserStage(use_api_model=use_api_model,
+                                  api_model=api_model,
                                   use_local_model=use_local_model,
                                   local_vlm_model=self.local_vlm_model)
         self.insertion = InsertionStage()
         self.retrieval = RetrievalStage()
-        self.extractor = ExtractorStage(use_openai=False, use_vlm=False, use_llm=False,
+        self.extractor = ExtractorStage(use_api_model=use_api_model,
+                                        api_model=api_model,
+                                        use_vlm=False, use_llm=False,
                                         use_local_model=use_local_model,
                                         local_vlm_model=self.local_vlm_model,
                                         local_llm_model=self.local_llm_model)
-        self.translator = TranslatorStage(use_openai=False,
+        self.translator = TranslatorStage(use_api_model=use_api_model,
+                                          api_model=api_model,
                                           use_local_model=use_local_model,
                                           local_llm_model=self.local_llm_model)
-        self.planner = PlannerStage(use_openai=False,
+        self.planner = PlannerStage(use_api_model=use_api_model,
+                                    api_model=api_model,
                                     use_local_model=use_local_model,
                                     local_llm_model=self.local_llm_model)
-        self.solver = SolverStage(use_openai=False, use_vlm=True,
+        self.solver = SolverStage(use_api_model=use_api_model,
+                                  api_model=api_model,
+                                  use_vlm=True,
                                   use_local_model=use_local_model,
                                   local_vlm_model=self.local_vlm_model,
                                   local_llm_model=self.local_llm_model)
@@ -177,23 +187,23 @@ def main():
     )
 
     arg_parser.add_argument(
-        '--use_openai_vl',
+        '--use_api_model',
         action='store_true',
-        default=False,
-        help='为VL任务使用OpenAI模型'
+        default=True,
+        help='使用API模型进行推理'
     )
-
+    
     arg_parser.add_argument(
-        '--use_openai_llm',
-        action='store_true',
-        default=False,
-        help='为LLM任务使用OpenAI模型'
+        '--api_model',
+        choices=['openai', 'qwen', 'claude'],
+        default='claude',
+        help='选择API模型类型 (openai/qwen/claude)'
     )
 
     arg_parser.add_argument(
         '--use_local_model',
         action='store_true',
-        default=True,
+        default=False,
         help='使用本地模型进行推理'
     )
 
@@ -208,15 +218,14 @@ def main():
         # default=['extractor'],
         # default=['extractor','translator'],
         # default=['translator'],
-        default=['solver']
+        default=['parser']
         # default=['planner']
     )
 
     args = arg_parser.parse_args()
 
     # 创建并运行pipeline
-    pipeline = SymbolEvolverPipeline(args.dataset, args.mode, args.use_openai_vl, args.use_openai_llm,
-                                     args.use_local_model)
+    pipeline = SymbolEvolverPipeline(args.dataset, args.mode, args.use_api_model, args.api_model, args.use_local_model)
     pipeline.run_pipeline(args.stages)
 
 

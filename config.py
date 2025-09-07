@@ -24,6 +24,14 @@ class Config:
     QWEN_LLM_BASE_URL = os.getenv("QWEN_LLM_BASE_URL")
     QWEN_LLM_MODEL = os.getenv("QWEN_LLM_MODEL")
 
+    # Claude VL
+    CLAUDE_VL_API_KEY = os.getenv("CLAUDE_VL_API_KEY")
+    CLAUDE_VL_MODEL = os.getenv("CLAUDE_VL_MODEL")
+
+    # Claude LLM
+    CLAUDE_LLM_API_KEY = os.getenv("CLAUDE_LLM_API_KEY")
+    CLAUDE_LLM_MODEL = os.getenv("CLAUDE_LLM_MODEL")
+
     # Local Models
     LOCAL_VLM_PATH = os.getenv("LOCAL_VLM_PATH")
     LOCAL_LLM_PATH = os.getenv("LOCAL_LLM_PATH")
@@ -48,8 +56,8 @@ class DatasetConfig:
         base_output_dir = "output"
         # self.input_path = f"./{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
         # self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/img"
-        self.input_path = f"/mnt/sda/minyu/Dataset/full/{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
-        self.image_dir = f"/mnt/sda/minyu/Dataset/full/{base_dataset_dir}/{self.dataset_name}/img"
+        self.input_path = f"D:/tempdataset/dataset_100/{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
+        self.image_dir = f"D:/tempdataset/dataset_100/{base_dataset_dir}/{self.dataset_name}/img"
         # 定义各阶段的输出路径
         self.parsed_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_parsered.json"
         self.retrieved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_retrieved_results.json"
