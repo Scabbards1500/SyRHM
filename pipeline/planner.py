@@ -1,24 +1,33 @@
 import json
 import os
-from prompts.planner.with_retrieved.FHM_planner_prompt import planner_prompt as FHM_prompt
-from prompts.planner.with_retrieved.HarM_planner_prompt import planner_prompt as MMF_prompt
-from prompts.planner.with_retrieved.MAMI_planner_prompt import planner_prompt as MAMI_prompt
 from config import Config
-from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, LocalLLMModelCaller
+from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, ClaudeLLMModelCaller
+from prompts.planner.planner_prompt import FHM_prompt, HarM_prompt, MAMI_prompt, MultiOff_prompt
+
+
 # clean_input 不再需要，因为我们现在直接处理新的数据结构
 
 
 class PlannerStage:
     """规划阶段：基于符号逻辑生成推理计划"""
 
-    def __init__(self, use_openai=False, use_local_model=False, local_llm_model=None,local_vlm_model=None):
-        self.use_openai = use_openai
+    def __init__(self, use_api_model=False, api_model="openai", use_local_model=False, local_llm_model=None,
+                 local_vlm_model=None):
+        self.use_api_model = use_api_model
+        self.api_model = api_model
         self.use_local_model = use_local_model
 
         if self.use_local_model:
             self.model_caller = local_llm_model
-        elif self.use_openai:
-            self.model_caller = OpenAILLMModelCaller()
+        elif self.use_api_model:
+            if self.api_model == "openai":
+                self.model_caller = OpenAILLMModelCaller()
+            elif self.api_model == "qwen":
+                self.model_caller = QwenLLMModelCaller()
+            elif self.api_model == "claude":
+                self.model_caller = ClaudeLLMModelCaller()
+            else:
+                raise ValueError(f"Unsupported API model: {self.api_model}")
         else:
             self.model_caller = QwenLLMModelCaller()
 
@@ -26,13 +35,16 @@ class PlannerStage:
         """根据数据集名称获取对应的 prompt"""
         if dataset_name == "FHM":
             return FHM_prompt
-        elif dataset_name == "HarM":
-            return MMF_prompt
+        elif dataset_name == "HarM" or dataset_name == "HarM-P":
+            return HarM_prompt
         elif dataset_name == "MAMI":
             return MAMI_prompt
+        elif dataset_name == "MultiOff":
+            return MultiOff_prompt
         else:
             raise ValueError(f"Unsupported dataset: {dataset_name}")
-    def generate_step_by_step_plan(self, item_data, planner_prompt,temperature=0.7,max_tokens=2048) -> dict:
+
+    def generate_step_by_step_plan(self, item_data, planner_prompt, temperature=0.7, max_tokens=3200) -> dict:
         """生成 step-by-step 计划，分析 query image 中的内容"""
         schema = {
             "type": "object",
@@ -49,39 +61,60 @@ class PlannerStage:
         }
 
         try:
+            # 提取premise和statement数据
+            premise_data = item_data.get("Translated Premise", {})
+            statement_data = item_data.get("Translated Statement", {})
+
+            # 构建结构化的输入格式
+            structured_input = self._format_structured_input(premise_data, statement_data)
+
             # 构建专门用于生成 step-by-step 计划的提示词
             prompt = f"""
-            Please derive a step-by-step plan using the First-OrderLogic rule for determining the conclusion based on the context.
-            
-            
-            Input Data:
-            {json.dumps(item_data, indent=2, ensure_ascii=False)}
-            
-            Requirements:
-            1. Begin with an analysis of the symbolic definitions and what concepts or stereotypes they represent.
-            2. Then, analyze the logical structure of the translated premise (e.g., implications, contradictions).
-            3. Examine the query image in relation to the premise, focusing on symbolic alignment or violations.
-            4. Evaluate the logical connection between premise and statement: Are they logically consistent? Is there any contradiction?
-            5. Build your steps in a way that each step logically leads to the next.
-            6. Emphasize first-order logic concepts such as implication, negation, conjunction, and quantifiers when appropriate.
+            Please derive a detailed step-by-step plan using First-Order Logic rules to answer the question in the statement.
 
-            
+            ==================== PREMISE (Background Knowledge & Rules) ====================
+            {structured_input['premise_section']}
+
+            ==================== STATEMENT (Content to be Evaluated) ====================
+            {structured_input['statement_section']}
+
+            ==================== ANALYSIS INSTRUCTIONS ====================
+            1. Automatically extract all **groups, individuals, and events** mentioned in the statement.
+            2. For each extracted group or individual, generate a **specific check step** referencing the relevant premise rule contained in premise_section's "dataset_content"
+            3. Steps must explicitly mention which entity/group they apply to and which premise rule is being used.
+            4. Include a **Logical Synthesis Step** that combines all entity/group checks using contained in premise_section's "dataset_content.
+            5. Include a **Final Classification Step** that outputs label based on the synthesis.
+            6. Generate **6-12 steps**, depending on the number of key entities/groups. There should be:
+               - extraction steps
+               - 1 step per key entity/group for checks
+               - synthesis steps
+               - 1 final classification step
+
+            ==================== LOGICAL REASONING HINTS ====================
+            - Use Universal/Existential Instantiation to apply premise rules to the statement
+            - Apply Modus Ponens/Modus Tollens for logical inference
+            - Check for contradictions between premise definitions and statement content
+            - Ensure each step builds logically upon the previous ones
+            - Be specific about which groups/individuals are being checked and which premise rules apply
+            - For each group/entity, explicitly check all relevant offensive criteria described in premise
+
+            ==================== STEP FORMAT ====================
+            Step N: [Check Type] - Check [specific entity/group] for [specific criteria] using [premise rule].
+
             IMPORTANT: You must respond with ONLY a valid JSON object. Do not include any other text, explanations, or markdown formatting.
-            
             Expected Output Format:
             {{
                 "step_by_step_plan": [
-                    "Step 1: Analyze the symbolic definitions to understand the domain concepts",
-                    "Step 2: Examine the translated premise to understand the context and related information",
-                    "Step 3: ..."
+                    "Step 1: Content Extraction - Extract all key entities/groups/events from the statement...",
+                    "Step 2: [Entity/Group] Check - Check [criteria] using [premise rule]...",
+                    "...",
+                    "Step N: Logical Synthesis - Combine all previous steps using Offensive ↔ (ContainsHateSpeech ∨ ContainsDiscriminatoryLanguage ∨ ContainsVulgarity ∨ MocksOrBelittles)...",
+                    "Step N+1: Final Classification - If any previous check is true, then label=..., else label=..."
                 ]
             }}
-            
-            Generate 6-8 logical steps that systematically analyze the query image content.
-            Always use consistent FOL notation (∀, ∃, ∧, ∨, →).
-            The contents should be logical sentences.
+            **Respond in valid Json Format**
             """
-            
+            # prompt = prompt + planner_prompt
             result = self.model_caller.call_model(
                 schema=schema,
                 system_prompt="You are an API that generates step-by-step analysis plans. You must respond ONLY with a valid JSON object in the exact format specified. Do not include any explanations, markdown, or additional text outside the JSON object.",
@@ -89,11 +122,63 @@ class PlannerStage:
                 temperature=temperature,  # 降低温度以获得更一致的输出
                 max_tokens=max_tokens
             )
-            parsed = json.loads(result)
-            return parsed
+
+            # 根据模型类型处理结果
+            if self.use_api_model:
+                # API模型返回的已经是解析好的字典
+                return result
+            else:
+                # 本地模型返回的是字符串，需要解析
+                parsed = json.loads(result)
+                return parsed
         except Exception as e:
             print(f"Error generating step-by-step plan: {e}")
             return {"step_by_step_plan": ["ERROR: Could not generate step-by-step plan"]}
+
+    def _format_structured_input(self, premise_data, statement_data):
+        """格式化输入数据，清晰区分premise和statement"""
+
+        # 格式化premise部分
+        premise_section = "=== DOMAIN DEFINITIONS ===\n"
+        if "dataset_content" in premise_data:
+            for i, content in enumerate(premise_data["dataset_content"], 1):
+                if isinstance(content, str):
+                    premise_section += f"{i}. {content}\n"
+
+        premise_section += "\n=== RELATED CONTEXT EXAMPLES ===\n"
+        for key, value in premise_data.items():
+            if key.startswith("related_img") and isinstance(value, list):
+                premise_section += f"\n{key.upper()}:\n"
+                for j, content in enumerate(value, 1):
+                    if isinstance(content, str):
+                        premise_section += f"  {j}. {content}\n"
+
+        # 格式化statement部分
+        statement_section = ""
+        if "query_meme" in statement_data:
+            query_meme = statement_data["query_meme"]
+
+            statement_section += "=== QUERY CONTENT ===\n"
+            if "text" in query_meme:
+                statement_section += f"Text: {query_meme['text']}\n"
+
+            if "elements" in query_meme:
+                statement_section += f"\nIdentified Elements:\n"
+                for i, element in enumerate(query_meme["elements"], 1):
+                    statement_section += f"{i}. {element}\n"
+
+            if "description" in query_meme:
+                statement_section += f"\nContent Description:\n"
+                for i, desc in enumerate(query_meme["description"], 1):
+                    statement_section += f"{i}. {desc}\n"
+
+        if "question" in statement_data:
+            statement_section += f"\n=== EVALUATION QUESTION ===\n{statement_data['question']}\n"
+
+        return {
+            "premise_section": premise_section,
+            "statement_section": statement_section
+        }
 
     def run(self, dataset_config):
         """执行规划阶段，逐条处理并支持断点续跑"""
@@ -101,8 +186,10 @@ class PlannerStage:
         print(f"Dataset: {dataset_config.dataset_name}")
         if self.use_local_model:
             print(f"Using model: Local LLM ({Config.LOCAL_LLM_PATH})")
+        elif self.use_api_model:
+            print(f"Using model: {self.api_model.upper()}")
         else:
-            print(f"Using model: {'OpenAI' if self.use_openai else 'Qwen'}")
+            print(f"Using model: Qwen")
         print(f"Input: {dataset_config.translated_output}")
         print(f"Output: {dataset_config.planned_output}")
 
@@ -140,6 +227,7 @@ class PlannerStage:
             try:
                 # 生成 step-by-step 计划
                 result = self.generate_step_by_step_plan(item, planner_prompt)
+                print("result", result)
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
@@ -180,10 +268,11 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="MAMI", help="数据集名称 (FHM/HarM/MAMI)")
-    parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI模型")
+    parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
+    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
     args = parser.parse_args()
 
     config = DatasetConfig(args.dataset, mode="test")
-    planner = PlannerStage(use_openai=args.use_openai)
+    planner = PlannerStage(use_api_model=args.use_api_model, api_model=args.api_model)
     planner.run(config)

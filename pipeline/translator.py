@@ -2,38 +2,36 @@
 import json
 import os
 import time
-from prompts.translator.translator_prompt import translator_prompt
+from prompts.translator.translator_prompt import system_prompt
 from config import Config
-from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, LocalLLMModelCaller,LocalVLMModelCaller
+from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, ClaudeLLMModelCaller
+
 
 class TranslatorStage:
     """翻译阶段：将 meme 内容翻译为符号逻辑表达式"""
 
-    def __init__(self, use_openai=False, use_local_model=False, local_llm_model=None):
-        self.use_openai = use_openai
+    def __init__(self, use_api_model=False, api_model="openai", use_local_model=False, local_llm_model=None):
+        self.use_api_model = use_api_model
+        self.api_model = api_model
         self.use_local_model = use_local_model
 
         if self.use_local_model:
             self.model_caller = local_llm_model
-        elif self.use_openai:
-            self.model_caller = OpenAILLMModelCaller()
+        elif self.use_api_model:
+            if self.api_model == "openai":
+                self.model_caller = OpenAILLMModelCaller()
+            elif self.api_model == "qwen":
+                self.model_caller = QwenLLMModelCaller()
+            elif self.api_model == "claude":
+                self.model_caller = ClaudeLLMModelCaller()
+            else:
+                raise ValueError(f"Unsupported API model: {self.api_model}")
         else:
             self.model_caller = QwenLLMModelCaller()
-        self.translator_prompt = translator_prompt
 
-    def call_model(self, prompt: str,schema, max_tokens: int = 4096, temperature: float = 0.2) -> str:
+    def call_model(self, prompt: str, schema, max_tokens: int = 4096, temperature: float = 0.7) -> str:
+
         try:
-            # 会导致Qwen API报错
-            system_prompt = """
-            You are a JSON-only API for structured content translation.
-
-            You must return ONLY a single, valid JSON object.
-            - Do NOT repeat the output format multiple times.
-            - Do NOT add commentary or clarification.
-            - The output must be a single instance of the requested JSON structure.
-
-            If uncertain, do your best based on the input. But never explain — just return one clean JSON object.
-            """
             result = self.model_caller.call_model(
                 schema=schema,
                 system_prompt=system_prompt,
@@ -42,19 +40,24 @@ class TranslatorStage:
                 max_tokens=max_tokens,
                 response_format={"type": "json_object"}
             )
-            # 步骤 1: 提取干净 JSON 字符串
-            print("result",result)
-            parsed = json.loads(result)
-            return parsed
+            # 根据模型类型处理结果
+            # print("result", result)
+            if self.use_api_model:
+                # API模型返回的已经是解析好的字典
+                return result
+            else:
+                # 本地模型返回的是字符串，需要解析
+                parsed = json.loads(result)
+                return parsed
         except Exception as e:
             print(f"\nresult:{result}\n")
             print(f"Error calling model: {e}")
             return json.dumps({
-                "symbol_definition": ["ERROR: Could not parse output"],
-                "symbolic_logic": []
+                "translated_dataset_content": ["ERROR: Could not parse output"],
+                "translated_related_imgs": {},
             })
 
-    def build_translate_premise_schema(self,related_num=3):
+    def build_translate_premise_schema(self, related_num=3):
         related_imgs = {
             f"related_img{i}": {
                 "type": "array",
@@ -74,12 +77,110 @@ class TranslatorStage:
                     "properties": related_imgs,
                     "required": [f"related_img{i}" for i in range(1, related_num + 1)],
                     "additionalProperties": False
+                },
+                "symbolic_definitions": {
+                    "type": "array",
+                    "items": {"type": "string"},
                 }
             },
-            "required": ["translated_dataset_content", "translated_related_imgs"],
+            "required": ["translated_dataset_content", "translated_related_imgs", "symbolic_definitions"],
             "additionalProperties": False
         }
         return schema
+
+    def combine_nature_symbol(self, natural_text, symbolic_text):
+        """合并自然语言和符号语言文本，处理不同数据类型"""
+        print(f"=== combine_nature_symbol called ===")
+        # print(f"natural_text type: {type(natural_text)}")
+        # print(f"natural_text: {natural_text}")
+        # print(f"symbolic_text type: {type(symbolic_text)}")
+        # print(f"symbolic_text: {symbolic_text}")
+
+        # 如果输入有问题，直接报错
+        if natural_text is None and symbolic_text is None:
+            raise ValueError("Both natural_text and symbolic_text are None")
+
+        # 处理字典类型的natural_text（related_img情况）
+        if isinstance(natural_text, dict):
+            # 提取description字段作为自然语言内容
+            natural_desc = natural_text.get('description', '')
+            print(f"Extracted description from dict: {natural_desc}")
+
+            if isinstance(symbolic_text, list):
+                # 如果symbolic_text是列表，返回列表格式
+                if natural_desc.strip():
+                    result = [natural_desc] + symbolic_text
+                else:
+                    result = symbolic_text
+            else:
+                # 如果symbolic_text是字符串
+                symbolic_str = str(symbolic_text) if symbolic_text is not None else ""
+                if natural_desc.strip() and symbolic_str.strip():
+                    result = natural_desc + "\n" + symbolic_str
+                elif natural_desc.strip():
+                    result = natural_desc
+                elif symbolic_str.strip():
+                    result = symbolic_str
+                else:
+                    result = "No content available"
+
+        # 处理字符串类型的natural_text
+        elif isinstance(natural_text, str):
+            if isinstance(symbolic_text, list):
+                # 如果symbolic_text是列表，返回列表格式
+                if natural_text.strip():
+                    result = [natural_text] + symbolic_text
+                else:
+                    result = symbolic_text
+            else:
+                # 如果symbolic_text是字符串
+                symbolic_str = str(symbolic_text) if symbolic_text is not None else ""
+                if natural_text.strip() and symbolic_str.strip():
+                    result = natural_text + "\n" + symbolic_str
+                elif natural_text.strip():
+                    result = natural_text
+                elif symbolic_str.strip():
+                    result = symbolic_str
+                else:
+                    result = "No content available"
+
+        # 处理列表类型的natural_text
+        elif isinstance(natural_text, list):
+            if isinstance(symbolic_text, list):
+                # 两个都是列表，直接合并
+                result = natural_text + symbolic_text
+            else:
+                # symbolic_text是字符串
+                natural_str = '\n'.join(str(item) for item in natural_text)
+                symbolic_str = str(symbolic_text) if symbolic_text is not None else ""
+                if natural_str.strip() and symbolic_str.strip():
+                    result = natural_str + "\n" + symbolic_str
+                elif natural_str.strip():
+                    result = natural_str
+                else:
+                    result = symbolic_str
+
+        # 其他情况
+        else:
+            natural_str = str(natural_text) if natural_text is not None else ""
+            if isinstance(symbolic_text, list):
+                if natural_str.strip():
+                    result = [natural_str] + symbolic_text
+                else:
+                    result = symbolic_text
+            else:
+                symbolic_str = str(symbolic_text) if symbolic_text is not None else ""
+                if natural_str.strip() and symbolic_str.strip():
+                    result = natural_str + "\n" + symbolic_str
+                elif natural_str.strip():
+                    result = natural_str
+                else:
+                    result = symbolic_str
+
+        print(f"result type: {type(result)}")
+        print(f"result: {result}")
+        print(f"=== combine_nature_symbol end ===\n")
+        return result
 
     def translate_premise_to_symbolic(self, premise_data) -> dict:
         """将 Premise 翻译成符号语言"""
@@ -87,45 +188,80 @@ class TranslatorStage:
         try:
             # 构建翻译提示词
             prompt = f"""
-            Please translate the following premise information into First-Order Logic Formula expressions.
+            Please translate the following premise information into **First-Order Logic (FOL)** expressions, 
+            in a structured and concise format suitable for automated reasoning.
 
             Input Premise:
             {json.dumps(premise_data, indent=2, ensure_ascii=False)}
 
-            Requirements:
-            1. Translate dataset_content into  First-Order Logic Formula
-            2. Translate each related_img into  First-Order Logic Formula
-            3. Use clear, concise symbolic notation
-            4. Return in JSON format with translated_dataset_content and translated_related_imgs
-            5. Return a deduplicated list; do not repeat any statement.
-            
-            **Expected Output:**  
-            Please return a JSON object with the following structure:
-            
+            ### Requirements:
+            1. For **dataset_content**:
+               - Provide a *core logical formula* summarizing the main constraint.
+               - If there are **explicit definitions** (e.g., "attack" includes violent/dehumanizing/etc.), expand them into equivalence formulas (↔).
+               - Keep the set minimal but complete, avoid redundancy.
+
+            2. For each **related_img**:
+               - Translate the meme's **key factual content** and **intended message** into FOL, including:
+                   - Layout type (e.g., TwoPanelLayout, SinglePanel)
+                   - Character / Person features (e.g., AfricanAmericanMan, HistoricalFigure)
+                   - Text overlays relevant to the semantic meaning (use TextTop('...') / TextBottom('...'))
+                   - Facial expression, posture, background if relevant
+               - Map these factual elements to **semantic conclusions** in the meme:
+                   - e.g., Important(Character(x)), ¬Important(Color(x)), Cheering(...), Satire(...)
+               - **Do NOT include the full description text** or irrelevant visual elements.
+               - Combine all relevant elements and semantic conclusions into a **single FOL formula if possible**, using → for implication.
+
+               - **Example for guidance**:
+                 Description: "Two images of the same person; top text: 'its their character', bottom text: 'not their color that matters'. The meme emphasizes character over appearance."
+                 → FOL:
+                 "∀x (TwoPanelLayout(x) ∧ AfricanAmericanMan(x) ∧ TextTop('its their character', x) ∧ TextBottom('not their color that matters', x) ∧ NeutralExpression(x) ∧ DarkBackground(x) → (Important(Character(x)) ∧ ¬Important(Color(x))))"
+
+            3. For **symbolic_definitions**:
+               - **ONLY define predicates that are NOT self-explanatory or require clarification**
+               - **DO NOT define obvious predicates** like:
+                 - Layout types: TwoPanelLayout(x), SinglePanelLayout(x) (obvious from name)
+                 - Basic features: Man(x), Person(x), Bald(x), WearsSuit(x) (obvious from name)
+                 - Text functions: TextTop(...), TextBottom(...), TextOverlay(...) (obvious from name)
+                 - Simple properties: DarkBackground(x), StageBackground(x) (obvious from name)
+               - **ONLY define predicates that need explanation** such as:
+                 - Abstract concepts: Attack(x), Violent(x), Dehumanizing(x)
+                 - Complex relationships: Conveys(x, message), Contrasts(x, y), Emphasizes(x, y)
+                 - Semantic interpretations: Important(Property(x)), Satire(Sensationalism(x))
+                 - Specialized meanings: MockingHateCrime(x), HateSpeech(x)
+               - Use clear, descriptive format: "PredicateName(x): x is a description of what this predicate means"
+               - Keep definitions minimal - only include what's truly necessary for understanding
+
+            4. Use clear, concise symbolic notation:
+               - Quantifiers: ∀ (for all), ∃ (there exists)
+               - Logical connectives: ∧, ∨, ¬, →, ↔
+               - Define special predicates when needed (e.g., violent(x), mocking_hate_crime(x), important(x)).
+
+            5. Output in JSON format with the structure:
             ```json
             {{
                 "translated_dataset_content": [
-                    "symbolic logic translation of dataset's context",
+                    "core FOL formula",
+                    "expanded definitions if any"
                 ],
                 "translated_related_imgs": {{
                     "related_img1": [
-                        "symbolic logic translation of key factual content from first retrieved image1 (if any)",
+                        "FOL factual translation + semantic conclusion"
                     ],
-                    "related_img2": [
-                        "symbolic logic translation of key factual content from retrieved image2 (if any)",
-                      
-                    ],
-                    "related_img3": [
-                        "symbolic logic translation of key factual content from retrieved image3 (if any)",
-                      
-                    ]
-                }}
+                    "related_img2": [...],
+                    "related_img3": [...]
+                }},
+                "symbolic_definitions": [
+                    "PredicateName(x): x is a description",
+                    "AnotherPredicate(x, y): x and y have relationship"
+                ]
             }}
-            
-            Note:The contents should be logical sentences.
-            """
+            ```
+            Ensure conciseness: Do not duplicate formulas; each sentence should add distinct meaning.
+            Focus on **key elements + logical implications**.
 
-            raw_text = self.call_model(prompt,schema)
+            **Final reminder: Only include symbolic definitions for predicates that are NOT self-explanatory!**
+            """
+            raw_text = self.call_model(prompt, schema)
             return raw_text
         except Exception as e:
             print(f"Error translating premise: {e}")
@@ -135,7 +271,8 @@ class TranslatorStage:
                     "related_img1": "ERROR: Could not translate",
                     "related_img2": "ERROR: Could not translate",
                     "related_img3": "ERROR: Could not translate"
-                }
+                },
+                "symbolic_definitions": ["ERROR: Could not generate symbolic definitions"]
             }
 
     def translate_statement_to_symbolic(self, statement_data) -> dict:
@@ -159,9 +296,13 @@ class TranslatorStage:
                     "required": ["text", "elements", "description"],
                     "additionalProperties": False
                 },
-                "translated_question": {"type": "string"}
+                "translated_question": {"type": "string"},
+                "symbolic_definitions": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                }
             },
-            "required": ["translated_query_meme", "translated_question"],
+            "required": ["translated_query_meme", "translated_question", "symbolic_definitions"],
             "additionalProperties": False
         }
 
@@ -171,51 +312,65 @@ class TranslatorStage:
             prompt = f"""
             You are a semantic translator. Your job is to convert a natural language **statement** into symbolic First-Order Logic (FOL), capturing the deep conceptual structure of the meme described.
 
+            **IMPORTANT: Be selective with symbolic definitions - only define what truly needs explanation!**
+
             Input Statement:
             {json.dumps(statement_data, indent=2, ensure_ascii=False)}
 
             Requirements:
             1. Translate `query_meme` into symbolic form in three parts: `text`, `elements`, and `description`.
             2. Specifically:
-                i) - `text`: refers to the caption or text overlay **inside** the image (not a symbolic summary). Translate it using `TextOverlay(...)` or `ContainsText(...)` notation.
-                ii) `elements`: List **important semantic elements** in symbolic form. Go beyond superficial tags like `ContainsText` — instead, use specific expressions such as:
+                i) `text`: translate raw caption/overlay as `TextTop(...)`, `TextBottom(...)`, `ContainsText(...)`, etc.
+                ii) `elements`: list **important visible features** in FOL, such as:
+                    - Man(x), WearsSuit(x), Bald(x)
                     - Character(x) ∧ Named(x, Hitler)
-                    - TextOverlay(x) ∧ Conveys(x, ValueByCharacter)
-                    - Person(x) ∧ Holds(x, Phone)
-                iii) `description`: Translate each **high-level statement** or **interpretive insight** into one FOL expression. Focus on:
-                    - Intent
-                    - Emotional tone
-                    - Contrast
-                    - Implication
-                    - Satire, irony, exaggeration, and humor
-            
-            3. Translate each sentence in the description independently — **do not skip implicit meanings or high-level interpretations**.
-            4. Avoid repetition, and ensure each logic formula captures a **distinct semantic or rhetorical function**.
+                    - Holds(x, Phone), NeutralExpression(x), DarkBackground(x)
+                iii) `description`: 
+                    - Combine relevant `elements` and `text` into the **antecedent** (left side of →).
+                    - Place **semantic conclusions** in the **consequent** (right side of →).
+                    - Example:
+                      "Man(x) ∧ WearsSuit(x) ∧ Bald(x) ∧ TextTop('its their character', x) ∧ TextBottom('not their color that matters', x) ∧ NeutralExpression(x) ∧ DarkBackground(x) → (Important(Character(x)) ∧ ¬Important(Color(x)))"
+                    - This ensures each formula is grounded in concrete elements while capturing meaning.
+
+            3. For `symbolic_definitions`:
+               - ONLY define predicates that are NOT self-explanatory.
+               - Skip obvious ones like Person(x), Man(x), Bald(x), WearsSuit(x), TextTop(...), etc.
+               - Define only abstract/conceptual ones, e.g.:
+                 - Important(Character(x)): character traits are valued
+                 - ¬Important(Color(x)): skin color is not valued
+
+            4. Each description should be a **distinct implication formula** (no duplicates).
 
 
             **Expected Output:**  
             Please return a JSON object with the following structure:
-            
+
             ```json
             {{
                 "translated_query_meme": {{
                     "text": "FOL expression translation of text",
                     "elements": [
                         "FOL expression translation of elements",
-                      
+                        ...
                     ],
                     "description": [
                         "FOL expression translation of description",
-                     
                     ]
                 }},
-                "translated_question": "FOL expression translation of question"
+                "translated_question": "FOL expression translation of question",
+                "symbolic_definitions": [
+                    "PredicateName(x): x is a description",
+                    "AnotherPredicate(x, y): x and y have relationship"
+                ]
             }}
-            
-            Note:The contents should be logical sentences.
+            Ensure conciseness: Do not duplicate formulas; each sentence should add distinct meaning.
+            Note:
+             -The contents should be logical sentences,do not reply with empty content
+             -**Reduce extra spaces**
+            **Final reminder: Only include symbolic definitions for predicates that are NOT self-explanatory!**
             """
 
-            raw_text = self.call_model(prompt,schema)
+            raw_text = self.call_model(prompt, schema)
             return raw_text
         except Exception as e:
             print(f"Error translating statement: {e}")
@@ -225,72 +380,32 @@ class TranslatorStage:
                     "elements": "ERROR: Could not translate",
                     "description": "ERROR: Could not translate"
                 },
-                "translated_question": "ERROR: Could not translate"
+                "translated_question": "ERROR: Could not translate",
+                "symbolic_definitions": ["ERROR: Could not generate symbolic definitions"]
             }
 
-    def generate_symbolic_definition(self, premise_data: dict, statement_data: dict) -> list:
-        """生成符号定义，介绍形式语言"""
-        schema = {
-            "type": "object",
-            "properties": {
-                "symbolic_definitions": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                }
-            },
-            "required": ["symbolic_definitions"],
-            "additionalProperties": False
-        }
+    def merge_symbolic_definitions(self, premise_sym_defs: list, statement_sym_defs: list) -> list:
+        """
+        合并 Premise 和 Statement 的 symbolic_definitions，去重并保持顺序。
+        """
+        seen = set()
+        merged = []
 
-        try:
-            # 构建符号定义提示词
-            prompt = f"""
-            You are an expert in symbolic representation and formal semantics. Given the following **Premise Data** and **Statement Data**, generate a short list of **non-obvious symbolic definitions** that help understand the data.
+        # 处理premise的symbolic definitions
+        if premise_sym_defs:
+            for d in premise_sym_defs:
+                if d not in seen and d != "ERROR: Could not generate symbolic definitions":
+                    seen.add(d)
+                    merged.append(d)
 
-            Premise Data:
-            {json.dumps(premise_data, indent=2, ensure_ascii=False)}
+        # 处理statement的symbolic definitions
+        if statement_sym_defs:
+            for d in statement_sym_defs:
+                if d not in seen and d != "ERROR: Could not generate symbolic definitions":
+                    seen.add(d)
+                    merged.append(d)
 
-            Statement Data:
-            {json.dumps(statement_data, indent=2, ensure_ascii=False)}
-
-            Requirements:
-            1. Generate clear, concise symbolic definitions
-            2. Use the format: "Symbol(x): x is description"
-            3. Only include definitions that are not obvious or need clarification
-            4. Skip very simple concepts to save tokens
-            5. Focus on domain-specific terms and relationships
-            
-            1. Only include definitions that are *non-trivial* and *domain-relevant* (e.g., implicit hate, stereotypes, gender bias, etc.).
-            2. Avoid generic or obvious terms like "ContainsImage", "ContainsText", "ContainsScene", "ContainsCharacter".
-            3. Avoid repeating similar meanings (e.g., don't include both "HateSpeech" and "DehumanizingSpeech" unless they are clearly distinct).
-            4. Strictly follow this format for each line:
-               `"Symbol(x): x is definition"`
-            5. Only include definitions when they truly aid reasoning or disambiguation.
-
-            
-            Examples:
-            - "TargetedAttack(a, b): entity a expresses verbal or symbolic aggression toward entity b based on identity or beliefs"
-            - "Dishwasher(m): meme m refers to a woman as a dishwasher, implying gender stereotypes about domestic roles"
-
-            **Expected Output:**  
-            Please return a JSON object with the following structure:
-            
-            ```json
-            {{
-                "symbolic_definitions": [
-                    "symbolic logic translation of Premise Data and Statement Data",
-                ]
-            }}
-            
-            Note:The contents should be logical sentences.
-            """
-
-            raw_text = self.call_model(prompt,schema)
-            return raw_text
-
-        except Exception as e:
-            print(f"Error generating symbolic definition: {e}")
-            return ["ERROR: Could not generate symbolic definition"]
+        return merged
 
     def run(self, dataset_config):
         """执行翻译阶段"""
@@ -298,8 +413,10 @@ class TranslatorStage:
         print(f"Dataset: {dataset_config.dataset_name}")
         if self.use_local_model:
             print(f"Using model: Local LLM ({Config.LOCAL_LLM_PATH})")
+        elif self.use_api_model:
+            print(f"Using model: {self.api_model.upper()}")
         else:
-            print(f"Using model: {'OpenAI' if self.use_openai else 'Qwen'}")
+            print(f"Using model: Qwen")
         print(f"Input: {dataset_config.extracted_output}")
         print(f"Output: {dataset_config.translated_output}")
 
@@ -342,43 +459,92 @@ class TranslatorStage:
                 # 翻译 Statement 为符号语言
                 translated_statement = self.translate_statement_to_symbolic(statement_data)
 
-                # 生成符号定义（介绍形式语言）
-                symbolic_definition = self.generate_symbolic_definition(premise_data, statement_data)
+                # 合并符号定义（介绍形式语言）
+                all_symbolic_defs = self.merge_symbolic_definitions(
+                    translated_premise.get("symbolic_definitions", []),
+                    translated_statement.get("symbolic_definitions", [])
+                )
+                # 合并 dataset_content
+                natural_dataset_content = premise_data.get('dataset_content', '')
+                symbolic_dataset_content = translated_premise.get("translated_dataset_content",
+                                                                  ["ERROR: Could not translate"])
+                item_dataset_content = self.combine_nature_symbol(natural_dataset_content, symbolic_dataset_content)
+
+                # 动态处理 related_imgs
+                translated_related_imgs = translated_premise.get("translated_related_imgs", {})
+                item_related_imgs = {}
+
+                # 获取所有 related_img 键
+                related_img_keys = [key for key in premise_data.keys() if key.startswith('related_img')]
+
+                print(f"Found {len(related_img_keys)} related_img keys: {related_img_keys}")
+
+                for key in related_img_keys:
+                    natural_content = premise_data.get(key, {})  # 这是一个字典
+                    symbolic_content = translated_related_imgs.get(key, ["ERROR: Could not translate"])
+
+                    print(f"Processing {key}:")
+                    print(f"  natural_content type: {type(natural_content)}")
+                    print(f"  symbolic_content type: {type(symbolic_content)}")
+
+                    # 调用合并方法
+                    try:
+                        combined_content = self.combine_nature_symbol(natural_content, symbolic_content)
+                        item_related_imgs[key] = combined_content
+                    except Exception as e:
+                        print(f"Error combining {key}: {e}")
+                        # 如果合并失败，直接报错
+                        raise
+
+                print(f"item_related_imgs: {item_related_imgs}\n")
+
+                # 处理 Statement 部分
+                query_meme = statement_data.get("query_meme", {})
+                translated_query_meme = translated_statement.get("translated_query_meme", {})
+
+                # 合并 text
+                natural_text = query_meme.get("text", '')
+                symbolic_text = translated_query_meme.get("text", "ERROR: Could not translate")
+                item_text = self.combine_nature_symbol(natural_text, symbolic_text)
+
+                # 合并 elements
+                natural_elements = query_meme.get("elements", [])
+                symbolic_elements = translated_query_meme.get("elements", ["ERROR: Could not translate"])
+                item_elements = self.combine_nature_symbol(natural_elements, symbolic_elements)
+
+                # 合并 description
+                natural_description = query_meme.get("description", '')
+                symbolic_description = translated_query_meme.get("description", ["ERROR: Could not translate"])
+                item_description = self.combine_nature_symbol(natural_description, symbolic_description)
+
+                # 合并 question
+                natural_question = statement_data.get("question", '')
+                symbolic_question = translated_statement.get("translated_question", "ERROR: Could not translate")
+                item_question = self.combine_nature_symbol(natural_question, symbolic_question)
 
                 # 构建输出项
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
-                    "Symbolic Definition": symbolic_definition,
+                    "Symbolic Definition": all_symbolic_defs,
                     "Translated Premise": {
-                        "dataset_content": translated_premise.get("translated_dataset_content",
-                                                                  ["ERROR: Could not translate"]),
-                        "related_img1": translated_premise.get("translated_related_imgs", {}).get("related_img1", [
-                            "ERROR: Could not translate"]),
-                        "related_img2": translated_premise.get("translated_related_imgs", {}).get("related_img2", [
-                            "ERROR: Could not translate"]),
-                        "related_img3": translated_premise.get("translated_related_imgs", {}).get("related_img3", [
-                            "ERROR: Could not translate"])
+                        "dataset_content": item_dataset_content,
+                        **item_related_imgs
                     },
                     "Translated Statement": {
                         "query_meme": {
-                            "text": translated_statement.get("translated_query_meme", {}).get("text",
-                                                                                              "ERROR: Could not translate"),
-                            "elements": translated_statement.get("translated_query_meme", {}).get("elements", [
-                                "ERROR: Could not translate"]),
-                            "description": translated_statement.get("translated_query_meme", {}).get("description", [
-                                "ERROR: Could not translate"])
+                            "text": item_text,
+                            "elements": item_elements,
+                            "description": item_description
                         },
-                        "question": translated_statement.get("translated_question", "ERROR: Could not translate")
+                        "question": item_question
                     }
                 }
-
                 output.append(output_item)
 
                 # 每处理一条就保存一次，防止崩溃丢失进度
                 with open(dataset_config.translated_output, "w", encoding="utf-8") as f:
                     json.dump(output, f, indent=2, ensure_ascii=False)
-
 
             except Exception as e:
                 print(f"Error processing item {item['id']}: {e}")
@@ -417,10 +583,11 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="MAMI", help="数据集名称 (FHM/HarM/MAMI)")
-    parser.add_argument("--use_openai", action="store_true", help="是否使用OpenAI GPT-4o模型")
+    parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
+    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
     args = parser.parse_args()
 
     config = DatasetConfig(args.dataset, mode="test")
-    translator = TranslatorStage(use_openai=args.use_openai)
+    translator = TranslatorStage(use_api_model=args.use_api_model, api_model=args.api_model)
     translator.run(config)
