@@ -1,194 +1,196 @@
 import os
 import json
 import base64
-import requests
 import argparse
-import csv
 from config import Config
-
+from utils.modle_caller import QwenVLModelCaller, OpenAIVLModelCaller, LocalVLMModelCaller, ClaudeVLModelCaller
+from prompts.parser.parser_prompt import system_prompt,user_content_text
+from io import BytesIO
+from PIL import Image
+from utils.clean_data import *
 
 class ParserStage:
-    """解析阶段：使用 Qwen 多模态模型解析图片，提取元素和描述"""
+    """解析阶段：使用 Qwen 或 OpenAI 模型解析图片"""
 
-    def __init__(self):
-        self.api_key = Config.QWEN_API_KEY
-        self.base_url = Config.QWEN_BASE_URL
-        self.model = Config.QWEN_MODEL
-        self.limit_count = 100  # 可以通过参数调整
+    def __init__(self, use_api_model=False, api_model="openai", use_local_model=False, local_vlm_model=None):
+        self.use_api_model = use_api_model
+        self.api_model = api_model
+        self.use_local_model = use_local_model
+        self.limit_count = 6
 
-    def encode_image_to_base64(self, image_path):
+        if self.use_local_model:
+            self.model_caller = local_vlm_model
+        elif self.use_api_model:
+            if self.api_model == "openai":
+                self.model_caller = OpenAIVLModelCaller()
+            elif self.api_model == "qwen":
+                self.model_caller = QwenVLModelCaller()
+            elif self.api_model == "claude":
+                self.model_caller = ClaudeVLModelCaller()
+            else:
+                raise ValueError(f"Unsupported API model: {self.api_model}")
+        else:
+            self.model_caller = QwenVLModelCaller()
+
+    def encode_image_to_base64(self, image_path: str) -> str:
         with open(image_path, "rb") as image_file:
             return base64.b64encode(image_file.read()).decode("utf-8")
 
-    def generate_image_description(self, base64_image: str, img_text: str) -> dict:
-        headers = {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.api_key}"
-        }
-        messages = [
-            {
-                "role": "system",
-                "content": [
-                    {
-                        "type": "text",
-                        "text": "You are a  English meme analysis assistant. You need to extract the main visual objects (nouns only) in the image, explain the meaning of the picture, and summarize the theme it conveys . Respond only in English and all answers must be JSON, with the fixed fields {elements: list[str], description: str}"
-                    }
-                ]
-            },
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "text",
-                        "text": "Please analyze this meme:Elements: all relevant people, objects, features in the image.Description: describe the content of this image"
-                    },
-                    {
-                        "type": "image_url",
-                        "image_url": {"url": f"data:image/png;base64,{base64_image}"}
-                    },
-                    {
-                        "type": "text",
-                        "text": img_text
-                    }
-                ]
-            }
-        ]
-        data = {
-            "seed": None,
-            "stop": None,
-            "temperature": 1,
-            "top_p": 1,
-            "max_tokens": 4096,
-            "frequency_penalty": None,
-            "presence_penalty": None,
-            "model": self.model,
-            "messages": messages
-        }
-        response = requests.post(self.base_url, headers=headers, data=json.dumps(data))
+    def generate_image_description(self, img_input, img_text: str, id) -> dict:
 
-        if response.status_code == 200:
-            result = response.json()
-            response_content = result["choices"][0]["message"]["content"].strip()
-            if response_content.startswith("```json\n"):
-                response_content = response_content[7:-3].strip()
-            parsed_response = json.loads(response_content)
-            return {
-                "elements": parsed_response["elements"],
-                "description": parsed_response["description"]
-            }
+        if self.use_api_model and self.api_model == "openai":
+            image_url = f"data:image/png;base64,{img_input}"
+            user_content = [
+                {"type": "text",
+                 "text": user_content_text},
+                {"type": "image_url", "image_url": {"url": image_url}},
+                {"type": "text", "text": img_text}
+            ]
+            try:
+                result = self.model_caller.call_model(
+                    system_prompt=system_prompt,
+                    user_content=user_content,
+                    temperature=0.7,
+                    max_tokens=1024,
+                    response_format={"type": "json_object"}
+                )
+                return {
+                    "elements": result.get("elements", []),
+                    "description": result.get("description", "")
+                }
+            except Exception as e:
+                print(f"OpenAI call failed: {e}, id:{id}")
+                return {"elements": [], "description": ""}
         else:
-            print("---- RAW RESPONSE START ----")
-            print(response)
-            print("---- RAW RESPONSE END ----")
-            raise Exception(f"fail:{response.status_code}, response:{response.text}")
+
+            user_content = [
+                {"type": "text","text": "Please analyze this meme carefully. Elements: extract relevant objects in the image, especially those that contribute to the theme. Description: explain the meaning of the meme and hidden intent clearly."},
+                {"type": "text","text": user_content_text},
+                {"type": "image", "image": img_input},  # ← 路径或 PIL.Image，绝对不要传 base64
+                {"type": "text", "text": img_text}
+            ]
+            try:
+                result = self.model_caller.call_model(
+                    # schema=schema,
+                    system_prompt=system_prompt,
+                    user_content=user_content,
+                    temperature=0.2,
+                    response_format={"type": "json_object"}
+                )
+                print("result:", result)
+                result = process_model_response_simple(result)
+
+                # 根据模型类型处理结果
+                if self.use_api_model:
+                    # API模型返回的已经是解析好的字典
+                    processed_result = result
+                else:
+                    # 本地模型返回的是字符串，需要解析
+                    processed_result = json.loads(json.dumps(result, ensure_ascii=False))
+
+                return {
+                    "elements": processed_result.get("elements", []),
+                    "description": processed_result.get("description", "")
+                }
+            except Exception as e:
+                print(f"result: {result}")
+                print(f"Model call failed: {e},id:{id}")
+                return {"elements": [], "description": ""}
 
     def run(self, dataset_config):
-        """执行解析阶段"""
         print("--- Running Parser Stage ---")
         print(f"Dataset: {dataset_config.dataset_name}")
+        if self.use_local_model:
+            print(f"Using model: Local VLM ({Config.LOCAL_VLM_PATH})")
+        elif self.use_api_model:
+            print(f"Using model: {self.api_model.upper()}")
+        else:
+            print(f"Using model: Qwen")
         print(f"Input: {dataset_config.input_path}")
         print(f"Output: {dataset_config.parsed_output}")
-
-        # 确保输出目录存在
         os.makedirs(os.path.dirname(dataset_config.parsed_output), exist_ok=True)
 
         # 读取输入数据
         with open(dataset_config.input_path, "r", encoding="utf-8") as f:
             data = [json.loads(line) for line in f if line.strip()]
+
+        # 读取已处理的输出文件（如果存在）
+        finished_ids = set()
         output = []
+        if os.path.exists(dataset_config.parsed_output):
+            try:
+                with open(dataset_config.parsed_output, "r", encoding="utf-8") as f:
+                    output = json.load(f)
+                finished_ids = {item["id"] for item in output}
+                print(f"Found existing output with {len(finished_ids)} processed items")
+            except Exception as e:
+                print(f"Error reading existing output: {e}")
+                output = []
+
+        # 过滤出未处理的数据
+        unprocessed_data = [item for item in data if item["id"] not in finished_ids]
+        print(f"Total items: {len(data)}, Already processed: {len(finished_ids)}, To process: {len(unprocessed_data)}")
+
+        if not unprocessed_data:
+            print("All items already processed. Parser stage completed.")
+            return
         count = 0
-        for item in data:
-            # 根据数据集格式获取图片路径
-            if dataset_config.dataset_name == "HarM":
-                img_filename = os.path.basename(item["image"])
-            else:
-                img_filename = os.path.basename(item["img"])
-
+        # 处理未处理的数据
+        for i, item in enumerate(unprocessed_data):
+            img_filename = os.path.basename(item["image"] if dataset_config.dataset_name == "HarM" or dataset_config.dataset_name == "HarM-P" else item["img"])
             img_path = os.path.join(dataset_config.image_dir, img_filename)
-
             if not os.path.exists(img_path):
-                print(f"Can't find img: {img_path}")
+                print(f"Missing image: {img_path}")
                 continue
 
-            print(f"Processing image: {img_path}")
+            print(f"Processing image {i + 1}/{len(unprocessed_data)}: {img_path}")
             base64_img = self.encode_image_to_base64(img_path)
             img_text = item["text"]
+            if self.use_api_model and self.api_model == "openai":
+                base64_img = self.encode_image_to_base64(img_path)  # ✅ 只有 OpenAI 需要 base64
+                img_input = base64_img
+            else:
+                # ✅ Qwen/本地：直接传路径或 PIL.Image
+                # 如果你喜欢 PIL.Image，也可以改成：
+                # img_input = Image.open(img_path).convert("RGB")
+                img_input = img_path
+            result = self.generate_image_description(img_input, img_text, item["id"])
+            # print(f"Generated description: {result['description'][:80]}...")
 
-            try:
-                result = self.generate_image_description(base64_img, img_text)
-                print(f"Successfully created description: {result['description'][:100]}...")
+            output_item = {
+                "id": item["id"],
+                "img": item["image"] if dataset_config.dataset_name == "HarM" or dataset_config.dataset_name == "HarM-P" else item["img"],
+                "label": item.get("label", item.get("labels", 0)),
+                "text": item["text"],
+                "elements": result["elements"],
+                "description": result["description"]
+            }
+            output.append(output_item)
 
-                # 根据数据集格式构建输出
-                if dataset_config.dataset_name == "HarM":
-                    output_item = {
-                        "id": item["id"],
-                        "img": item["image"],
-                        "label": item["labels"],
-                        "text": item["text"],
-                        "elements": result["elements"],
-                        "description": result["description"]
-                    }
-                else:
-                    output_item = {
-                        "id": item["id"],
-                        "img": item["img"],
-                        "label": item.get("label", item.get("labels", 0)),
-                        "text": item["text"],
-                        "elements": result["elements"],
-                        "description": result["description"]
-                    }
-
-                output.append(output_item)
-
-                # 实时保存结果
-                with open(dataset_config.parsed_output, "a", encoding="utf-8") as f:
-                    json.dump(output, f, indent=2, ensure_ascii=False)
-
-            except Exception as e:
-                print(f"Fail: {e}")
-                # 即使失败也要保存空结果，保持数据完整性
-                if dataset_config.dataset_name == "HarM":
-                    output_item = {
-                        "id": item["id"],
-                        "img": item["image"],
-                        "label": item["labels"],
-                        "text": item["text"],
-                        "elements": [],
-                        "description": ""
-                    }
-                else:
-                    output_item = {
-                        "id": item["id"],
-                        "img": item["img"],
-                        "label": item.get("label", item.get("labels", 0)),
-                        "text": item["text"],
-                        "elements": [],
-                        "description": ""
-                    }
-                output.append(output_item)
-
+            # 实时保存，避免数据丢失
+            with open(dataset_config.parsed_output, "w", encoding="utf-8") as f:
+                json.dump(output, f, indent=2, ensure_ascii=False)
             count += 1
-            if count >= self.limit_count:
-                print(f"Reached limit: processed {count} items")
-                break
+            # if count >= self.limit_count:
+            #     print(f"Limit reached: {count} items")
+            #     break
 
-        print(f"Parser stage completed. Results saved to: {dataset_config.parsed_output}")
+        print(f"Parser stage completed. Total processed: {len(output)} items")
+        print(f"Output saved to: {dataset_config.parsed_output}")
         print("--- Parser Stage Finished ---\n")
 
 
-# 保持向后兼容的函数接口
-def encode_image_to_base64(image_path):
-    return ParserStage().encode_image_to_base64(image_path)
-
-
-def generate_image_description(base64_image: str, img_text: str, api_key: str, base_url: str) -> dict:
-    parser = ParserStage()
-    return parser.generate_image_description(base64_image, img_text)
-
+# CLI 使用a
 if __name__ == "__main__":
     from config import DatasetConfig
 
-    dataset = "FHM"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", type=str, required=True, help="数据集名称 (FHM/HarM/MAMI/MultiOff/HarM-P)")
+    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
+    args = parser.parse_args()
+
+    dataset = args.dataset
     config = DatasetConfig(dataset)
-    parser = ParserStage()
-    parser.run(config)
+    stage = ParserStage(use_api_model=args.use_api_model, api_model=args.api_model)
+    stage.run(config)

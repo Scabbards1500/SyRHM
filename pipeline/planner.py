@@ -1,81 +1,197 @@
-import openai
 import json
 import os
-from prompts.planner.FHM_planner_prompt import planner_prompt as FHM_prompt
-from prompts.planner.HarM_planner_prompt import planner_prompt as MMF_prompt
-from prompts.planner.MAMI_planner_prompt import planner_prompt as MAMI_prompt
 from config import Config
-from utils.clean_input import clean_input
+from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, ClaudeLLMModelCaller
+from prompts.planner.planner_prompt import FHM_prompt, HarM_prompt, MAMI_prompt, MultiOff_prompt
+
+
+# clean_input 不再需要，因为我们现在直接处理新的数据结构
 
 
 class PlannerStage:
     """规划阶段：基于符号逻辑生成推理计划"""
 
-    def __init__(self):
-        self.client = openai.OpenAI(
-            api_key=Config.OPENAI_API_KEY,
-            base_url=Config.OPENAI_BASE_URL
-        )
-        self.model = Config.OPENAI_MODEL
+    def __init__(self, use_api_model=False, api_model="openai", use_local_model=False, local_llm_model=None,
+                 local_vlm_model=None):
+        self.use_api_model = use_api_model
+        self.api_model = api_model
+        self.use_local_model = use_local_model
+
+        if self.use_local_model:
+            self.model_caller = local_llm_model
+        elif self.use_api_model:
+            if self.api_model == "openai":
+                self.model_caller = OpenAILLMModelCaller()
+            elif self.api_model == "qwen":
+                self.model_caller = QwenLLMModelCaller()
+            elif self.api_model == "claude":
+                self.model_caller = ClaudeLLMModelCaller()
+            else:
+                raise ValueError(f"Unsupported API model: {self.api_model}")
+        else:
+            self.model_caller = QwenLLMModelCaller()
 
     def get_planner_prompt(self, dataset_name: str):
         """根据数据集名称获取对应的 prompt"""
         if dataset_name == "FHM":
             return FHM_prompt
-        elif dataset_name == "HarM":
-            return MMF_prompt
+        elif dataset_name == "HarM" or dataset_name == "HarM-P":
+            return HarM_prompt
         elif dataset_name == "MAMI":
             return MAMI_prompt
+        elif dataset_name == "MultiOff":
+            return MultiOff_prompt
         else:
             raise ValueError(f"Unsupported dataset: {dataset_name}")
 
-    def call_meme_harmful_planner(self, meme_input, planner_prompt,
-                                  temperature: float = 0.2,
-                                  max_tokens: int = 1024) -> dict:
-        input_data = {}
-        if "retrieved" in meme_input:
-            input_data["retrieved"] = clean_input(meme_input["retrieved"])
-        prompt = planner_prompt + f"""
-                Input:
-                symbolic_description = {input_data.get("symbolic_description", "")}\n
-                elements = {input_data.get("elements", "")}\n
-                retrieved = {input_data.get("retrieved", "")}\n
-                symbolic_context = {input_data.get("symbolic_context", "")}\n
-                """
+    def generate_step_by_step_plan(self, item_data, planner_prompt, temperature=0.7, max_tokens=3200) -> dict:
+        """生成 step-by-step 计划，分析 query image 中的内容"""
+        schema = {
+            "type": "object",
+            "properties": {
+                "step_by_step_plan": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "minItems": 6,
+                    "maxItems": 10
+                }
+            },
+            "required": ["step_by_step_plan"],
+            "additionalProperties": False
+        }
+
         try:
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=[{"role": "system",
-                           "content": "You are an API. Respond ONLY with a valid JSON object and nothing else."},
-                          {"role": "user", "content": prompt}],
-                temperature=temperature,
-                max_tokens=max_tokens,
-                response_format={"type": "json_object"},
+            # 提取premise和statement数据
+            premise_data = item_data.get("Translated Premise", {})
+            statement_data = item_data.get("Translated Statement", {})
+
+            # 构建结构化的输入格式
+            structured_input = self._format_structured_input(premise_data, statement_data)
+
+            # 构建专门用于生成 step-by-step 计划的提示词
+            prompt = f"""
+            Please derive a detailed step-by-step plan using First-Order Logic rules to answer the question in the statement.
+
+            ==================== PREMISE (Background Knowledge & Rules) ====================
+            {structured_input['premise_section']}
+
+            ==================== STATEMENT (Content to be Evaluated) ====================
+            {structured_input['statement_section']}
+
+            ==================== ANALYSIS INSTRUCTIONS ====================
+            1. Automatically extract all **groups, individuals, and events** mentioned in the statement.
+            2. For each extracted group or individual, generate a **specific check step** referencing the relevant premise rule contained in premise_section's "dataset_content"
+            3. Steps must explicitly mention which entity/group they apply to and which premise rule is being used.
+            4. Include a **Logical Synthesis Step** that combines all entity/group checks using contained in premise_section's "dataset_content.
+            5. Include a **Final Classification Step** that outputs label based on the synthesis.
+            6. Generate **6-12 steps**, depending on the number of key entities/groups. There should be:
+               - extraction steps
+               - 1 step per key entity/group for checks
+               - synthesis steps
+               - 1 final classification step
+
+            ==================== LOGICAL REASONING HINTS ====================
+            - Use Universal/Existential Instantiation to apply premise rules to the statement
+            - Apply Modus Ponens/Modus Tollens for logical inference
+            - Check for contradictions between premise definitions and statement content
+            - Ensure each step builds logically upon the previous ones
+            - Be specific about which groups/individuals are being checked and which premise rules apply
+            - For each group/entity, explicitly check all relevant offensive criteria described in premise
+
+            ==================== STEP FORMAT ====================
+            Step N: [Check Type] - Check [specific entity/group] for [specific criteria] using [premise rule].
+
+            IMPORTANT: You must respond with ONLY a valid JSON object. Do not include any other text, explanations, or markdown formatting.
+            Expected Output Format:
+            {{
+                "step_by_step_plan": [
+                    "Step 1: Content Extraction - Extract all key entities/groups/events from the statement...",
+                    "Step 2: [Entity/Group] Check - Check [criteria] using [premise rule]...",
+                    "...",
+                    "Step N: Logical Synthesis - Combine all previous steps using Offensive ↔ (ContainsHateSpeech ∨ ContainsDiscriminatoryLanguage ∨ ContainsVulgarity ∨ MocksOrBelittles)...",
+                    "Step N+1: Final Classification - If any previous check is true, then label=..., else label=..."
+                ]
+            }}
+            **Respond in valid Json Format**
+            """
+            # prompt = prompt + planner_prompt
+            result = self.model_caller.call_model(
+                schema=schema,
+                system_prompt="You are an API that generates step-by-step analysis plans. You must respond ONLY with a valid JSON object in the exact format specified. Do not include any explanations, markdown, or additional text outside the JSON object.",
+                user_content=prompt,
+                temperature=temperature,  # 降低温度以获得更一致的输出
+                max_tokens=max_tokens
             )
-            raw_text = response.choices[0].message.content
+
+            # 根据模型类型处理结果
+            if self.use_api_model:
+                # API模型返回的已经是解析好的字典
+                return result
+            else:
+                # 本地模型返回的是字符串，需要解析
+                parsed = json.loads(result)
+                return parsed
         except Exception as e:
-            print(f"OpenAI error: {e}")
-            raw_text = json.dumps({"symbolic_plan": []})
+            print(f"Error generating step-by-step plan: {e}")
+            return {"step_by_step_plan": ["ERROR: Could not generate step-by-step plan"]}
 
-        try:
-            result = json.loads(raw_text)
-            return result
-        except json.JSONDecodeError as e:
-            print(f"Failed to parse GPT output: {e}")
-            print(f"Raw text: {raw_text}")
-            # 返回一个默认结果避免程序崩溃
-            return {
-                "symbolic_plan": []
-            }
+    def _format_structured_input(self, premise_data, statement_data):
+        """格式化输入数据，清晰区分premise和statement"""
 
-    def run(self, dataset_config, target_ids=None):
+        # 格式化premise部分
+        premise_section = "=== DOMAIN DEFINITIONS ===\n"
+        if "dataset_content" in premise_data:
+            for i, content in enumerate(premise_data["dataset_content"], 1):
+                if isinstance(content, str):
+                    premise_section += f"{i}. {content}\n"
+
+        premise_section += "\n=== RELATED CONTEXT EXAMPLES ===\n"
+        for key, value in premise_data.items():
+            if key.startswith("related_img") and isinstance(value, list):
+                premise_section += f"\n{key.upper()}:\n"
+                for j, content in enumerate(value, 1):
+                    if isinstance(content, str):
+                        premise_section += f"  {j}. {content}\n"
+
+        # 格式化statement部分
+        statement_section = ""
+        if "query_meme" in statement_data:
+            query_meme = statement_data["query_meme"]
+
+            statement_section += "=== QUERY CONTENT ===\n"
+            if "text" in query_meme:
+                statement_section += f"Text: {query_meme['text']}\n"
+
+            if "elements" in query_meme:
+                statement_section += f"\nIdentified Elements:\n"
+                for i, element in enumerate(query_meme["elements"], 1):
+                    statement_section += f"{i}. {element}\n"
+
+            if "description" in query_meme:
+                statement_section += f"\nContent Description:\n"
+                for i, desc in enumerate(query_meme["description"], 1):
+                    statement_section += f"{i}. {desc}\n"
+
+        if "question" in statement_data:
+            statement_section += f"\n=== EVALUATION QUESTION ===\n{statement_data['question']}\n"
+
+        return {
+            "premise_section": premise_section,
+            "statement_section": statement_section
+        }
+
+    def run(self, dataset_config):
         """执行规划阶段，逐条处理并支持断点续跑"""
         print("--- Running Planner Stage ---")
         print(f"Dataset: {dataset_config.dataset_name}")
+        if self.use_local_model:
+            print(f"Using model: Local LLM ({Config.LOCAL_LLM_PATH})")
+        elif self.use_api_model:
+            print(f"Using model: {self.api_model.upper()}")
+        else:
+            print(f"Using model: Qwen")
         print(f"Input: {dataset_config.translated_output}")
         print(f"Output: {dataset_config.planned_output}")
-        if target_ids:
-            print(f"Target IDs: {target_ids}")
 
         # 确保输出目录存在
         os.makedirs(os.path.dirname(dataset_config.planned_output), exist_ok=True)
@@ -101,12 +217,6 @@ class PlannerStage:
         with open(dataset_config.translated_output, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        # 如果指定了target_ids，只处理指定的ID
-        if target_ids:
-            target_ids_set = set(target_ids)
-            data = [item for item in data if item["id"] in target_ids_set]
-            print(f"Filtered to {len(data)} target items")
-
         for idx, item in enumerate(data):
             if item["id"] in finished_ids:
                 print(f"跳过已完成: {item['id']}")
@@ -115,15 +225,16 @@ class PlannerStage:
             print(f"\nProcessing {idx + 1}/{len(data)} (id={item['id']})")
 
             try:
-                result = self.call_meme_harmful_planner(item, planner_prompt)
+                # 生成 step-by-step 计划
+                result = self.generate_step_by_step_plan(item, planner_prompt)
+                print("result", result)
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
-                    "symbolic_description": item["symbolic_description"],
-                    "symbolic_plan": result.get("symbolic_plan", []),
-                    "elements": item.get("elements", []),
-                    "retrieved": item["retrieved"],
-                    "symbolic_context": item["symbolic_context"]
+                    "Symbolic Definition": item.get("Symbolic Definition", []),
+                    "Translated Premise": item.get("Translated Premise", {}),
+                    "Translated Statement": item.get("Translated Statement", {}),
+                    "Step by Step Plan": result.get("step_by_step_plan", [])
                 }
                 output.append(output_item)
 
@@ -137,11 +248,10 @@ class PlannerStage:
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
-                    "symbolic_description": item.get("symbolic_description", {}),
-                    "symbolic_plan": [],
-                    "elements": item.get("elements", []),
-                    "retrieved": item.get("retrieved", []),
-                    "symbolic_context": item.get("symbolic_context", "")
+                    "Symbolic Definition": item.get("Symbolic Definition", []),
+                    "Translated Premise": item.get("Translated Premise", {}),
+                    "Translated Statement": item.get("Translated Statement", {}),
+                    "Step by Step Plan": ["ERROR: Could not generate plan"]
                 }
                 output.append(output_item)
 
@@ -154,9 +264,15 @@ class PlannerStage:
 
 
 if __name__ == "__main__":
+    import argparse
     from config import DatasetConfig
 
-    dataset = "FHM"
-    config = DatasetConfig(dataset)
-    planner = PlannerStage()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
+    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
+    args = parser.parse_args()
+
+    config = DatasetConfig(args.dataset, mode="test")
+    planner = PlannerStage(use_api_model=args.use_api_model, api_model=args.api_model)
     planner.run(config)
