@@ -32,11 +32,13 @@ import multiprocessing as mp
 
 class SymbolEvolverPipeline:
     """SymbolEvolver 主控制器"""
-    def __init__(self, dataset_name: str, mode: str, use_openai_vl: bool = False, use_openai_llm: bool = True,
+    def __init__(self, dataset_name: str, mode: str, use_api_model: bool = True, api_model: str = "openai",
                  use_local_model: bool = False, use_vllm = True):
         self.mode = mode
         self.dataset_config = DatasetConfig(dataset_name, mode)
         self.use_local_model = use_local_model
+        self.use_api_model = use_api_model
+        self.api_model = api_model
 
         # ✅ 只在 use_local_model=True 且 use_vllm=False 时加载两个模型
         # ✅ 我们的硬件只支持加载一个模型（比如只加载 local_vlm_model）
@@ -50,25 +52,32 @@ class SymbolEvolverPipeline:
                 # self.local_llm_model = LocalLLMModelCaller_VLLM()
             else:
                 print("transformer")
-                # self.local_llm_model = LocalLLMModelCaller()
+                self.local_llm_model = LocalLLMModelCaller()
 
 
-        self.parser = ParserStage(use_openai=use_openai_vl,
+        self.parser = ParserStage(use_api_model=use_api_model,
+                                  api_model=api_model,
                                   use_local_model=use_local_model,
                                   local_vlm_model=self.local_vlm_model)
         self.insertion = InsertionStage()
         self.retrieval = RetrievalStage()
-        self.extractor = ExtractorStage(use_openai=False, use_vlm=False, use_llm=False,
+        self.extractor = ExtractorStage(use_api_model=use_api_model,
+                                        api_model=api_model,
+                                        use_vlm=False, use_llm=False,
                                         use_local_model=use_local_model,
                                         local_vlm_model=self.local_vlm_model,
                                         local_llm_model=self.local_llm_model)
-        self.translator = TranslatorStage(use_openai=False,
+        self.translator = TranslatorStage(use_api_model=use_api_model,
+                                          api_model=api_model,
                                           use_local_model=use_local_model,
                                           local_llm_model=self.local_llm_model)
-        self.planner = PlannerStage(use_openai=False,
+        self.planner = PlannerStage(use_api_model=use_api_model,
+                                    api_model=api_model,
                                     use_local_model=use_local_model,
                                     local_llm_model=self.local_llm_model)
-        self.solver = SolverStage(use_openai=False, use_vlm=True,
+        self.solver = SolverStage(use_api_model=use_api_model,
+                                  api_model=api_model,
+                                  use_vlm=True,
                                   use_local_model=use_local_model,
                                   local_vlm_model=self.local_vlm_model,
                                   local_llm_model=self.local_llm_model)
@@ -164,9 +173,9 @@ def main():
 
     arg_parser.add_argument(
         '--dataset',
-        choices=['FHM', 'HarM', 'HarM-P','M'],
+        choices=['FHM', 'HarM', 'HarM-P','MultiOff'],
         help='要处理的数据集名称',
-        default='FHM'
+        default='MultiOff'
     )
 
     arg_parser.add_argument(
@@ -208,8 +217,8 @@ def main():
         # default=['extractor'],
         # default=['extractor','translator'],
         # default=['translator'],
-        default=['solver']
-        # default=['planner']
+        # default=['solver']
+        default=['planner']
     )
 
     args = arg_parser.parse_args()

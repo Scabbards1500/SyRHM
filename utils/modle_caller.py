@@ -5,8 +5,8 @@ import requests
 import openai
 from config import Config
 
-# from vllm import LLM, SamplingParams
-# from vllm.sampling_params import GuidedDecodingParams
+from vllm import LLM, SamplingParams
+from vllm.sampling_params import GuidedDecodingParams
 
 
 """=====================================OPENAI API===================================="""
@@ -657,47 +657,47 @@ class LocalLLMModelCaller:
             raise Exception(f"Local LLM model call failed: {str(e)}")
 
 """============== vllm ============"""
-# class LocalLLMModelCaller_VLLM:
-#     """本地大语言模型调用类"""
-#
-#     def __init__(self):
-#         self.model_path = Config.LOCAL_LLM_PATH
-#         self.model = None
-#         self.tokenizer = None
-#         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-#         self._load_model()
-#
-#     def _load_model(self):
-#         """加载本地模型"""
-#         os.environ["CUDA_VISIBLE_DEVICES"] = "2,3"
-#         try:
-#             print(f"Loading local LLM model from {self.model_path}...")
-#             self.model = LLM(model=self.model_path,
-#                         trust_remote_code=True,
-#                         gpu_memory_utilization=0.7,
-#                         max_model_len=5200,
-#                         tensor_parallel_size=2)
-#             # self.device = "cuda"
-#             print(f"Local LLM model loaded successfully on {self.device}")
-#         except Exception as e:
-#             raise Exception(f"Failed to load local LLM model from {self.model_path}: {str(e)}")
-#
-#     def call_model(self,schema, system_prompt: str, user_content: str,
-#                    temperature: float = 1.0, max_tokens: int = 5200, response_format: Optional[Dict] = None, **kwargs) -> Dict:
-#         """调用本地LLM模型"""
-#         try:
-#             full_prompt = f"{system_prompt}\n\n{user_content}"
-#             guided = GuidedDecodingParams(json=schema)
-#             sampling = SamplingParams(
-#                 temperature=temperature,
-#                 max_tokens=max_tokens,
-#                 guided_decoding=guided
-#             )
-#             outputs = self.model.generate(
-#                 prompts=full_prompt,
-#                 sampling_params=sampling
-#             )
-#             print(outputs[0].outputs[0].text)
-#             return outputs[0].outputs[0].text
-#         except Exception as e:
-#             raise Exception(f"Local LLM model call failed: {str(e)}")
+class LocalLLMModelCaller_VLLM:
+    """本地大语言模型调用类"""
+
+    def __init__(self):
+        self.model_path = Config.LOCAL_LLM_PATH
+        self.model = None
+        self.tokenizer = None
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self._load_model()
+
+    def _load_model(self):
+        """加载本地模型"""
+        os.environ["CUDA_VISIBLE_DEVICES"] = "2,3"
+        try:
+            print(f"Loading local LLM model from {self.model_path}...")
+            self.model = LLM(model=self.model_path,
+                        trust_remote_code=True,
+                        gpu_memory_utilization=0.7,
+                        max_model_len=1024,
+                        tensor_parallel_size=2)
+            # self.device = "cuda"
+            print(f"Local LLM model loaded successfully on {self.device}")
+        except Exception as e:
+            raise Exception(f"Failed to load local LLM model from {self.model_path}: {str(e)}")
+
+    def call_model(self,schema, system_prompt: str, user_content: str,
+                   temperature: float = 1.0, max_tokens: int = 5200, response_format: Optional[Dict] = None, **kwargs) -> Dict:
+        """调用本地LLM模型"""
+        try:
+            full_prompt = f"{system_prompt}\n\n{user_content}"
+            guided = GuidedDecodingParams(json=schema)
+            sampling = SamplingParams(
+                temperature=temperature,
+                max_tokens=max_tokens,
+                guided_decoding=guided
+            )
+            outputs = self.model.generate(
+                prompts=full_prompt,
+                sampling_params=sampling
+            )
+            print(outputs[0].outputs[0].text)
+            return outputs[0].outputs[0].text
+        except Exception as e:
+            raise Exception(f"Local LLM model call failed: {str(e)}")

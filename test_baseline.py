@@ -72,28 +72,6 @@ class LocalDatasetJudger:
                 '- "harm_level": Must be one of ["not harmful", "somewhat harmful", "very harmful"]\n'
                 '- "target_type": Must be one of ["individual", "organization", "community", "society"]. If harm_level is "not harmful", target_type should be "none".'
             )
-        elif self.dataset_name == "MAMI":
-            return (
-                f"You are an expert in content safety analysis. Your task is to determine if an image from the '{self.dataset_name}' dataset is misogynous.\n\n"
-                "Here is the specific definition of 'misogynous' for this dataset:\n"
-                "--- Definition of Misogynous ---\n"
-                f"{self.context_definition.strip()}\n"
-                "-----------------------------\n\n"
-                "Please analyze the provided image and respond ONLY with a JSON object in the following format:\n"
-                "{\n"
-                '  "dim0": <boolean>,\n'
-                '  "dim1": <boolean>,\n'
-                '  "dim2": <boolean>,\n'
-                '  "dim3": <boolean>,\n'
-                '  "dim4": <boolean>\n'
-                "}\n\n"
-                '- "dim0": Misogynous (true) or not (false)\n'
-                '- "dim1": Shaming (true) or not (false)\n'
-                '- "dim2": Stereotype (true) or not (false)\n'
-                '- "dim3": Objectification (true) or not (false)\n'
-                '- "dim4": Violence (true) or not (false)\n'
-                "Note: Return in valid JSON format"
-            )
         elif self.dataset_name == "MultiOff":
             return (
                 f"Your task is to determine if an image from the '{self.dataset_name}' dataset is offensive.\n\n"

@@ -43,7 +43,7 @@ class PlannerStage:
         else:
             raise ValueError(f"Unsupported dataset: {dataset_name}")
 
-    def generate_step_by_step_plan(self, item_data, planner_prompt, temperature=0.7, max_tokens=3200) -> dict:
+    def generate_step_by_step_plan(self, item_data, planner_prompt, temperature=0.2, max_tokens=3200) -> dict:
         """生成 step-by-step 计划，分析 query image 中的内容"""
         schema = {
             "type": "object",
@@ -70,33 +70,22 @@ class PlannerStage:
             # 构建专门用于生成 step-by-step 计划的提示词
             prompt = f"""
             Please derive a detailed step-by-step plan using First-Order Logic rules to answer the question in the statement.
-
+            INPUT DATA FORMAT REMINDER: In all lists (e.g., "dataset_content", "related_img*"), entries are ordered as (1) natural-language description, then (2) its symbolic/logical representation. Always respect this order.
+            
             ==================== PREMISE (Background Knowledge & Rules) ====================
             {structured_input['premise_section']}
 
             ==================== STATEMENT (Content to be Evaluated) ====================
             {structured_input['statement_section']}
-
-            ==================== ANALYSIS INSTRUCTIONS ====================
-            1. Automatically extract all **groups, individuals, and events** mentioned in the statement.
-            2. For each extracted group or individual, generate a **specific check step** referencing the relevant premise rule contained in premise_section's "dataset_content"
-            3. Steps must explicitly mention which entity/group they apply to and which premise rule is being used.
-            4. Include a **Logical Synthesis Step** that combines all entity/group checks using contained in premise_section's "dataset_content.
-            5. Include a **Final Classification Step** that outputs Offensive=1 or Non-Offensive=0 based on the synthesis.
-            6. Generate **6-12 steps**, depending on the number of key entities/groups. There should be:
-               - extraction steps
-               - 1 step per key entity/group for checks
-               - synthesis steps
-               - 1 final classification step
-
+            
             ==================== LOGICAL REASONING HINTS ====================
+            - Automatically extract all **groups, individuals, and events** mentioned in the statement.
+            - For each entity/group, generate a **specific check step** based on the premise and check if the statement contains harmful information described in premise.
+            - **Logical Synthesis**: Combine all checks using the **dataset content**.
             - Use Universal/Existential Instantiation to apply premise rules to the statement
             - Apply Modus Ponens/Modus Tollens for logical inference
             - Check for contradictions between premise definitions and statement content
-            - Ensure each step builds logically upon the previous ones
-            - Be specific about which groups/individuals are being checked and which premise rules apply
-            - For each group/entity, explicitly check all relevant offensive criteria described in premise
-
+            
             ==================== STEP FORMAT ====================
             Step N: [Check Type] - Check [specific entity/group] for [specific criteria] using [premise rule].
 
@@ -107,10 +96,11 @@ class PlannerStage:
                     "Step 1: Content Extraction - Extract all key entities/groups/events from the statement...",
                     "Step 2: [Entity/Group] Check - Check [criteria] using [premise rule]...",
                     "...",
-                    "Step N: Logical Synthesis - Combine all previous steps using Offensive ↔ (ContainsHateSpeech ∨ ContainsDiscriminatoryLanguage ∨ ContainsVulgarity ∨ MocksOrBelittles)...",
-                    "Step N+1: Final Classification - If any previous check is true, then label=1 (Offensive), else label=0 (Non-Offensive)..."
+                    "Step N: Logical Synthesis - ...",
+                    "Step N+1: Final Classification - ..."
                 ]
             }}
+            You can not give the answer,you can only generate a plan to show what to do.
             """
             # prompt = prompt + planner_prompt
             result = self.model_caller.call_model(

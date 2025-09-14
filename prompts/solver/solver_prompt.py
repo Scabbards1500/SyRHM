@@ -44,24 +44,6 @@ Final answer format: "Final answer: {0,1,2} with target type {0,1,2,3,4}".
 """
 ]
 
-MAMI_prompt = ["""
-return a **MAMI-style label**: a 5-dimensional binary vector, where each dimension corresponds to [Misogyny,Shaming, Stereotype, Objectification, Violence].
-
-[Task Definitions]
-Overall Logic:
-- The five-dimensional label:[dim0,dim1,dim2,dim3,dim4]
-- label_dim0 (Misogynous) = 1 if ANY of the four sub-dimensions is 1: label_dim1 (Shaming), label_dim2 (Stereotype), label_dim3 (Objectification), label_dim4 (Violence).
-- label_dim0 = 0 only if all four sub-dimensions are 0 → [0,0,0,0,0].
-- Multiple labels: A meme can have more than one dimension = 1; dim0 is set to 1 if any sub-dimension is 1.
-
-""",
-"""
-{
-  "solution": ["Step 1: ...", "Step 2: ...",...],
-  "label": [0,0,0,0,0]
-}
-"""
-]
 
 MultiOff_prompt = ["""
 return a **MultiOff-style label**: offensive/non-offensive.

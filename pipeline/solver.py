@@ -7,7 +7,7 @@ from utils.modle_caller import OpenAIVLModelCaller, QwenVLModelCaller, LocalVLMM
 import base64
 import json
 import os
-from prompts.solver.solver_prompt import HarM_prompt,FHM_prompt,MultiOff_prompt,MAMI_prompt
+from prompts.solver.solver_prompt import HarM_prompt, FHM_prompt, MultiOff_prompt
 from utils.clean_data import *
 
 
@@ -25,7 +25,8 @@ def get_default_label(dataset_name):
 
 class SolverStage:
 
-    def __init__(self, use_api_model=False, api_model="openai", use_vlm=False, use_local_model=False, local_vlm_model=None,
+    def __init__(self, use_api_model=False, api_model="openai", use_vlm=False, use_local_model=False,
+                 local_vlm_model=None,
                  local_llm_model=None):
         self.use_api_model = use_api_model
         self.api_model = api_model
@@ -53,7 +54,7 @@ class SolverStage:
             return base64.b64encode(image_file.read()).decode("utf-8")
 
     def get_schema(self, dataset_name: str):
-        schema ={}
+        schema = {}
         if dataset_name == "FHM":
             schema = {
                 "type": "object",
@@ -151,9 +152,6 @@ class SolverStage:
         elif dataset == "HarM" or dataset == "HarM-P":
             requirement_prompt = HarM_prompt[0]
             format_prompt = HarM_prompt[1]
-        elif dataset == "MAMI":
-            requirement_prompt = MAMI_prompt[0]
-            format_prompt = MAMI_prompt[1]
         elif dataset == "MultiOff":
             requirement_prompt = MultiOff_prompt[0]
             format_prompt = MultiOff_prompt[1]
@@ -168,10 +166,9 @@ class SolverStage:
         # print("statement",statement)
         # print("plan",plan)
 
-
         input_prompt = f"""
         {requirement_prompt}
-        
+
         Input:
 
         - Premise:
@@ -184,20 +181,27 @@ class SolverStage:
         {plan}
 
         Generate the solution based on the plan step by step. Show FOL rules used in each step.
-         - Do NOT restate or paraphrase the StepByStepPlan. 
-         - For each step of StepByStepPlan,generate a step of solution.
-        Output(your solution):
-        - After the last step, add:
-          **Final Conclusion:** Summarize the overall result and give the final classification label.
-        - The output should ONLY be a text explanation in the step-by-step format:
-        {format_prompt}
         
+        **Hints**:
+            1) TEXT FEATURES: euphemism/food-or-color terms for people; animal/object terms for a person; sexual innuendo or double-entendre; mockery tied to disability/illness; threats or praise of harm; group descriptors/stereotypes.
+            2) VISUAL CUES: age markers (infant/child/teen/adult), disability markers (e.g., missing limb, assistive device), group cues (e.g., uniforms, religious attire, skin-tone range), vulnerable context (minors, medical/trauma).
+            3) TARGET INFERENCE: individual (a person in the photo), community (a group by race, disability, religion, nationality, gender, etc.), organization, or society.
+            4) HARM TYPES : dehumanization/objectification, racialized language/euphemism, disability mockery, sexual degradation, threat/violence, other.
+        
+        **Note**:
+         - Every step of the solution you are going to generate is the execution for each step of the StepByStepPlan,generate the result that you figure out by following the plan.
+         - Think about whether the cues that you find related to the judgment of this meme. 
+         - **If any evidence(in the image or the text) that you found implied harm , it should be classified as harmful**
+         - Be sensitive to the words that may describe
+         - Final step: Summarize the overall result and give the final classification label.
+         - Restate or paraphrase the StepByStepPlan is forbidden!
+        
+        Output Format:
+        {format_prompt}
+
         Output(your solution):
         """
-
         return input_prompt
-
-
 
     def call_meme_harmful_solver_llm(self, schema, meme_input, dataset_config: str,
                                      temperature: float = 0.2, max_tokens: int = 4096) -> dict:
@@ -222,7 +226,8 @@ class SolverStage:
                 user_content=user_content,
                 temperature=temperature,
                 max_tokens=max_tokens,
-                response_format={"type": "json_object"} if (self.use_api_model and self.api_model == "openai") else None,
+                response_format={"type": "json_object"} if (
+                            self.use_api_model and self.api_model == "openai") else None,
             )
 
             # 根据模型类型处理结果
@@ -243,7 +248,7 @@ class SolverStage:
             }
 
     def call_meme_harmful_solver_vlm(self, meme_input, base64_img: str, dataset_config: str,
-                                     temperature: float = 0.2, max_tokens: int = 4096) -> dict:
+                                     temperature: float = 0.7, max_tokens: int = 4096) -> dict:
         """
         VLM版本的meme有害性判断，允许模型直接参考图片做出最终判断
         保持与LLM版本相同的输入输出格式
@@ -255,8 +260,8 @@ class SolverStage:
             image_url = f"data:image/png;base64,{base64_img}"
             user_content = [
                 {"type": "text",
-                    "text": self._build_solver_input_text(input_data,dataset_config.dataset_name)
-                            + "\nNote: You now have direct access to the image. Please examine the image content and use it to enhance your analysis while following the StepByStepPlan."},
+                 "text": self._build_solver_input_text(input_data, dataset_config.dataset_name)
+                         + "\nNote: You now have direct access to the image. Please examine the image content and use it to enhance your analysis while following the StepByStepPlan."},
                 {"type": "image_url", "image_url": {"url": image_url}},
             ]
         else:
@@ -264,7 +269,7 @@ class SolverStage:
             image_path = os.path.join(dataset_config.image_dir, img_filename)
             # print(image_path)
             user_content = [
-                {"type": "text", "text": self._build_solver_input_text(input_data,dataset_config.dataset_name)
+                {"type": "text", "text": self._build_solver_input_text(input_data, dataset_config.dataset_name)
                                          + "\nNote: You now have direct access to the image. Please examine the image content and use it to enhance your analysis while following the StepByStepPlan."},
                 {"type": "image", "image": image_path},
             ]
@@ -279,7 +284,7 @@ class SolverStage:
             )
 
             print(f"result:{result}")
-            
+
             # 根据模型类型处理结果
             if self.use_api_model:
                 # API模型返回的已经是解析好的字典，但仍需要fix_model_output处理
@@ -300,7 +305,7 @@ class SolverStage:
             }
 
     def call_meme_harmful_solver_with_retry(self, schema, meme_input, base64_img, dataset_config,
-                                            temperature: float = 0.5, max_tokens: int = 4096,
+                                            temperature: float = 0.2, max_tokens: int = 4096,
                                             max_retries: int = 3) -> dict:
         """带重试机制的meme有害性判断"""
         for attempt in range(max_retries):
