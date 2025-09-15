@@ -2,7 +2,7 @@ import json
 import os
 from config import Config
 from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, ClaudeLLMModelCaller
-from prompts.planner.planner_prompt import FHM_prompt,HarM_prompt,MAMI_prompt,MultiOff_prompt
+from prompts.planner.planner_prompt import FHM_prompt,HarM_prompt,MultiOff_prompt
 
 
 # clean_input 不再需要，因为我们现在直接处理新的数据结构
@@ -78,26 +78,36 @@ class PlannerStage:
             ==================== STATEMENT (Content to be Evaluated) ====================
             {structured_input['statement_section']}
             
+            
             ==================== LOGICAL REASONING HINTS ====================
             - Automatically extract all **groups, individuals, and events** mentioned in the statement.
             - For each entity/group, generate a **specific check step** based on the premise and check if the statement contains harmful information described in premise.
+            - Optionally, review related_img* descriptions and symbolic forms. If useful, **extract the common harmful feature across these image–caption pairs (based on dataset_content definitions)** and treat it as auxiliary support.
             - **Logical Synthesis**: Combine all checks using the **dataset content**.
             - Use Universal/Existential Instantiation to apply premise rules to the statement
             - Apply Modus Ponens/Modus Tollens for logical inference
             - Check for contradictions between premise definitions and statement content
             
             ==================== STEP FORMAT ====================
-            Step N: [Check Type] - Check [specific entity/group] for [specific criteria] using [premise rule].
+            Each step must be **one sentence**, begin with "Step N:" and include a lightweight tag:
+            - [Local] / [Related-Meme (Optional)] / [Synthesis] / [Consistency]
+            - End each step with "Using: <RuleNames>" where <RuleNames> are explicit (e.g., LikelyToOffend↔(…); Modus Ponens; Universal Instantiation).
+            
+            Example pattern:
+            Step N: [Local] - Check [specific entity/group/text span/layout] for [specific criterion] using [premise rule]. Using: <RuleNames>
+            
+            If related_img* are referenced, explicitly name the derived CommonHarmfulFeature and how it supports or contrasts the local check.
 
             IMPORTANT: You must respond with ONLY a valid JSON object. Do not include any other text, explanations, or markdown formatting.
             Expected Output Format:
             {{
                 "step_by_step_plan": [
-                    "Step 1: Content Extraction - Extract all key entities/groups/events from the statement...",
-                    "Step 2: [Entity/Group] Check - Check [criteria] using [premise rule]...",
+                    "Step 1: [Local] -Content Extraction - Extract all key entities/groups/events from the statement...",
+                    "Step 2: [Local] -[Entity/Group] Check - Check [criteria] using [premise rule]...",
+                    "Step 3: [Related-Meme] - Extract CommonHarmfulFeature from related_img* as intersection/majority over harmful predicates defined in dataset_content...",
                     "...",
                     "Step N: Logical Synthesis - ...",
-                    "Step N+1: Final Classification - ..."
+                    "Step N+1: Final Classification Preparation (Do NOT provide the final label/answer) - ..."
                 ]
             }}
             You can not give the answer,you can only generate a plan to show what to do.

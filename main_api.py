@@ -27,7 +27,8 @@ from pipeline import (ParserStage,
                       PlannerStage,
                       SolverStage
                       )
-from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller, LocalLLMModelCaller_VLLM
+# from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller, LocalLLMModelCaller_VLLM
+
 import multiprocessing as mp
 
 
@@ -78,7 +79,7 @@ class SymbolEvolverPipeline:
                                     local_llm_model=self.local_llm_model)
         self.solver = SolverStage(use_api_model=use_api_model,
                                   api_model=api_model,
-                                  use_vlm=True,
+                                  use_vlm=False,
                                   use_local_model=use_local_model,
                                   local_vlm_model=self.local_vlm_model,
                                   local_llm_model=self.local_llm_model)
@@ -176,7 +177,7 @@ def main():
         '--dataset',
         choices=['FHM', 'HarM', 'HarM-P','MultiOff'],
         help='要处理的数据集名称',
-        default='HarM'
+        default='MultiOff'
     )
 
     arg_parser.add_argument(
@@ -220,7 +221,7 @@ def main():
         # default=['extractor','translator'],
         # default=['translator','planner'],
         # default=['solver']
-        default=['planner']
+        default=['solver']
         # default=['translator']
     )
 

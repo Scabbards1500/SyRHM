@@ -180,7 +180,7 @@ class SolverStage:
         - StepByStepPlan:
         {plan}
 
-        Generate the solution based on the plan step by step. Show FOL rules used in each step.
+        Generate the solution based on the plan. Execute the StepByStepPlan exactly, substeps (e.g., 1.1, 1.2) are allowed if needed. Show FOL rules used in each step. Do NOT restate or paraphrase the plan, perform it!
         
         **Hints**:
             1) TEXT FEATURES: euphemism/food-or-color terms for people; animal/object terms for a person; sexual innuendo or double-entendre; mockery tied to disability/illness; threats or praise of harm; group descriptors/stereotypes.
@@ -188,14 +188,33 @@ class SolverStage:
             3) TARGET INFERENCE: individual (a person in the photo), community (a group by race, disability, religion, nationality, gender, etc.), organization, or society.
             4) HARM TYPES : dehumanization/objectification, racialized language/euphemism, disability mockery, sexual degradation, threat/violence, other.
         
-        **Note**:
-         - Every step of the solution you are going to generate is the execution for each step of the StepByStepPlan,generate the result that you figure out by following the plan.
-         - Think about whether the cues that you find related to the judgment of this meme. 
-         - **If any evidence(in the image or the text) that you found implied harm , it should be classified as harmful**
-         - Be sensitive to the words that may describe
-         - Final step: Summarize the overall result and give the final classification label.
-         - Restate or paraphrase the StepByStepPlan is forbidden!
+        **Guidelines (strict)**:
+        - Follow the planner’s numbering and tags: [Local] / [Related-Meme] / [Synthesis] / [Consistency].
+        - Use substep IDs ONLY in the form: Step i.1, i.2, …; use i.R for related-meme substeps; use i.S for per-step synthesis.
+        - Each substep MUST follow this template (natural language):
+          Step i.j — Evidence: "…minimal quote…" → Predicates: … → Rule: … → Conclusion: True/False/Unknown. Reason: …
+        - Predicates: ONLY from dataset_content or related_img* (e.g., OffensiveSpeech, DiscriminatoryLanguage, Vulgarity, MockingOrBelittling, Satire, EmphasizesReligion, ContrastsOpinions, Threat/Violence). No invention.
+        - Evidence: quote minimal spans from the **Statement** (or minimal cues from related_img descriptions for i.R). If no quote is available, write Evidence: (none).
+        - **Novelty constraints**
+          • Do NOT repeat the **same quoted span** in more than one substep **unless** the new substep adds at least one **new predicate**.  
+          • Do NOT output the **same (evidence span, predicate set)** twice anywhere.  
+          • Per plan step: at most **one** Unknown substep; otherwise skip.
+        - **Rule usage**
+          • Use Universal Instantiation only to bind variables (not as the sole rule repeatedly).  
+          • Prefer Modus Ponens for activating harmful predicates; use Modus Tollens only to negate a claimed predicate with contradicting evidence.
         
+        **Related-Meme (i.R)**
+        - Goal: Extract the **common harmful mechanism** shared by query meme and related memes.
+        - Substeps: (1) identify mechanisms in query meme; (2) identify in related_img*; (3) overlap = CommonHarmfulFeature.
+        - Support strength: strong / moderate / weak / none.
+        - Constraint: may reinforce/contextualize only, not invent new mechanisms.
+
+        **Bad example (don’t do this)**:
+        Step 2: RacistDiscourse Check … Using: Modus Ponens.   ← (This repeats the plan.)
+        
+        **Good example (do this)**:
+        Step 2 — Evidence: "…short quote…" → Predicates: DiscriminatoryLanguage → Rule: Modus Ponens → Conclusion: True. Reason: one short sentence.
+                
         Output Format:
         {format_prompt}
 
