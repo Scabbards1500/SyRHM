@@ -79,7 +79,7 @@ class SymbolEvolverPipeline:
                                     local_llm_model=self.local_llm_model)
         self.solver = SolverStage(use_api_model=use_api_model,
                                   api_model=api_model,
-                                  use_vlm=True,
+                                  use_vlm=False,
                                   use_local_model=use_local_model,
                                   local_vlm_model=self.local_vlm_model,
                                   local_llm_model=self.local_llm_model)
