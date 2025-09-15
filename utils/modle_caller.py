@@ -5,8 +5,8 @@ import requests
 import openai
 from config import Config
 
-from vllm import LLM, SamplingParams
-from vllm.sampling_params import GuidedDecodingParams
+# from vllm import LLM, SamplingParams
+# from vllm.sampling_params import GuidedDecodingParams
 
 
 """=====================================OPENAI API===================================="""
@@ -96,7 +96,7 @@ class OpenAILLMModelCaller:
             raise Exception(f"Failed to parse response as JSON: {str(e)}. Raw content: '{response_content}'")
         except Exception as e:
             raise Exception(f"OpenAI API request failed: {str(e)}")
-
+import base64
 """=====================================QWEN API===================================="""
 class QwenVLModelCaller:
     """通用的 Qwen vision and language 模型调用类"""
@@ -110,7 +110,55 @@ class QwenVLModelCaller:
             "Authorization": f"Bearer {self.api_key}"
         }
 
-    def _prepare_messages(self, system_prompt: str, user_content: Union[str, List[Dict]], system_content_type: str = "text") -> List[Dict]:
+    def _get_image_media_type(self, image_path: str) -> str:
+        """根据文件扩展名获取media type"""
+        ext = image_path.lower().split('.')[-1]
+        if ext in ['jpg', 'jpeg']:
+            return "image/jpeg"
+        elif ext == 'png':
+            return "image/png"
+        elif ext == 'gif':
+            return "image/gif"
+        elif ext == 'webp':
+            return "image/webp"
+        else:
+            return "image/jpeg"  # 默认
+
+    def _encode_image(self, image_path: str) -> str:
+        """将图片编码为base64"""
+        with open(image_path, "rb") as image_file:
+            return base64.b64encode(image_file.read()).decode('utf-8')
+
+    def _prepare_messages(self, system_prompt: str, user_content: Union[str, List[Dict]],
+                          system_content_type: str = "text") -> List[Dict]:
+
+        processed_user_content = []
+        if isinstance(user_content, list):
+            for item in user_content:
+                if item.get("type") == "image":
+                    # 处理本地图片文件
+                    image_path = item["image"]
+                    if os.path.exists(image_path):
+                        base64_image = self._encode_image(image_path)
+                        media_type = self._get_image_media_type(image_path)
+                        processed_user_content.append({
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:{media_type};base64,{base64_image}"
+                            }
+                        })
+                    else:
+                        # 如果文件不存在，可以跳过或记录错误
+                        print(f"Warning: Image file not found at {image_path}, skipping.")
+                elif item.get("type") == "image_url":
+                    # 支持已经是URL格式的图片
+                    processed_user_content.append(item)
+                else:
+                    # 处理文本等其他类型
+                    processed_user_content.append(item)
+        elif isinstance(user_content, str):
+            processed_user_content.append({"type": "text", "text": user_content})
+
         messages = [
             {
                 "role": "system",
@@ -122,17 +170,15 @@ class QwenVLModelCaller:
             },
             {
                 "role": "user",
-                "content": (
-                    [{"type": "text", "text": user_content}]
-                    if isinstance(user_content, str)
-                    else user_content
-                )
+                "content": processed_user_content
             }
         ]
         return messages
 
     def call_model(self, system_prompt: str, user_content: Union[str, List[Dict]], system_content_type: str = "text",
-                   temperature: float = 1.0, max_tokens: int = 4096, response_format: Optional[Dict] = None, **kwargs) -> Dict:
+                   temperature: float = 1.0, max_tokens: int = 4096, response_format: Optional[Dict] = None,
+                   **kwargs) -> Dict:
+
         messages = self._prepare_messages(system_prompt, user_content, system_content_type)
         data = {
             "model": self.model,
@@ -151,11 +197,13 @@ class QwenVLModelCaller:
         response_content = ""
         try:
             response = requests.post(self.base_url, headers=self.headers, json=data)
+            print(f"raw_text:{response}")
             response.raise_for_status()
             result = response.json()
 
             # 检查响应内容是否为空
-            if not result.get("choices") or not result["choices"][0].get("message") or not result["choices"][0]["message"].get("content"):
+            if not result.get("choices") or not result["choices"][0].get("message") or not result["choices"][0][
+                "message"].get("content"):
                 raise Exception("API returned empty response content")
 
             response_content = result["choices"][0]["message"]["content"].strip()
@@ -657,47 +705,47 @@ class LocalLLMModelCaller:
             raise Exception(f"Local LLM model call failed: {str(e)}")
 
 """============== vllm ============"""
-class LocalLLMModelCaller_VLLM:
-    """本地大语言模型调用类"""
-
-    def __init__(self):
-        self.model_path = Config.LOCAL_LLM_PATH
-        self.model = None
-        self.tokenizer = None
-        self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self._load_model()
-
-    def _load_model(self):
-        """加载本地模型"""
-        os.environ["CUDA_VISIBLE_DEVICES"] = "2,3"
-        try:
-            print(f"Loading local LLM model from {self.model_path}...")
-            self.model = LLM(model=self.model_path,
-                        trust_remote_code=True,
-                        gpu_memory_utilization=0.7,
-                        max_model_len=1024,
-                        tensor_parallel_size=2)
-            # self.device = "cuda"
-            print(f"Local LLM model loaded successfully on {self.device}")
-        except Exception as e:
-            raise Exception(f"Failed to load local LLM model from {self.model_path}: {str(e)}")
-
-    def call_model(self,schema, system_prompt: str, user_content: str,
-                   temperature: float = 1.0, max_tokens: int = 5200, response_format: Optional[Dict] = None, **kwargs) -> Dict:
-        """调用本地LLM模型"""
-        try:
-            full_prompt = f"{system_prompt}\n\n{user_content}"
-            guided = GuidedDecodingParams(json=schema)
-            sampling = SamplingParams(
-                temperature=temperature,
-                max_tokens=max_tokens,
-                guided_decoding=guided
-            )
-            outputs = self.model.generate(
-                prompts=full_prompt,
-                sampling_params=sampling
-            )
-            print(outputs[0].outputs[0].text)
-            return outputs[0].outputs[0].text
-        except Exception as e:
-            raise Exception(f"Local LLM model call failed: {str(e)}")
+# class LocalLLMModelCaller_VLLM:
+#     """本地大语言模型调用类"""
+#
+#     def __init__(self):
+#         self.model_path = Config.LOCAL_LLM_PATH
+#         self.model = None
+#         self.tokenizer = None
+#         self.device = "cuda" if torch.cuda.is_available() else "cpu"
+#         self._load_model()
+#
+#     def _load_model(self):
+#         """加载本地模型"""
+#         os.environ["CUDA_VISIBLE_DEVICES"] = "2,3"
+#         try:
+#             print(f"Loading local LLM model from {self.model_path}...")
+#             self.model = LLM(model=self.model_path,
+#                         trust_remote_code=True,
+#                         gpu_memory_utilization=0.7,
+#                         max_model_len=1024,
+#                         tensor_parallel_size=2)
+#             # self.device = "cuda"
+#             print(f"Local LLM model loaded successfully on {self.device}")
+#         except Exception as e:
+#             raise Exception(f"Failed to load local LLM model from {self.model_path}: {str(e)}")
+#
+#     def call_model(self,schema, system_prompt: str, user_content: str,
+#                    temperature: float = 1.0, max_tokens: int = 5200, response_format: Optional[Dict] = None, **kwargs) -> Dict:
+#         """调用本地LLM模型"""
+#         try:
+#             full_prompt = f"{system_prompt}\n\n{user_content}"
+#             guided = GuidedDecodingParams(json=schema)
+#             sampling = SamplingParams(
+#                 temperature=temperature,
+#                 max_tokens=max_tokens,
+#                 guided_decoding=guided
+#             )
+#             outputs = self.model.generate(
+#                 prompts=full_prompt,
+#                 sampling_params=sampling
+#             )
+#             print(outputs[0].outputs[0].text)
+#             return outputs[0].outputs[0].text
+#         except Exception as e:
+#             raise Exception(f"Local LLM model call failed: {str(e)}")

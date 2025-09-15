@@ -27,7 +27,8 @@ from pipeline import (ParserStage,
                       PlannerStage,
                       SolverStage
                       )
-from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller, LocalLLMModelCaller_VLLM
+# from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller, LocalLLMModelCaller_VLLM
+
 import multiprocessing as mp
 
 
@@ -176,7 +177,7 @@ def main():
         '--dataset',
         choices=['FHM', 'HarM', 'HarM-P','MultiOff'],
         help='要处理的数据集名称',
-        default='HarM'
+        default='MultiOff'
     )
 
     arg_parser.add_argument(
@@ -220,7 +221,7 @@ def main():
         # default=['extractor','translator'],
         # default=['translator','planner'],
         # default=['solver']
-        default=['planner']
+        default=['solver']
         # default=['translator']
     )
 

@@ -56,8 +56,8 @@ class DatasetConfig:
         base_output_dir = "output"
         # self.input_path = f"./{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
         # self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/img"
-        self.input_path = f"D:/tempdataset/dataset_100/{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
-        self.image_dir = f"D:/tempdataset/dataset_100/{base_dataset_dir}/{self.dataset_name}/img"
+        self.input_path = f"D:/tempdataset/Memes/{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
+        self.image_dir = f"D:/tempdataset/Memes/{base_dataset_dir}/{self.dataset_name}/img"
         # 定义各阶段的输出路径
         self.parsed_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_parsered.json"
         self.retrieved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_retrieved_results.json"
@@ -89,10 +89,10 @@ class DatasetConfig:
             """
         elif self.dataset_name == "MultiOff":
             self.context_definition = """
-                       A meme is considered offensive if it contains content that is likely to offend, insult, 
-                       or upset people based on factors such as race, ethnicity, religion, gender, sexual orientation, 
-                       political views, or other personal characteristics. Offensive content may include hate speech, 
-                       discriminatory language, vulgarity, or content that mocks or belittles specific groups or individuals.
-                   """
+               A meme is considered offensive if it contains content that is likely to offend, insult, 
+               or upset people based on factors such as race, ethnicity, religion, gender, sexual orientation, 
+               political views, or other personal characteristics. Offensive content may include hate speech, 
+               discriminatory language, vulgarity, or content that mocks or belittles specific groups or individuals.
+            """
 
 
