@@ -177,7 +177,7 @@ def main():
         '--dataset',
         choices=['FHM', 'HarM', 'HarM-P','MultiOff'],
         help='要处理的数据集名称',
-        default='MultiOff'
+        default='HarM'
     )
 
     arg_parser.add_argument(
@@ -217,11 +217,11 @@ def main():
         # default=['parser'],
         # default=['insertion', 'retrieval','extractor']
         # default=['insertion'],
-        # default=['extractor'],
+        default=['extractor']
         # default=['extractor','translator'],
         # default=['translator','planner'],
         # default=['solver']
-        default=['solver']
+        # default=['planner']
         # default=['translator']
     )
 
