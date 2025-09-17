@@ -36,8 +36,7 @@ class PlannerStage:
             return FHM_prompt
         elif dataset_name == "HarM" or dataset_name == "HarM-P":
             return HarM_prompt
-        elif dataset_name == "MAMI":
-            return MAMI_prompt
+
         elif dataset_name == "MultiOff":
             return MultiOff_prompt
         else:

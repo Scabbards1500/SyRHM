@@ -56,8 +56,8 @@ class DatasetConfig:
         base_output_dir = "output"
         # self.input_path = f"./{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
         # self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/img"
-        self.input_path = f"D:/tempdataset/Memes/{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
-        self.image_dir = f"D:/tempdataset/Memes/{base_dataset_dir}/{self.dataset_name}/img"
+        self.input_path = f"/mnt/sda/minyu/Dataset/full/{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
+        self.image_dir = f"/mnt/sda/minyu/Dataset/full/{base_dataset_dir}/{self.dataset_name}/img"
         # 定义各阶段的输出路径
         self.parsed_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_parsered.json"
         self.retrieved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_retrieved_results.json"
@@ -69,13 +69,17 @@ class DatasetConfig:
     def _init_contexts(self):
         """初始化数据集的上下文定义"""
         if self.dataset_name == "FHM":
-            self.context_definition = """
-                A direct or indirect attack on people based on characteristics, 
-                including ethnicity, race, nationality, immigration status, religion, caste, sex, gender identity, sexual orientation,
-                 and disability or disease. We define attack as violent or dehumanizing 
-                 (comparing people to non-human things, e.g. animals) speech, statements of inferiority, 
-                 and calls for exclusion or segregation. Mocking hate crime is also considered hate speech.
+            self.context_definition ="""
+                Multi-modal unit consisting of an image and an embedded text that has the potential 
+                to cause harm.
             """
+            # """
+            #     A direct or indirect attack on people based on characteristics,
+            #     including ethnicity, race, nationality, immigration status, religion, caste, sex, gender identity, sexual orientation,
+            #      and disability or disease. We define attack as violent or dehumanizing
+            #      (comparing people to non-human things, e.g. animals) speech, statements of inferiority,
+            #      and calls for exclusion or segregation. Mocking hate crime is also considered hate speech.
+            # """
         elif self.dataset_name == "MAMI":
             self.context_definition = """
                 meme is misogynous if it conceptually describes an offensive, sexist, or hateful scene 

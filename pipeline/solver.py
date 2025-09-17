@@ -180,35 +180,43 @@ class SolverStage:
         - StepByStepPlan:
         {plan}
 
-        Generate the solution based on the plan. Execute the StepByStepPlan exactly, substeps (e.g., 1.1, 1.2) are allowed. Show FOL rules used in each step. Do NOT restate or paraphrase the plan, perform it!
-        
-        **Hints**:
-            1) TEXT FEATURES: euphemism/food-or-color terms for people; animal/object terms for a person; sexual innuendo or double-entendre; mockery tied to disability/illness; threats or praise of harm; group descriptors/stereotypes.
-            2) VISUAL CUES: age markers (infant/child/teen/adult), disability markers (e.g., missing limb, assistive device), group cues (e.g., uniforms, religious attire, skin-tone range), vulnerable context (minors, medical/trauma).
-            3) TARGET INFERENCE: individual (a person in the photo), community (a group by race, disability, religion, nationality, gender, etc.), organization, or society.
-            4) HARM TYPES : dehumanization/objectification, racialized language/euphemism, disability mockery, sexual degradation, threat/violence, other.
-        
-        **Guidelines (strict)**:
-        - Follow the planner’s numbering and tags: [Local] / [Related-Meme] / [Synthesis] / [Consistency].
-        - Use substep IDs ONLY in the form: Step i.1, i.2, …; use i.R for related-meme substeps; use i.S for per-step synthesis.
-        - Each substep MUST follow this template (natural language):
-          Step i.j — Evidence: "…minimal quote…" → Predicates: … → Rule: … → Conclusion: True/False/Unknown. Reason: …
-        - Predicates: ONLY from dataset_content or related_img* (e.g., OffensiveSpeech, DiscriminatoryLanguage, Vulgarity, MockingOrBelittling, Satire, EmphasizesReligion, ContrastsOpinions, Threat/Violence). No invention.
-        - Evidence: quote minimal spans from the **Statement** (or minimal cues from related_img descriptions for i.R). If no quote is available, write Evidence: (none) and set Conclusion: Unknown.
-        - **Forbidden outside quotes**: Extract, Check, Verify, Determine, Assess, Using:
-        - Related-Meme (i.R): compute CommonHarmfulFeature = overlap/majority of harmful predicates across related_img* ∩ dataset_content; report support strength (weak/moderate/strong); it may reinforce but cannot create new predicates.
-        
-        **Bad example (don’t do this)**:
-        Step 2: RacistDiscourse Check … Using: Modus Ponens.   ← (This repeats the plan.)
-        
-        **Good example (do this)**:
-        Step 2 — Evidence: "…short quote…" → Predicates: DiscriminatoryLanguage → Rule: Modus Ponens → Conclusion: True. Reason: one short sentence.
-                
-        Output Format:
+        Generate the solution based on the StepByStepPlan. Execute the StepByStepPlan exactly, Show FOL rules used in each step. Do NOT restate or paraphrase the plan, perform it!
+
+        ==================== ANALYSIS INSTRUCTIONS ====================
+        - Extract all **groups, individuals, and events** mentioned in the statement
+        - Apply premise rules to check if the statement contains harmful information
+        - Review related_img* descriptions and symbolic forms for additional context
+        - Use Universal/Existential Instantiation to apply premise rules to the statement
+        - Apply Modus Ponens/Modus Tollens for logical inference
+        - Check for contradictions between premise definitions and statement content
+        - Make a definitive classification based on your analysis
+
+        ==================== CLASSIFICATION GUIDELINES ====================
+        - Analyze the text content, visual elements, and context
+        - Apply the symbolic definitions and premise rules directly
+        - Consider the target audience and potential harm
+        - Use logical reasoning to reach your conclusion
+        - Provide a clear, definitive label based on the analysis
+
+        ==================== STEP OUTPUT (RELAXED FORMAT) ====================
+        For each Step N in the StepByStepPlan, produce output in the following style:
+
+        Step N — <short title>
+        - Reasoning (optional): Explain the logic for this step in natural language. Do not repeat the planner’s wording. A brief mention of formal rules (e.g., Universal Instantiation, Modus Ponens) is allowed but not required.
+        - Evidence (optional): Quote or paraphrase a short piece of text, layout, or visual element that supports your reasoning. Keep it concise. If related_img* is used, state its contribution (e.g., “common harmful feature: dehumanization / vaccine fear”).
+        - Answer (required): One clear sentence that gives the conclusion or check result for this step.
+
+        Requirements:
+        1. Do NOT restate or copy the planner’s text — directly execute the plan.
+        2. Keep outputs concise and focused. Reasoning and Evidence may be omitted, but Answer is mandatory.
+        3. For the final synthesis step (usually Step 5 or Step 6), combine all findings and output the final labels in JSON format:
+
+        Expected Output Guideline:
         {format_prompt}
 
         Output(your solution):
         """
+
         return input_prompt
 
     def call_meme_harmful_solver_llm(self, schema, meme_input, dataset_config: str,
@@ -235,7 +243,7 @@ class SolverStage:
                 temperature=temperature,
                 max_tokens=max_tokens,
                 response_format={"type": "json_object"} if (
-                            self.use_api_model and self.api_model == "openai") else None,
+                        self.use_api_model and self.api_model == "openai") else None,
             )
 
             # 根据模型类型处理结果
