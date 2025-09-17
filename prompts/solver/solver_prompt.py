@@ -27,18 +27,20 @@ return a **HarM-style label**: a 2-dimensional binary vector, where each dimensi
     - Somewhat Harmful (label=1)
     - Not Harmful (label=0)
 
-    Target type (only when HarM Level=1 or 2):
-    - Individual (label=1)
-    - Organization (label=2)
-    - Community (label=3)
-    - Society (label=4)
-If HarM Level=0,Then Target type=0
-Final answer format: "Final answer: {0,1,2} with target type {0,1,2,3,4}".
+2. Target Type (only applicable if Harm Level = 1 or 2):
+   - 1 = Individual (content directly harms or insults a specific person)  
+   - 2 = Organization (content targets a company, institution, or group with formal structure)  
+   - 3 = Community (content harms or stigmatizes a group of people with shared identity, e.g., ethnic, religious, gender, or cultural groups)  
+   - 4 = Society (content spreads misinformation or harmful narratives that could negatively affect the public at large or social stability)
+   If Harm Level = 0, then Target Type must be 0.
 
+Final answer format: "Final answer: {0,1,2} with target type {0,1,2,3,4}".
 """,
 """
 {
-  "solution": ["Step 1: ...", "Step 2: ...",...],
+  "solution": ["Step 1: (evidence/reasoning)+answer...",
+   "Step 2: (evidence/reasoning)+answer...",
+   ...],
   "label": [Harm Level,Impact scope]
 }
 """

@@ -46,13 +46,13 @@ class SymbolEvolverPipeline:
         self.local_llm_model = None
 
         if use_local_model:
-            self.local_vlm_model = LocalVLMModelCaller()
+            # self.local_vlm_model = LocalVLMModelCaller()
             if use_vllm:
                 print("vllm")
-                # self.local_llm_model = LocalLLMModelCaller_VLLM()
+                self.local_llm_model = LocalLLMModelCaller_VLLM()
             else:
                 print("transformer")
-                self.local_llm_model = LocalLLMModelCaller()
+                # self.local_llm_model = LocalLLMModelCaller()
 
 
         self.parser = ParserStage(use_api_model=use_api_model,
@@ -175,7 +175,7 @@ def main():
         '--dataset',
         choices=['FHM', 'HarM', 'HarM-P','MultiOff'],
         help='要处理的数据集名称',
-        default='MultiOff'
+        default='HarM'
     )
 
     arg_parser.add_argument(

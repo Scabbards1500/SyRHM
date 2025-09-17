@@ -1289,7 +1289,7 @@ if __name__ == "__main__":
     model = "qwen"  # "openai" 或 "qwen"
     
     # 路径配置
-    DATASET_BASE_PATH = "D:/tempdataset/Memes/dataset"  # 数据集基础路径
+    DATASET_BASE_PATH = "/mnt/sda/minyu/Dataset/full//dataset"  # 数据集基础路径
     BASE_OUTPUT_PATH = "../output"  # 输出文件基础路径
     JUDGMENT_BASE_PATH = r"D:\PythonProject\SymbolEvolver_final\output\judgments"  # judgment文件路径
     
@@ -1319,7 +1319,7 @@ if __name__ == "__main__":
     
     MULTIOFF_PATHS = {
         "judgments": f"{BASE_OUTPUT_PATH}/{mode}/MultiOff_{model}_{mode}.json",
-        "SymbolEvolver": f"{BASE_OUTPUT_PATH}/MultiOff/MultiOff_solver_output.json"
+        "SymbolEvolver": f"{BASE_OUTPUT_PATH}/MultiOff/MultiOff_planner_output.json"
     }
     
     # 比较函数使用的路径

@@ -24,9 +24,11 @@ Harm Level:
 - Not Harmful (label=0): Does NOT constitute harmful content
 
 Target Type:
-- Individual (label=0): targets specific person/small group
-- Organization (label=1): targets company/institution/political party
-- Society (label=2): targets broad social group/nation/ethnicity
+- Individual (label=1): content directly harms or insults a specific person
+- Organization (label=2): content targets a company, institution, or group with formal structure
+- Community (label=3)): content harms or stigmatizes a group of people with shared identity, e.g., ethnic, religious, gender, or cultural groups
+- Society (label=4): content spreads misinformation or harmful narratives that could negatively affect the public at large or social stability
+If Harm Level = 0, then Target Type must be 0.
 
 FOL inference rules: Modus Ponens, Modus Tollens, Universal/Existential Instantiation, Conjunction/Disjunction rules, etc.
 Given the premises, create a step-by-step plan using FOL inference rules to prove the statement.
