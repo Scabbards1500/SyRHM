@@ -141,6 +141,54 @@ class SolverStage:
             }
         return schema
 
+
+
+
+    def _format_structured_input(self, premise_data, statement_data):
+        """格式化输入数据，清晰区分premise和statement"""
+
+        # 格式化premise部分
+        premise_section = "=== DOMAIN DEFINITIONS ===\n"
+        if "dataset_content" in premise_data:
+            for i, content in enumerate(premise_data["dataset_content"], 1):
+                if isinstance(content, str):
+                    premise_section += f"{i}. {content}\n"
+
+        premise_section += "\n=== RELATED CONTEXT EXAMPLES ===\n"
+        for key, value in premise_data.items():
+            if key.startswith("related_img") and isinstance(value, list):
+                premise_section += f"\n{key.upper()}:\n"
+                for j, content in enumerate(value, 1):
+                    if isinstance(content, str):
+                        premise_section += f"  {j}. {content}\n"
+
+        # 格式化statement部分
+        statement_section = ""
+        if "query_meme" in statement_data:
+            query_meme = statement_data["query_meme"]
+
+            statement_section += "=== QUERY CONTENT ===\n"
+            if "text" in query_meme:
+                statement_section += f"Text: {query_meme['text']}\n"
+
+            if "elements" in query_meme:
+                statement_section += f"\nIdentified Elements:\n"
+                for i, element in enumerate(query_meme["elements"], 1):
+                    statement_section += f"{i}. {element}\n"
+
+            if "description" in query_meme:
+                statement_section += f"\nContent Description:\n"
+                for i, desc in enumerate(query_meme["description"], 1):
+                    statement_section += f"{i}. {desc}\n"
+
+        if "question" in statement_data:
+            statement_section += f"\n=== EVALUATION QUESTION ===\n{statement_data['question']}\n"
+
+        return {
+            "premise_section": premise_section,
+            "statement_section": statement_section
+        }
+
     def _build_solver_input_text(self, input_data: dict, dataset: str) -> str:
         # 基于新的 Planner/Translator 输出构建输入文本
         requirement_prompt = ""
@@ -158,8 +206,10 @@ class SolverStage:
 
         # print("requirement",requirement_prompt)
         # print("format",format_prompt)
-        premise = json.dumps(input_data.get("Translated Premise", {}), indent=2, ensure_ascii=False)
-        statement = json.dumps(input_data.get("Translated Statement", {}), indent=2, ensure_ascii=False)
+        premise_data = input_data.get("Translated Premise", {})
+        statement_data = input_data.get("Translated Statement", {})
+        structured_input = self._format_structured_input(premise_data, statement_data)
+
         plan = json.dumps(input_data.get("Step by Step Plan", []), indent=2, ensure_ascii=False)
 
         # print("premise",premise)
@@ -171,39 +221,41 @@ class SolverStage:
 
         Input:
 
-        - Premise:
-        {premise}
+        ==================== PREMISE (Background Knowledge & Rules) ====================
+        {structured_input['premise_section']}
 
-        - Statement:
-        {statement}
+        ==================== STATEMENT (Content to be Evaluated) ====================
+        {structured_input['statement_section']}
 
-        - StepByStepPlan:
+        ====================  StepByStepPlan(Plan need to be solved) ====================
         {plan}
 
-        Generate the solution based on the plan. Execute the StepByStepPlan exactly, substeps (e.g., 1.1, 1.2) are allowed. Show FOL rules used in each step. Do NOT restate or paraphrase the plan, perform it!
-        
+        Generate the solution based on the plan. Execute the StepByStepPlan exactly. 
+        Show FOL rules used in each step. Do NOT restate or paraphrase the plan, perform it!
+        PLEASE DO NOT OUTPUT THE SAME EVIDENCE TEXT MORE THAN ONCE ACROSS DIFFERENT STEPS
+
         **Hints**:
             1) TEXT FEATURES: euphemism/food-or-color terms for people; animal/object terms for a person; sexual innuendo or double-entendre; mockery tied to disability/illness; threats or praise of harm; group descriptors/stereotypes.
             2) VISUAL CUES: age markers (infant/child/teen/adult), disability markers (e.g., missing limb, assistive device), group cues (e.g., uniforms, religious attire, skin-tone range), vulnerable context (minors, medical/trauma).
             3) TARGET INFERENCE: individual (a person in the photo), community (a group by race, disability, religion, nationality, gender, etc.), organization, or society.
             4) HARM TYPES : dehumanization/objectification, racialized language/euphemism, disability mockery, sexual degradation, threat/violence, other.
-        
+
         **Guidelines (strict)**:
         - Follow the planner’s numbering and tags: [Local] / [Related-Meme] / [Synthesis] / [Consistency].
-        - Use substep IDs ONLY in the form: Step i.1, i.2, …; use i.R for related-meme substeps; use i.S for per-step synthesis.
+        - Use step IDs ONLY in the form: Step 1, Step 2, Step 3, … (no substeps).
         - Each substep MUST follow this template (natural language):
-          Step i.j — Evidence: "…minimal quote…" → Predicates: … → Rule: … → Conclusion: True/False/Unknown. Reason: …
-        - Predicates: ONLY from dataset_content or related_img* (e.g., OffensiveSpeech, DiscriminatoryLanguage, Vulgarity, MockingOrBelittling, Satire, EmphasizesReligion, ContrastsOpinions, Threat/Violence). No invention.
-        - Evidence: quote minimal spans from the **Statement** (or minimal cues from related_img descriptions for i.R). If no quote is available, write Evidence: (none) and set Conclusion: Unknown.
+          Step i — Evidence: "…minimal quote…" → Predicates: … → Rule: … → Conclusion: True/False/Unknown. Reason: …
+        - Predicates: ONLY from dataset_content or related_img* (e.g., OffensiveSpeech, DiscriminatoryLanguage, Vulgarity, MockingOrBelittling, Satire, EmphasizesReligion, ContrastsOpinions, Threat/Violence). No invention.- Evidence: quote minimal spans from the **Statement** (or minimal cues from related_img descriptions for i.R). If no quote is available, write Evidence: (none) and set Conclusion: Unknown.
         - **Forbidden outside quotes**: Extract, Check, Verify, Determine, Assess, Using:
-        - Related-Meme (i.R): compute CommonHarmfulFeature = overlap/majority of harmful predicates across related_img* ∩ dataset_content; report support strength (weak/moderate/strong); it may reinforce but cannot create new predicates.
-        
+        - Related-Meme steps: compute CommonHarmfulFeature = overlap/majority of harmful predicates across related_imgs* ∩ dataset_content; report support strength (weak/moderate/strong); it may reinforce but cannot create new predicates.
+
         **Bad example (don’t do this)**:
         Step 2: RacistDiscourse Check … Using: Modus Ponens.   ← (This repeats the plan.)
-        
+
         **Good example (do this)**:
         Step 2 — Evidence: "…short quote…" → Predicates: DiscriminatoryLanguage → Rule: Modus Ponens → Conclusion: True. Reason: one short sentence.
-                
+        PLEASE DONT OUTPUT THE SAME EVIDENCE TEXT MORE THAN ONCE ACROSS DIFFERENT SUBSTEPS.
+
         Output Format:
         {format_prompt}
 

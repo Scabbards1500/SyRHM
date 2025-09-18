@@ -1289,7 +1289,7 @@ if __name__ == "__main__":
     model = "qwen"  # "openai" 或 "qwen"
     
     # 路径配置
-    DATASET_BASE_PATH = "D:/tempdataset/Memes/dataset"  # 数据集基础路径
+    DATASET_BASE_PATH = "/mnt/sda/minyu/Dataset/full/dataset"  # 数据集基础路径
     BASE_OUTPUT_PATH = "../output"  # 输出文件基础路径
     JUDGMENT_BASE_PATH = r"D:\PythonProject\SymbolEvolver_final\output\judgments"  # judgment文件路径
     
@@ -1309,7 +1309,7 @@ if __name__ == "__main__":
     
     HARM_PATHS = {
         "judgments": f"{BASE_OUTPUT_PATH}/{mode}/HarM_{model}_{mode}.json",
-        "SymbolEvolver": f"{BASE_OUTPUT_PATH}/HarM/HarM_solver_output_14b.json"
+        "SymbolEvolver": f"{BASE_OUTPUT_PATH}/HarM/HarM_solver_output.json"
     }
     
     HARM_P_PATHS = {
@@ -1338,10 +1338,10 @@ if __name__ == "__main__":
     
     # 执行评估
     # evaluate_FHM(mode=mode, model=model, file_path=FHM_PATHS[mode], dataset_base_path=DATASET_BASE_PATH)
-    # evaluate_HarM(mode=mode, model=model, file_path=HARM_PATHS[mode], dataset_base_path=DATASET_BASE_PATH)
+    evaluate_HarM(mode=mode, model=model, file_path=HARM_PATHS[mode], dataset_base_path=DATASET_BASE_PATH)
     # evaluate_HarM_P(mode=mode, model=model, file_path=HARM_P_PATHS[mode], dataset_base_path=DATASET_BASE_PATH)
-    evaluate_MultiOff(mode=mode, model=model, file_path=MULTIOFF_PATHS[mode], dataset_base_path=DATASET_BASE_PATH)
-    
+    # evaluate_MultiOff(mode=mode, model=model, file_path=MULTIOFF_PATHS[mode], dataset_base_path=DATASET_BASE_PATH)
+    #
     # 比较错误并保存图像
     # compare_FHM_errors_and_save_false_images(
     #     symbol_file_path=FHM_COMPARISON_PATHS["symbol"],
