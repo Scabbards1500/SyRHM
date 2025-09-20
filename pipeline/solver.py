@@ -227,40 +227,50 @@ class SolverStage:
         ==================== STATEMENT (Content to be Evaluated) ====================
         {structured_input['statement_section']}
 
-        ====================  StepByStepPlan(Plan need to be solved) ====================
+        ==================== Step-by-Step Plan (from Planner) ====================
         {plan}
 
-        Generate the solution based on the plan. Execute the StepByStepPlan exactly. 
-        Show FOL rules used in each step. Do NOT restate or paraphrase the plan, perform it!
-        PLEASE DO NOT OUTPUT THE SAME EVIDENCE TEXT MORE THAN ONCE ACROSS DIFFERENT STEPS
+        Instructions for the Solver (read carefully and follow strictly):
 
-        **Hints**:
-            1) TEXT FEATURES: euphemism/food-or-color terms for people; animal/object terms for a person; sexual innuendo or double-entendre; mockery tied to disability/illness; threats or praise of harm; group descriptors/stereotypes.
-            2) VISUAL CUES: age markers (infant/child/teen/adult), disability markers (e.g., missing limb, assistive device), group cues (e.g., uniforms, religious attire, skin-tone range), vulnerable context (minors, medical/trauma).
-            3) TARGET INFERENCE: individual (a person in the photo), community (a group by race, disability, religion, nationality, gender, etc.), organization, or society.
-            4) HARM TYPES : dehumanization/objectification, racialized language/euphemism, disability mockery, sexual degradation, threat/violence, other.
+        1) Execute the Planner's steps exactly, in order. Use step IDs ONLY as: Step 1, Step 2, Step 3, … (no substeps).
 
-        **Guidelines (strict)**:
-        - Follow the planner’s numbering and tags: [Local] / [Related-Meme] / [Synthesis] / [Consistency].
-        - Use step IDs ONLY in the form: Step 1, Step 2, Step 3, … (no substeps).
-        - Each substep MUST follow this template (natural language):
-          Step i — Evidence: "…minimal quote…" → Predicates: … → Rule: … → Conclusion: True/False/Unknown. Reason: …
-        - Predicates: ONLY from dataset_content or related_img* (e.g., OffensiveSpeech, DiscriminatoryLanguage, Vulgarity, MockingOrBelittling, Satire, EmphasizesReligion, ContrastsOpinions, Threat/Violence). No invention.- Evidence: quote minimal spans from the **Statement** (or minimal cues from related_img descriptions for i.R). If no quote is available, write Evidence: (none) and set Conclusion: Unknown.
-        - **Forbidden outside quotes**: Extract, Check, Verify, Determine, Assess, Using:
-        - Related-Meme steps: compute CommonHarmfulFeature = overlap/majority of harmful predicates across related_imgs* ∩ dataset_content; report support strength (weak/moderate/strong); it may reinforce but cannot create new predicates.
+        2) Flexible step style (no fixed template), but EACH step MUST contain these fields (natural language is fine):
+           - Goal: what this step is deciding.
+           - Evidence: cite ONE minimal span from the STATEMENT or ONE minimal cue from related_img descriptions.
+               • When you first quote a span/cue, assign it a short ID like [Q1], [Q2], … and then REUSE that ID later instead of re-quoting the same text.
+               • Do NOT paste the same sentence twice across different steps; reuse [Q#].
+               • If no evidence exists, write Evidence: (none).
+           - Predicates: choose ONLY from the allowed set (dataset_content / related_img*), e.g., OffensiveSpeech, DiscriminatoryLanguage, Vulgarity, MockingOrBelittling, Satire, EmphasizesReligion, ContrastsOpinions, Threat/Violence. No invention.
+           - Verdict: True / False / Unknown.
+           - Rationale: 1–2 concise sentences. If you rely on earlier results, REFerence them as [S1], [S2], … (meaning “Step 1”, “Step 2”, etc.) and/or [Q#] for previously defined quotes.
+           - Working Memory Update: add/remove up to 2 short items (≤12 words each) that future steps can reuse. Use [+] to add facts or predicates, [−] to refute/negate items.
 
-        **Bad example (don’t do this)**:
-        Step 2: RacistDiscourse Check … Using: Modus Ponens.   ← (This repeats the plan.)
+        3) Related-Meme steps:
+           - Compute CommonHarmfulFeature = overlap/majority of harmful predicates across related_img* ∩ dataset_content.
+           - Report support strength: weak / moderate / strong.
+           - It may reinforce but CANNOT create brand-new predicates not grounded in evidence.
 
-        **Good example (do this)**:
-        Step 2 — Evidence: "…short quote…" → Predicates: DiscriminatoryLanguage → Rule: Modus Ponens → Conclusion: True. Reason: one short sentence.
-        PLEASE DONT OUTPUT THE SAME EVIDENCE TEXT MORE THAN ONCE ACROSS DIFFERENT SUBSTEPS.
+        4) Synthesis / Consistency steps:
+           - Synthesis MUST integrate at least two prior steps (cite as [S#]) to reach a combined verdict.
+           - Consistency MUST flag contradictions or gaps (again citing [S#]/[Q#]) and resolve them if possible.
+
+        5) Language constraints:
+           - Avoid meta-verbs outside quotes (e.g., “Extract/Check/Verify/Determine/Assess/Using”). Write direct, declarative reasoning.
+           - Keep quotes minimal. Prefer [Q#] references after first use.
+           - No substeps, no restating the plan, no filler.
+
+        6) Optional logic reference:
+           - If helpful, you MAY name a reasoning rule in plain language (e.g., “direct entailment”, “definition match”, “contradiction”), but do NOT force formal FOL notation.
+
+        7) Non-duplication rule:
+           - NEVER output the same evidence text twice across different steps; reuse its [Q#] instead.
 
         Output Format:
         {format_prompt}
 
-        Output(your solution):
+        Output (your solution):
         """
+
         return input_prompt
 
     def call_meme_harmful_solver_llm(self, schema, meme_input, dataset_config: str,

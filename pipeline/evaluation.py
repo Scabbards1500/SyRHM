@@ -159,13 +159,13 @@ def convert_harM_str_to_num(label_str):
 
             # 转换target type
             if target_type == "individual":
-                target_num = 1
+                target_num = 0
             elif target_type == "organization":
-                target_num = 2
+                target_num = 1
             elif target_type == "community":
-                target_num = 3
+                target_num = 2
             elif target_type == "society":
-                target_num = 4
+                target_num = 3
             else:
                 target_num = 0  # 默认值
 
@@ -178,7 +178,7 @@ def convert_harM_str_to_num(label_str):
 def load_original_dataset(dataset_name, mode='train', dataset_base_path=None):
     """
     加载原始数据集（train.jsonl或test.jsonl）
-    
+
     Args:
         dataset_name: 数据集名称
         mode: 模式 ('train', 'test', 'test_with_label')
@@ -186,7 +186,7 @@ def load_original_dataset(dataset_name, mode='train', dataset_base_path=None):
     """
     if dataset_base_path is None:
         dataset_base_path = 'D:/tempdataset/Memes/dataset'
-    
+
     file_path = f'{dataset_base_path}/{dataset_name}/{mode}.jsonl'
     print(file_path)
     data = {}
@@ -299,7 +299,7 @@ def extract_label_from_text(text):
 def evaluate_FHM(mode: str, model="qwen", file_path=None, dataset_base_path=None):
     """
     使用原始数据集作为ground truth评估FHM数据集
-    
+
     Args:
         mode: 评估模式 ("judgments" 或 "SymbolEvolver")
         model: 模型名称
@@ -308,7 +308,7 @@ def evaluate_FHM(mode: str, model="qwen", file_path=None, dataset_base_path=None
     """
     # 加载原始数据集作为ground truth
     original_data = load_original_dataset('FHM', 'test_with_label', dataset_base_path)
-    
+
     # 如果没有提供路径，使用默认路径
     if file_path is None:
         if mode == "judgments":
@@ -392,7 +392,7 @@ def evaluate_FHM(mode: str, model="qwen", file_path=None, dataset_base_path=None
 def evaluate_HarM(mode: str, model="openai", file_path=None, dataset_base_path=None):
     """
     使用原始数据集作为ground truth评估HarM数据集
-    
+
     Args:
         mode: 评估模式 ("judgments" 或 "SymbolEvolver")
         model: 模型名称
@@ -401,7 +401,7 @@ def evaluate_HarM(mode: str, model="openai", file_path=None, dataset_base_path=N
     """
     # 加载原始数据集作为ground truth
     original_data = load_original_dataset('HarM', 'test', dataset_base_path)
-    
+
     # 如果没有提供路径，使用默认路径
     if file_path is None:
         if mode == "judgments":
@@ -586,7 +586,7 @@ def evaluate_HarM(mode: str, model="openai", file_path=None, dataset_base_path=N
 def evaluate_HarM_P(mode: str, model="openai", file_path=None, dataset_base_path=None):
     """
     使用原始数据集作为ground truth评估HarM-P数据集
-    
+
     Args:
         mode: 评估模式 ("judgments" 或 "SymbolEvolver")
         model: 模型名称
@@ -595,7 +595,7 @@ def evaluate_HarM_P(mode: str, model="openai", file_path=None, dataset_base_path
     """
     # 加载原始数据集作为ground truth
     original_data = load_original_dataset('HarM-P', 'test', dataset_base_path)
-    
+
     # 如果没有提供路径，使用默认路径
     if file_path is None:
         if mode == "judgments":
@@ -630,6 +630,7 @@ def evaluate_HarM_P(mode: str, model="openai", file_path=None, dataset_base_path
 
     for item in solver_data:
         meme_id = item['id']
+        print(meme_id)
         predicted_raw = item['label']
 
         # 将整数ID转换为字符串格式以匹配原始数据集
@@ -780,7 +781,7 @@ def evaluate_HarM_P(mode: str, model="openai", file_path=None, dataset_base_path
 def evaluate_MultiOff(mode: str, model="openai", file_path=None, dataset_base_path=None):
     """
     使用原始数据集作为ground truth评估MultiOff数据集
-    
+
     Args:
         mode: 评估模式 ("judgments" 或 "SymbolEvolver")
         model: 模型名称
@@ -789,7 +790,7 @@ def evaluate_MultiOff(mode: str, model="openai", file_path=None, dataset_base_pa
     """
     # 加载原始数据集作为ground truth
     original_data = load_original_dataset('MultiOff', 'test', dataset_base_path)
-    
+
     # 如果没有提供路径，使用默认路径
     if file_path is None:
         if mode == "judgments":
@@ -892,11 +893,12 @@ def evaluate_MultiOff(mode: str, model="openai", file_path=None, dataset_base_pa
     }
 
 
-def compare_FHM_errors_and_save_false_images(symbol_file_path=None, judgment_file_path=None, dataset_base_path=None, img_base_path=None):
+def compare_FHM_errors_and_save_false_images(symbol_file_path=None, judgment_file_path=None, dataset_base_path=None,
+                                             img_base_path=None):
     """
     比较FHM数据集中SymbolEvolver和judgment的错误，找出只有SymbolEvolver会犯错的meme，
     并将对应的图像保存到false_img文件夹
-    
+
     Args:
         symbol_file_path: SymbolEvolver输出文件路径
         judgment_file_path: judgment输出文件路径
@@ -1002,11 +1004,12 @@ def compare_FHM_errors_and_save_false_images(symbol_file_path=None, judgment_fil
     return error_info
 
 
-def compare_MultiOff_errors_and_save_false_images(symbol_file_path=None, judgment_file_path=None, dataset_base_path=None, img_base_path=None):
+def compare_MultiOff_errors_and_save_false_images(symbol_file_path=None, judgment_file_path=None,
+                                                  dataset_base_path=None, img_base_path=None):
     """
     比较MultiOff数据集中SymbolEvolver和judgment的错误，找出只有SymbolEvolver会犯错的meme，
     并将对应的图像保存到false_img文件夹
-    
+
     Args:
         symbol_file_path: SymbolEvolver输出文件路径
         judgment_file_path: judgment输出文件路径
@@ -1136,7 +1139,7 @@ def save_all_symbol_evolver_errors(dataset_name, solver_file_path=None, img_base
     elif dataset_name == 'HarM':
         original_data = load_original_dataset('HarM', 'test', dataset_base_path)
         if solver_file_path is None:
-            solver_file_path = '../output/HarM/HarM_solver_output.json'
+            solver_file_path = '../output/HarM/HarM_solver_output_full.json'
         if img_base_path is None:
             img_base_path = '../dataset/HarM/img/'
     elif dataset_name == 'HarM-P':
@@ -1329,7 +1332,7 @@ if __name__ == "__main__":
     }
     
     MULTIOFF_COMPARISON_PATHS = {
-        "symbol": f"{BASE_OUTPUT_PATH}/MultiOff/MultiOff_solver_output2.json",
+        "symbol": f"{BASE_OUTPUT_PATH}/MultiOff/MultiOff_solver_output.json",
         "judgment": f"{BASE_OUTPUT_PATH}/judgments/MultiOff_openai_judgments.json"
     }
     

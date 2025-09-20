@@ -201,7 +201,6 @@ def main():
         help='是否使用API模型 (VL 和 LLM 任务)'
     )
 
-
     arg_parser.add_argument(
         '--use_local_model',
         action='store_true',
@@ -220,8 +219,8 @@ def main():
         # default=['extractor'],
         # default=['extractor','translator'],
         # default=['translator','planner'],
-        # default=['solver']
         default=['solver']
+        # default=['planner']
         # default=['translator']
     )
 
