@@ -56,8 +56,8 @@ class DatasetConfig:
         base_output_dir = "output"
         # self.input_path = f"./{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
         # self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/img"
-        self.input_path = f"D:/tempdataset/Memes/{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
-        self.image_dir = f"D:/tempdataset/Memes/{base_dataset_dir}/{self.dataset_name}/img"
+        self.input_path = f"/mnt/sda/minyu/Dataset/full/{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
+        self.image_dir = f"/mnt/sda/minyu/Dataset/full/{base_dataset_dir}/{self.dataset_name}/img"
         # 定义各阶段的输出路径
         self.parsed_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_parsered.json"
         self.retrieved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_retrieved_results.json"
