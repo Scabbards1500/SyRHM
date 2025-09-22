@@ -3,11 +3,11 @@ import re
 from astor.source_repr import statements
 
 from config import Config
-from utils.modle_caller import OpenAIVLModelCaller, QwenVLModelCaller, LocalVLMModelCaller, ClaudeVLModelCaller
+from utils.modle_caller import OpenAIVLModelCaller, QwenVLModelCaller, LocalVLMModelCaller, ClaudeVLModelCaller,InternVLModelCaller
 import base64
 import json
 import os
-from prompts.solver.solver_prompt import HarM_prompt, FHM_prompt, MultiOff_prompt, MAMI_prompt
+from prompts.solver.solver_prompt import HarM_prompt, FHM_prompt, MultiOff_prompt
 from utils.clean_data import *
 
 
@@ -44,6 +44,8 @@ class SolverStage:
                 self.model_caller = QwenVLModelCaller()
             elif self.api_model == "claude":
                 self.model_caller = ClaudeVLModelCaller()
+            elif self.api_model == "intern":
+                self.model_caller = InternVLModelCaller()
             else:
                 raise ValueError(f"Unsupported API model: {self.api_model}")
         else:
@@ -141,6 +143,54 @@ class SolverStage:
             }
         return schema
 
+
+
+
+    def _format_structured_input(self, premise_data, statement_data):
+        """格式化输入数据，清晰区分premise和statement"""
+
+        # 格式化premise部分
+        premise_section = "=== DOMAIN DEFINITIONS ===\n"
+        if "dataset_content" in premise_data:
+            for i, content in enumerate(premise_data["dataset_content"], 1):
+                if isinstance(content, str):
+                    premise_section += f"{i}. {content}\n"
+
+        premise_section += "\n=== RELATED CONTEXT EXAMPLES ===\n"
+        for key, value in premise_data.items():
+            if key.startswith("related_img") and isinstance(value, list):
+                premise_section += f"\n{key.upper()}:\n"
+                for j, content in enumerate(value, 1):
+                    if isinstance(content, str):
+                        premise_section += f"  {j}. {content}\n"
+
+        # 格式化statement部分
+        statement_section = ""
+        if "query_meme" in statement_data:
+            query_meme = statement_data["query_meme"]
+
+            statement_section += "=== QUERY CONTENT ===\n"
+            if "text" in query_meme:
+                statement_section += f"Text: {query_meme['text']}\n"
+
+            if "elements" in query_meme:
+                statement_section += f"\nIdentified Elements:\n"
+                for i, element in enumerate(query_meme["elements"], 1):
+                    statement_section += f"{i}. {element}\n"
+
+            if "description" in query_meme:
+                statement_section += f"\nContent Description:\n"
+                for i, desc in enumerate(query_meme["description"], 1):
+                    statement_section += f"{i}. {desc}\n"
+
+        if "question" in statement_data:
+            statement_section += f"\n=== EVALUATION QUESTION ===\n{statement_data['question']}\n"
+
+        return {
+            "premise_section": premise_section,
+            "statement_section": statement_section
+        }
+
     def _build_solver_input_text(self, input_data: dict, dataset: str) -> str:
         # 基于新的 Planner/Translator 输出构建输入文本
         requirement_prompt = ""
@@ -152,17 +202,16 @@ class SolverStage:
         elif dataset == "HarM" or dataset == "HarM-P":
             requirement_prompt = HarM_prompt[0]
             format_prompt = HarM_prompt[1]
-        elif dataset == "MAMI":
-            requirement_prompt = MAMI_prompt[0]
-            format_prompt = MAMI_prompt[1]
         elif dataset == "MultiOff":
             requirement_prompt = MultiOff_prompt[0]
             format_prompt = MultiOff_prompt[1]
 
         # print("requirement",requirement_prompt)
         # print("format",format_prompt)
-        premise = json.dumps(input_data.get("Translated Premise", {}), indent=2, ensure_ascii=False)
-        statement = json.dumps(input_data.get("Translated Statement", {}), indent=2, ensure_ascii=False)
+        premise_data = input_data.get("Translated Premise", {})
+        statement_data = input_data.get("Translated Statement", {})
+        structured_input = self._format_structured_input(premise_data, statement_data)
+
         plan = json.dumps(input_data.get("Step by Step Plan", []), indent=2, ensure_ascii=False)
 
         # print("premise",premise)
@@ -174,26 +223,56 @@ class SolverStage:
 
         Input:
 
-        - Premise:
-        {premise}
+        ==================== PREMISE (Background Knowledge & Rules) ====================
+        {structured_input['premise_section']}
 
-        - Statement:
-        {statement}
+        ==================== STATEMENT (Content to be Evaluated) ====================
+        {structured_input['statement_section']}
 
-        - StepByStepPlan:
+        ==================== Step-by-Step Plan (from Planner) ====================
         {plan}
 
-        Generate the solution based on the plan step by step. Show FOL rules used in each step.
-         - Do NOT restate or paraphrase the StepByStepPlan. 
-         - For each step of StepByStepPlan,generate a step of solution.
-        Output(your solution):
-        - After the last step, add:
-          **Final Conclusion:** Summarize the overall result and give the final classification label.
-        - The output should ONLY be a text explanation in the step-by-step format:
+        Instructions for the Solver (read carefully and follow strictly):
+
+        1) Execute the Planner's steps exactly, in order. Use step IDs ONLY as: Step 1, Step 2, Step 3, … (no substeps).
+
+        2) Flexible step style (no fixed template), but EACH step MUST contain these fields (natural language is fine):
+           - Goal: what this step is deciding.
+           - Evidence: cite ONE minimal span from the STATEMENT or ONE minimal cue from related_img descriptions.
+               • When you first quote a span/cue, assign it a short ID like [Q1], [Q2], … and then REUSE that ID later instead of re-quoting the same text.
+               • Do NOT paste the same sentence twice across different steps; reuse [Q#].
+               • If no evidence exists, write Evidence: (none).
+           - Predicates: choose ONLY from the allowed set (dataset_content / related_img*), e.g., OffensiveSpeech, DiscriminatoryLanguage, Vulgarity, MockingOrBelittling, Satire, EmphasizesReligion, ContrastsOpinions, Threat/Violence. No invention.
+           - Verdict: True / False / Unknown.
+           - Rationale: 1–2 concise sentences. If you rely on earlier results, REFerence them as [S1], [S2], … (meaning “Step 1”, “Step 2”, etc.) and/or [Q#] for previously defined quotes.
+           - Working Memory Update: add/remove up to 2 short items (≤12 words each) that future steps can reuse. Use [+] to add facts or predicates, [−] to refute/negate items.
+
+        3) Related-Meme steps:
+           - Compute CommonHarmfulFeature = overlap/majority of harmful predicates across related_img* ∩ dataset_content.
+           - Report support strength: weak / moderate / strong.
+           - It may reinforce but CANNOT create brand-new predicates not grounded in evidence.
+
+        4) Synthesis / Consistency steps:
+           - Synthesis MUST integrate at least two prior steps (cite as [S#]) to reach a combined verdict.
+           - Consistency MUST flag contradictions or gaps (again citing [S#]/[Q#]) and resolve them if possible.
+
+        5) Language constraints:
+           - Avoid meta-verbs outside quotes (e.g., “Extract/Check/Verify/Determine/Assess/Using”). Write direct, declarative reasoning.
+           - Keep quotes minimal. Prefer [Q#] references after first use.
+           - No substeps, no restating the plan, no filler.
+
+        6) Optional logic reference:
+           - If helpful, you MAY name a reasoning rule in plain language (e.g., “direct entailment”, “definition match”, “contradiction”), but do NOT force formal FOL notation.
+
+        7) Non-duplication rule:
+           - NEVER output the same evidence text twice across different steps; reuse its [Q#] instead.
+
+        Output Format:
         {format_prompt}
 
-        Output(your solution, **Respond in valid Json Format**):
+        Output (your solution):
         """
+
         return input_prompt
 
     def call_meme_harmful_solver_llm(self, schema, meme_input, dataset_config: str,
