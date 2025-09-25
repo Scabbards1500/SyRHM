@@ -117,7 +117,7 @@ def main():
 if __name__ == "__main__":
     # 如果没有命令行参数，使用默认路径
     if len(sys.argv) == 1:
-        input_file = "/home/minyu/LLM/SymbolEvolver/output/FHM/FHM_planner_output.json"
+        input_file = "/output/FHM/old/FHM_planner_output.json"
         output_file = "/home/minyu/LLM/SymbolEvolver/output/FHM/FHM_planner_output_cleaned.json"
         clean_planner_output(input_file, output_file)
     else:

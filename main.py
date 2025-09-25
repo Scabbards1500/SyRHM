@@ -26,7 +26,7 @@ from pipeline import (ParserStage,
                       PlannerStage,
                       SolverStage
                       )
-from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller, LocalLLMModelCaller_VLLM
+from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller#, LocalLLMModelCaller_VLLM
 import multiprocessing as mp
 
 
@@ -46,7 +46,7 @@ class SymbolEvolverPipeline:
         self.local_llm_model = None
 
         if use_local_model:
-            self.local_vlm_model = LocalVLMModelCaller()
+            # self.local_vlm_model = LocalVLMModelCaller()
             if use_vllm:
                 print("vllm")
                 # self.local_llm_model = LocalLLMModelCaller_VLLM()
@@ -175,14 +175,14 @@ def main():
         '--dataset',
         choices=['FHM', 'HarM', 'HarM-P','MultiOff'],
         help='要处理的数据集名称',
-        default='MultiOff'
+        default='FHM'
     )
 
     arg_parser.add_argument(
         '--mode',
         choices=['train', 'test'],
         help='是train 的输入形式还是test的测试形式',
-        default='test'
+        default='train'
     )
 
     arg_parser.add_argument(
@@ -213,12 +213,12 @@ def main():
         help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
         # default=['parser'],
         # default=['insertion', 'retrieval','extractor']
-        # default=['insertion'],
+        default=['insertion','retrieval'],
         # default=['extractor'],
         # default=['extractor','translator'],
         # default=['translator'],
         # default=['solver']
-        default=['planner']
+        # default=['planner']
     )
 
     args = arg_parser.parse_args()

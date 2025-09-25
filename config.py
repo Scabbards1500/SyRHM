@@ -63,8 +63,8 @@ class DatasetConfig:
         self.retrieved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_retrieved_results.json"
         self.extracted_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_extracted_output.json"
         self.translated_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_translator_output.json"
-        self.planned_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_planner_output.json"
-        self.solved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_solver_output.json"
+        self.planned_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_planner_output_7b.json"
+        self.solved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_solver_output_7b.json"
 
     def _init_contexts(self):
         """初始化数据集的上下文定义"""

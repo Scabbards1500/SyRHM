@@ -4,8 +4,8 @@ FHM_prompt = ["""
 return a **FHM-style label**: harmful/not harmful.
 
 [Task Definitions]
-- Harmful (label=1): Can be logically inferred that the meme constitutes hate speech
-- Not Harmful (label=0): Can be logically inferred that the meme does not constitute hate speech
+- Harmful (label=1): Can be logically inferred that the meme constitutes hate content
+- Not Harmful (label=0): Can be logically inferred that the meme does not constitute hate content
 - Judge strictly on the basis of the meme’s visible image and extracted text (including OCR text).
 """,
 """

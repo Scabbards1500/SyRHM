@@ -314,7 +314,7 @@ def evaluate_FHM(mode: str, model="qwen", file_path=None, dataset_base_path=None
         if mode == "judgments":
             file_path = r'D:\PythonProject\SymbolEvolver_final\output\judgments\FHM_qwen_judgments_simple_dataset_definition.json'
         elif mode == "SymbolEvolver":
-            file_path = f'../output/FHM/FHM_solver_output.json'
+            file_path = f'../output/FHM/old/FHM_solver_output.json'
         else:
             print("wrong mode")
             return
@@ -338,6 +338,9 @@ def evaluate_FHM(mode: str, model="qwen", file_path=None, dataset_base_path=None
         # print(meme_id)
         # 从原始数据集中获取真实标签
         # print(original_data)
+        meme_id = str(meme_id)
+        print(meme_id)
+        if len(meme_id) == 4: meme_id = meme_id.zfill(5)
         if meme_id in original_data:
             # print(original_data)
             ground_truth_label = original_data[meme_id]['label']
@@ -347,6 +350,7 @@ def evaluate_FHM(mode: str, model="qwen", file_path=None, dataset_base_path=None
             y_pred.append(predicted_label)
         else:
             print(f"警告: 未找到meme {meme_id} 在原始数据集中的记录")
+            print(len(meme_id))
             continue
 
     # 转换为numpy数组
@@ -912,7 +916,7 @@ def compare_FHM_errors_and_save_false_images(symbol_file_path=None, judgment_fil
 
     # 如果没有提供路径，使用默认路径
     if symbol_file_path is None:
-        symbol_file_path = '../output/FHM/FHM_solver_output.json'
+        symbol_file_path = '../output/FHM/old/FHM_solver_output.json'
     if judgment_file_path is None:
         judgment_file_path = r'D:\PythonProject\SymbolEvolver_final\output\judgments\FHM_qwen_judgments.json'
     if img_base_path is None:
@@ -1133,7 +1137,7 @@ def save_all_symbol_evolver_errors(dataset_name, solver_file_path=None, img_base
     if dataset_name == 'FHM':
         original_data = load_original_dataset('FHM', 'test_with_label', dataset_base_path)
         if solver_file_path is None:
-            solver_file_path = '../output/FHM/FHM_solver_output.json'
+            solver_file_path = '../output/FHM/old/FHM_solver_output.json'
         if img_base_path is None:
             img_base_path = '../dataset/FHM/'
     elif dataset_name == 'HarM':
@@ -1322,7 +1326,7 @@ if __name__ == "__main__":
     
     MULTIOFF_PATHS = {
         "judgments": f"{BASE_OUTPUT_PATH}/{mode}/MultiOff_{model}_{mode}.json",
-        "SymbolEvolver": f"{BASE_OUTPUT_PATH}/MultiOff/MultiOff_solver_output.json"
+        "SymbolEvolver": f"{BASE_OUTPUT_PATH}/MultiOff/MultiOff_solver_output_intern.json"
     }
     
     # 比较函数使用的路径

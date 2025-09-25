@@ -89,7 +89,7 @@ class RetrievalStage:
     """检索阶段：基于 Milvus 向量数据库进行相似性检索"""
 
     def __init__(self):
-        self.top_k = 5  # 检索的相似项目数量
+        self.top_k = 6  # 检索的相似项目数量
         self.weight_elements = 2.0  # 元素权重
         self.weight_description = 1.5  # 描述权重
         self.client = None

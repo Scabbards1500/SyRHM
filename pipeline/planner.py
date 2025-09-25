@@ -110,7 +110,7 @@ class PlannerStage:
                     "Step N+1: Final Classification Preparation (Do NOT provide the final label/answer) - ..."
                 ]
             }}
-            You can not give the answer,you can only generate a plan to show what to do.
+            You can not give the answer,you can only generate a plan to show what to 
             """
             # prompt = prompt + planner_prompt
             result = self.model_caller.call_model(
