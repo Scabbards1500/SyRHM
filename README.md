@@ -1,200 +1,249 @@
-# SymbolEvolver 🧠🔄
+# MemOracle 🧠🔄
 
-**SymbolEvolver** 是一个基于符号推理的多模态 meme 分析框架，通过自动化的流水线处理来检测和分析图像中的有害内容、仇恨言论和偏见内容。
+**MemOracle** is a multimodal meme analysis framework based on symbolic reasoning that automatically detects and analyzes harmful content, hate speech, and biased content in images through an automated pipeline processing system.
 
-## ✨ 主要特性
+## ✨ Key Features
 
-- 🔍 **多阶段处理流水线**：Parser → Retrieval → Translator → Planner → Solver
-- 🎯 **多数据集支持**：FHM（仇恨言论）、HarM（有害内容）、MAMI（厌女症）
-- 🤖 **多模态AI集成**：支持 OpenAI 和通义千问的视觉语言模型
-- ⚡ **符号推理**：将自然语言转换为符号逻辑表达式进行推理
-- 📊 **检索增强生成**：基于 CLIP 嵌入的相似 meme 检索
-- 🛠️ **模块化设计**：每个处理阶段都可独立运行和配置
+- 🔍 **Multi-stage Processing Pipeline**: Parser → Retrieval → Translator → Planner → Solver
+- 🎯 **Multi-dataset Support**: FHM (Hate Speech), HarM (Harmful Content), MAMI (Misogyny), MultiOff (Offensive Content)
+- 🤖 **Multimodal AI Integration**: Supports OpenAI, Qwen, and Claude vision-language models
+- ⚡ **Symbolic Reasoning**: Converts natural language to symbolic logic expressions for reasoning
+- 📊 **Retrieval-Augmented Generation**: CLIP embedding-based similar meme retrieval
+- 🛠️ **Modular Design**: Each processing stage can run independently and be configured separately
+- 🔧 **Flexible Model Support**: Both API-based and local model deployment options
 
-## 🚀 快速开始
+## 🚀 Quick Start
 
-### 环境要求
+### Prerequisites
 
 - Python 3.8+
-- OpenAI API Key 或 通义千问 API Key
-- 足够的存储空间用于图像数据集
+- OpenAI API Key, Qwen API Key, or Claude API Key
+- Sufficient storage space for image datasets
+- Optional: Local GPU for running local models
 
-### 安装依赖
+### Installation
 
 ```bash
-# 克隆仓库
+# Clone the repository
 git clone <repository-url>
-cd SymbolEvolver
+cd MemOracle
 
-# 安装依赖包
+# Install dependencies
 pip install -r requirements.txt
 ```
 
-### 环境配置
+### Environment Configuration
 
-1. 创建 `.env` 文件并配置 API 密钥：
+1. Create a `.env` file and configure API keys:
 
 ```env
-# OpenAI 配置
-OPENAI_API_KEY=your_openai_api_key
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_MODEL=gpt-4-vision-preview
+# OpenAI Configuration
+OPENAI_VL_API_KEY=your_openai_vl_api_key
+OPENAI_VL_MODEL=gpt-4-vision-preview
+OPENAI_LLM_API_KEY=your_openai_llm_api_key
+OPENAI_LLM_MODEL=gpt-4
 
-# 通义千问配置
-QWEN_API_KEY=your_qwen_api_key
-QWEN_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
-QWEN_MODEL=qwen-vl-plus
+# Qwen Configuration
+QWEN_VL_API_KEY=your_qwen_vl_api_key
+QWEN_VL_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+QWEN_VL_MODEL=qwen-vl-plus
+QWEN_LLM_API_KEY=your_qwen_llm_api_key
+QWEN_LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+QWEN_LLM_MODEL=qwen-plus
+
+# Claude Configuration
+CLAUDE_VL_API_KEY=your_claude_vl_api_key
+CLAUDE_VL_MODEL=claude-3-opus-20240229
+CLAUDE_LLM_API_KEY=your_claude_llm_api_key
+CLAUDE_LLM_MODEL=claude-3-sonnet-20240229
+
+# Local Models (Optional)
+LOCAL_VLM_PATH=/path/to/your/local/vlm/model
+LOCAL_LLM_PATH=/path/to/your/local/llm/model
+LOCAL_MODEL_TYPE=transformers
+LOCAL_CLIP_PATH=/path/to/your/clip/model
 ```
 
-2. 准备数据集：
-   - 将数据集放置在 `dataset/` 目录下
-   - 支持的数据集格式：FHM、HarM、MAMI
-   - 确保图像文件可访问
+2. Prepare datasets:
+   - Place datasets in the `dataset/` directory
+   - Supported dataset formats: FHM, HarM, MAMI, MultiOff
+   - Ensure image files are accessible
 
-## 📝 使用方法
+## 📝 Usage
 
-### 基本用法
+### Basic Usage
 
 ```bash
-# 运行完整流水线（默认 FHM 数据集）
+# Run complete pipeline (default HarM dataset)
+python main.py --dataset HarM
+
+# Run specific dataset
 python main.py --dataset FHM
 
-# 运行指定数据集
-python main.py --dataset MAMI
-
-# 运行特定阶段
+# Run specific stages
 python main.py --dataset HarM --stages parser translator
 
-# 只运行翻译阶段
+# Run only translation stage
 python main.py --dataset FHM --stages translator
+
+# Use API models
+python main.py --dataset HarM --use_api_model --api_model qwen
+
+# Use local models
+python main.py --dataset HarM --use_local_model
 ```
 
-### 阶段说明
+### Stage Descriptions
 
-1. **Parser** - 解析图像，提取视觉元素和文本描述
-2. **Retrieval** - 检索相似的 meme 样本
-3. **Translator** - 将自然语言描述转换为符号逻辑表达式
-4. **Planner** - 生成逐步推理计划
-5. **Solver** - 基于推理计划生成最终分类结果
+1. **Parser** - Parse images and extract visual elements and text descriptions
+2. **Retrieval** - Retrieve similar meme samples using CLIP embeddings
+3. **Translator** - Convert natural language descriptions to symbolic logic expressions
+4. **Planner** - Generate step-by-step reasoning plans
+5. **Solver** - Generate final classification results based on reasoning plans
 
-### 命令行参数
+### Command Line Arguments
 
 ```bash
 python main.py --help
 ```
 
-- `--dataset`: 选择数据集 (FHM, HarM, MAMI)
-- `--stages`: 指定要运行的阶段 (默认: translator)
+- `--dataset`: Choose dataset (FHM, HarM, HarM-P, MultiOff)
+- `--mode`: Choose mode (train, test)
+- `--stages`: Specify stages to run (default: solver)
+- `--use_api_model`: Use API-based models
+- `--api_model`: Choose API model (openai, qwen, claude)
+- `--use_local_model`: Use local models
 
-## 📁 项目结构
+## 📁 Project Structure
 
 ```
-SymbolEvolver/
-├── config.py                 # 项目配置文件
-├── main.py                   # 主控脚本
-├── find_imgs.py              # 图像文件管理工具
-├── .env                      # 环境变量配置
-├── dataset/                  # 数据集目录
-│   ├── FHM/                 # FHM 数据集
-│   ├── HarM/                # HarM 数据集
-│   └── MAMI/                # MAMI 数据集
-├── pipeline/                 # 核心处理流水线
-│   ├── parser.py            # 图像解析模块
-│   ├── retrieval.py         # 检索模块
-│   ├── translator.py        # 符号翻译模块
-│   ├── planner.py           # 推理规划模块
-│   └── solver.py            # 求解模块
-├── prompts/                  # 提示词模板
-│   ├── planner/             # 规划阶段提示词
-│   ├── solver/              # 求解阶段提示词
-│   └── translator_prompt.py # 翻译阶段提示词
-├── embedding/                # 嵌入向量处理
-│   ├── clip_embedding.py    # CLIP 嵌入实现
+MemOracle/
+├── config.py                 # Project configuration
+├── main.py                   # Main pipeline controller
+├── main_api.py              # API-based pipeline controller
+├── .env                     # Environment variables
+├── dataset/                 # Dataset directory
+│   ├── FHM/                # FHM dataset
+│   ├── HarM/               # HarM dataset
+│   ├── MAMI/               # MAMI dataset
+│   └── MultiOff/           # MultiOff dataset
+├── pipeline/                # Core processing pipeline
+│   ├── parser.py           # Image parsing module
+│   ├── retrieval.py        # Retrieval module
+│   ├── extractor.py        # Content extraction module
+│   ├── translator.py       # Symbolic translation module
+│   ├── planner.py          # Reasoning planning module
+│   └── solver.py           # Solution generation module
+├── prompts/                 # Prompt templates
+│   ├── parser/             # Parser stage prompts
+│   ├── planner/            # Planning stage prompts
+│   ├── solver/             # Solver stage prompts
+│   └── translator/         # Translation stage prompts
+├── embedding/               # Embedding processing
+│   ├── clip_embedding.py   # CLIP embedding implementation
 │   └── clip_embedding_test.py
-├── rag/                      # 检索增强生成
-│   ├── milvus_retrieval.py  # Milvus 向量检索
-│   ├── milvus_service_start.py
-│   └── milvus_test.py
-├── utils/                    # 工具函数
-│   └── csv_to_json.py       # 数据格式转换
-└── output/                   # 输出结果目录
-    ├── FHM/                 # FHM 处理结果
-    ├── HarM/                # HarM 处理结果
-    └── MAMI/                # MAMI 处理结果
+├── rag/                     # Retrieval-augmented generation
+│   └── milvus_retrieval.py # Milvus vector retrieval
+├── utils/                   # Utility functions
+│   ├── modle_caller.py     # Model calling utilities
+│   ├── clean_data.py       # Data cleaning utilities
+│   └── csv_to_json.py      # Data format conversion
+├── test/                    # Test files
+│   ├── api_test.py         # API testing
+│   └── milvus_test.py      # Milvus testing
+└── output/                  # Output results directory
+    ├── FHM/                # FHM processing results
+    ├── HarM/               # HarM processing results
+    └── MAMI/               # MAMI processing results
 ```
 
-## ⚙️ 配置说明
+## ⚙️ Configuration
 
-### 数据集配置
+### Dataset Configuration
 
-项目支持三种类型的内容检测：
+The project supports four types of content detection:
 
-- **FHM**: 仇恨言论检测 - 识别基于种族、宗教、性别等特征的攻击性内容
-- **MAMI**: 厌女症检测 - 识别对女性的歧视、物化或暴力内容  
-- **HarM**: 有害内容检测 - 识别可能对个人或社会造成伤害的多模态内容
+- **FHM**: Hate speech detection - Identifies attacks based on characteristics like race, religion, gender, etc.
+- **MAMI**: Misogyny detection - Identifies discrimination, objectification, or violence against women
+- **HarM**: Harmful content detection - Identifies multimodal content that may cause harm to individuals or society
+- **MultiOff**: Offensive content detection - Identifies content likely to offend based on various personal characteristics
 
-### API 配置
+### API Configuration
 
-项目支持两种大语言模型 API：
+The project supports three types of large language model APIs:
 
-1. **OpenAI API**: 使用 GPT-4 Vision 进行图像理解
-2. **通义千问 API**: 使用 Qwen-VL 系列模型进行多模态处理
+1. **OpenAI API**: Uses GPT-4 Vision for image understanding
+2. **Qwen API**: Uses Qwen-VL series models for multimodal processing
+3. **Claude API**: Uses Claude-3 series models for advanced reasoning
 
-### 输出格式
+### Output Format
 
-每个阶段的输出文件格式：
-- `*_parsered.json`: 图像解析结果
-- `*_retrieved_results.json`: 检索结果
-- `*_translator_output.json`: 符号翻译结果
-- `*_planner_output.json`: 推理计划
-- `*_solver_output.json`: 最终求解结果
+Output file formats for each stage:
+- `*_parsered.json`: Image parsing results
+- `*_retrieved_results.json`: Retrieval results
+- `*_extracted_output.json`: Content extraction results
+- `*_translator_output.json`: Symbolic translation results
+- `*_planner_output.json`: Reasoning plans
+- `*_solver_output.json`: Final solution results
 
-## 🔧 开发指南
+## 🔧 Development Guide
 
-### 添加新数据集
+### Adding New Datasets
 
-1. 在 `dataset/` 目录下创建新的数据集文件夹
-2. 在 `config.py` 中的 `DatasetConfig` 类中添加新数据集的配置
-3. 在相应的 `prompts/` 子目录中添加数据集特定的提示词
+1. Create a new dataset folder in the `dataset/` directory
+2. Add new dataset configuration in the `DatasetConfig` class in `config.py`
+3. Add dataset-specific prompts in the corresponding `prompts/` subdirectories
 
-### 自定义处理阶段
+### Custom Processing Stages
 
-每个处理阶段都是独立的类，继承统一的接口：
+Each processing stage is an independent class with a unified interface:
 
 ```python
 class CustomStage:
     def run(self, dataset_config):
-        # 实现自定义处理逻辑
+        # Implement custom processing logic
         pass
 ```
 
-### 扩展检索功能
+### Extending Retrieval Functionality
 
-项目使用 Milvus 作为向量数据库，支持：
-- CLIP 图像嵌入
-- 语义相似度搜索
-- 批量向量操作
+The project uses Milvus as a vector database, supporting:
+- CLIP image embeddings
+- Semantic similarity search
+- Batch vector operations
 
-## 📊 性能优化
+## 📊 Performance Optimization
 
-- 使用批处理减少 API 调用次数
-- 支持断点续传，避免重复处理
-- 可配置处理数量限制（`limit_count`）
-- 模块化设计支持并行处理
+- Batch processing to reduce API call frequency
+- Support for checkpoint resumption to avoid duplicate processing
+- Configurable processing count limits (`limit_count`)
+- Modular design supports parallel processing
+- Local model support for offline processing
 
+## 🧪 Testing
 
+```bash
+# Test API functionality
+python test/api_test.py
 
-## 📄 许可证
+# Test Milvus retrieval
+python test/milvus_test.py
 
-本项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情。
+# Test CUDA availability
+python test/cudatest.py
+```
 
-## 🙏 致谢
+## 📄 License
 
-- OpenAI 和 Alibaba Cloud 提供的多模态 AI 服务
-- CLIP 模型用于图像嵌入
-- Milvus 向量数据库
-- 相关数据集的贡献者们
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- OpenAI, Alibaba Cloud, and Anthropic for providing multimodal AI services
+- CLIP model for image embeddings
+- Milvus vector database
+- Contributors of the related datasets
 
 ---
 
-**注意**: 本项目仅用于学术研究目的，请确保遵循相关 API 服务的使用条款和数据集的许可协议。 
+**Note**: This project is intended for academic research purposes only. Please ensure compliance with relevant API service terms of use and dataset license agreements.

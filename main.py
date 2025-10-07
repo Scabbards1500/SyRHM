@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SymbolEvolver Main Pipeline Controller
+MemOracle Main Pipeline Controller
 
-这是 SymbolEvolver 项目的主控脚本，按照以下顺序执行各个处理阶段：
-1. Parser: 解析图片，提取元素和描述
-2. Insertion: 将解析后的训练数据插入向量数据库
-3. Retrieval: 对测试数据进行召回
-4. Extractor: 提取 Premise 和 Statement
-5. Translator: 翻译为符号逻辑表达式
-6. Planner: 生成推理计划
-7. Solver: 生成最终解决方案和标签
+This is the main control script for the MemOracle project, executing processing stages in the following order:
+1. Parser: Parse images and extract elements and descriptions
+2. Insertion: Insert parsed training data into vector database
+3. Retrieval: Retrieve similar samples for test data
+4. Extractor: Extract Premise and Statement
+5. Translator: Translate to symbolic logic expressions
+6. Planner: Generate reasoning plans
+7. Solver: Generate final solutions and labels
 """
 import json
 
@@ -26,12 +26,11 @@ from pipeline import (ParserStage,
                       PlannerStage,
                       SolverStage
                       )
-from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller#, LocalLLMModelCaller_VLLM
-import multiprocessing as mp
+from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller, LocalLLMModelCaller_VLLM
 
 
-class SymbolEvolverPipeline:
-    """SymbolEvolver 主控制器"""
+class MemOraclePipeline:
+    """MemOracle Main Controller"""
     def __init__(self, dataset_name: str, mode: str, use_api_model: bool = True, api_model: str = "openai",
                  use_local_model: bool = False, use_vllm = True):
         self.mode = mode
@@ -40,8 +39,8 @@ class SymbolEvolverPipeline:
         self.use_api_model = use_api_model
         self.api_model = api_model
 
-        # ✅ 只在 use_local_model=True 且 use_vllm=False 时加载两个模型
-        # ✅ 我们的硬件只支持加载一个模型（比如只加载 local_vlm_model）
+        # ✅ Only load two models when use_local_model=True and use_vllm=False
+        # ✅ Our hardware only supports loading one model (e.g., only local_vlm_model)
         self.local_vlm_model = None
         self.local_llm_model = None
 
@@ -61,12 +60,7 @@ class SymbolEvolverPipeline:
                                   local_vlm_model=self.local_vlm_model)
         self.insertion = InsertionStage()
         self.retrieval = RetrievalStage()
-        self.extractor = ExtractorStage(use_api_model=use_api_model,
-                                        api_model=api_model,
-                                        use_vlm=False, use_llm=False,
-                                        use_local_model=use_local_model,
-                                        local_vlm_model=self.local_vlm_model,
-                                        local_llm_model=self.local_llm_model)
+        self.extractor = ExtractorStage()
         self.translator = TranslatorStage(use_api_model=use_api_model,
                                           api_model=api_model,
                                           use_local_model=use_local_model,
@@ -83,26 +77,26 @@ class SymbolEvolverPipeline:
                                   local_llm_model=self.local_llm_model)
 
     def run_pipeline(self, stages=None):
-        """运行完整的处理流水线
+        """Run the complete processing pipeline
 
         Args:
-            stages: 要运行的阶段列表，如果为 None 则运行所有阶段
-            target_ids: 要处理的特定ID列表，如果为 None 则处理所有数据
+            stages: List of stages to run, if None then run all stages
+            target_ids: List of specific IDs to process, if None then process all data
         """
         if stages is None:
             stages = ['parser', 'insertion', 'retrieval', 'extractor', 'translator', 'planner', 'solver']
 
         print("=" * 60)
-        print(f"SymbolEvolver Pipeline Started")
+        print(f"MemOracle Pipeline Started")
         print(f"Dataset: {self.dataset_config.dataset_name}")
         print(f"Stages to run: {', '.join(stages)}")
         print("=" * 60)
 
-        # 1. Parser 阶段
+        # 1. Parser Stage
         if 'parser' in stages:
             self.parser.run(self.dataset_config)
 
-        # 2. Insertion 阶段
+        # 2. Insertion Stage
         if 'insertion' in stages:
 
             if not os.path.exists(self.dataset_config.parsed_output):
@@ -111,7 +105,7 @@ class SymbolEvolverPipeline:
             else:
                 self.insertion.run(self.dataset_config)
 
-        # 3. Retrieval 阶段
+        # 3. Retrieval Stage
         if 'retrieval' in stages:
             if not os.path.exists(self.dataset_config.parsed_output):
                 print(f"Warning: Parsed results file not found: {self.dataset_config.parsed_output}")
@@ -119,7 +113,7 @@ class SymbolEvolverPipeline:
             else:
                 self.retrieval.run(self.dataset_config)
 
-        # 4. Extractor 阶段
+        # 4. Extractor Stage
         if 'extractor' in stages:
             if not os.path.exists(self.dataset_config.retrieved_output):
                 print(f"Warning: Retrieved results file not found: {self.dataset_config.retrieved_output}")
@@ -127,7 +121,7 @@ class SymbolEvolverPipeline:
             else:
                 self.extractor.run(self.dataset_config)
 
-        # 5. Translator 阶段
+        # 5. Translator Stage
         if 'translator' in stages:
             if not os.path.exists(self.dataset_config.extracted_output):
                 print(f"Warning: Extracted results file not found: {self.dataset_config.extracted_output}")
@@ -135,7 +129,7 @@ class SymbolEvolverPipeline:
             else:
                 self.translator.run(self.dataset_config)
 
-        # 6. Planner 阶段
+        # 6. Planner Stage
         if 'planner' in stages:
             if not os.path.exists(self.dataset_config.translated_output):
                 print(f"Warning: Translated results file not found: {self.dataset_config.translated_output}")
@@ -143,7 +137,7 @@ class SymbolEvolverPipeline:
             else:
                 self.planner.run(self.dataset_config)
 
-        # 7. Solver 阶段
+        # 7. Solver Stage
         if 'solver' in stages:
             if not os.path.exists(self.dataset_config.planned_output):
                 print(f"Warning: Planned results file not found: {self.dataset_config.planned_output}")
@@ -152,36 +146,36 @@ class SymbolEvolverPipeline:
                 self.solver.run(self.dataset_config)
 
         print("=" * 60)
-        print("SymbolEvolver Pipeline Completed Successfully!")
+        print("MemOracle Pipeline Completed Successfully!")
         print("=" * 60)
 
 
 def main():
-    """主函数，处理命令行参数并启动流水线"""
+    """Main function, process command line arguments and start pipeline"""
 
-    # 创建了一个命令行参数解析器（parser）
+    # Create a command line argument parser
     arg_parser = argparse.ArgumentParser(
-        description="SymbolEvolver Pipeline - Automated meme analysis through symbolic reasoning",
+        description="MemOracle Pipeline - Automated meme analysis through symbolic reasoning",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
             Examples:
-            python main.py --dataset FHM                           # 运行完整流水线
-            python main.py --dataset FHM --stages parser           # 只运行解析阶段
-            python main.py --dataset FHM --stages insertion retrieval  # 运行指定阶段
+            python main.py --dataset FHM                           # Run complete pipeline
+            python main.py --dataset FHM --stages parser           # Run only parser stage
+            python main.py --dataset FHM --stages insertion retrieval  # Run specified stages
             """
     )
 
     arg_parser.add_argument(
         '--dataset',
         choices=['FHM', 'HarM', 'HarM-P','MultiOff'],
-        help='要处理的数据集名称',
+        help='Dataset name to process',
         default='FHM'
     )
 
     arg_parser.add_argument(
         '--mode',
         choices=['train', 'test'],
-        help='是train 的输入形式还是test的测试形式',
+        help='Input format: train or test',
         default='train'
     )
 
@@ -189,33 +183,33 @@ def main():
         '--use_openai_vl',
         action='store_true',
         default=False,
-        help='为VL任务使用OpenAI模型'
+        help='Use OpenAI model for VL tasks'
     )
 
     arg_parser.add_argument(
         '--use_openai_llm',
         action='store_true',
         default=False,
-        help='为LLM任务使用OpenAI模型'
+        help='Use OpenAI model for LLM tasks'
     )
 
     arg_parser.add_argument(
         '--use_local_model',
         action='store_true',
         default=True,
-        help='使用本地模型进行推理'
+        help='Use local models for inference'
     )
 
     arg_parser.add_argument(
         '--stages',
         nargs='+',
         choices=['parser', 'insertion', 'retrieval', 'extractor', 'translator', 'planner', 'solver'],
-        help='要运行的处理阶段 (默认运行除 retrieval 外的所有阶段)',
+        help='Processing stages to run (default: run all stages)',
+        # whole process
+        default=['parser', 'insertion', 'retrieval', 'extractor', 'translator', 'planner', 'solver'],
+        # step by step process
         # default=['parser'],
         # default=['insertion', 'retrieval','extractor']
-        default=['insertion','retrieval'],
-        # default=['extractor'],
-        # default=['extractor','translator'],
         # default=['translator'],
         # default=['solver']
         # default=['planner']
@@ -223,9 +217,9 @@ def main():
 
     args = arg_parser.parse_args()
 
-    # 创建并运行pipeline
-    pipeline = SymbolEvolverPipeline(args.dataset, args.mode, args.use_openai_vl, args.use_openai_llm,
-                                     args.use_local_model)
+    # Create and run pipeline
+    pipeline = MemOraclePipeline(args.dataset, args.mode, args.use_openai_vl, args.use_openai_llm,
+                                 args.use_local_model)
     pipeline.run_pipeline(args.stages)
 
 
