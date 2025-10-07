@@ -3,14 +3,14 @@ import json
 from PIL import Image, ImageDraw, ImageFont
 
 def get_image_ids(image_dir):
-    """获取指定目录下的所有图片ID（不含扩展名）"""
+    """Get all image IDs (without extension) in the specified directory"""
     if not os.path.isdir(image_dir):
         print(f"Error: Image directory not found at {image_dir}")
         return []
     return [os.path.splitext(f)[0] for f in os.listdir(image_dir) if f.endswith(('.png', '.jpg', '.jpeg'))]
 
 def find_item_by_id(filepath, item_id):
-    """加载一个JSON文件并根据ID查找条目。"""
+    """Load a JSON file and find an entry by ID."""
     try:
         with open(filepath, 'r', encoding='utf-8') as f:
             data = json.load(f)
@@ -25,7 +25,7 @@ def find_item_by_id(filepath, item_id):
 
 def load_processing_steps(output_dir, image_id):
     """
-    根据图片ID加载所有处理步骤的真实数据，并按阶段组织。
+    Load real data for all processing steps based on image ID and organize by stage.
     """
     steps = {
         "PARSER": {},
@@ -66,14 +66,14 @@ def load_processing_steps(output_dir, image_id):
     return {stage: data for stage, data in steps.items() if data}
 
 def create_visualization(image_path, steps_by_stage, output_path):
-    """创建并保存可视化图片，为每个阶段添加大标题，并保留JSON格式"""
+    """Create and save visualization image, add main titles for each stage, and preserve JSON format"""
     try:
         original_image = Image.open(image_path).convert("RGBA")
     except FileNotFoundError:
         print(f"Error: Image not found at {image_path}")
         return
 
-    # --- 定义样式 ---
+    # --- Define styles ---
     heading_font_size = 24
     font_size = 20
     try:
@@ -100,7 +100,7 @@ def create_visualization(image_path, steps_by_stage, output_path):
     heading_line_height = heading_font_size + 12
     max_text_width = original_image.width - 2 * padding
     
-    # --- 文本格式化与换行辅助函数 ---
+    # --- Text formatting and line wrapping helper function ---
     def format_and_wrap_value(value, font, max_width):
         if isinstance(value, list):
             text_block = '\n'.join(str(item) for item in value)
@@ -125,7 +125,7 @@ def create_visualization(image_path, steps_by_stage, output_path):
                 final_lines.append(current_line.strip())
         return final_lines
 
-    # --- 1. 计算总高度 ---
+    # --- 1. Calculate total height ---
     all_wrapped_lines = {}
     total_text_height = 0
     for stage, steps in steps_by_stage.items():
@@ -141,14 +141,14 @@ def create_visualization(image_path, steps_by_stage, output_path):
         
         total_text_height += line_height
 
-    # --- 2. 创建画布 ---
+    # --- 2. Create canvas ---
     canvas_height = original_image.height + total_text_height + padding * 2
     canvas = Image.new("RGBA", (original_image.width, int(canvas_height)), bg_color)
     canvas.paste(original_image, (0, 0))
     draw = ImageDraw.Draw(canvas)
     y_text = original_image.height + padding
 
-    # --- 3. 绘制文本 ---
+    # --- 3. Draw text ---
     for stage, steps in steps_by_stage.items():
         draw.text((padding, y_text), stage, font=heading_font, fill=text_color)
         y_text += heading_line_height
@@ -168,12 +168,12 @@ def create_visualization(image_path, steps_by_stage, output_path):
         
         y_text += line_height
 
-    # --- 4. 保存 ---
+    # --- 4. Save ---
     canvas.convert("RGB").save(output_path, "PNG")
     print(f"Saved visualization to {output_path}")
 
 def main():
-    # 定义目录
+    # Define directories
     mami_dir = "../dataset/MAMI"
     image_dir = os.path.join(mami_dir, "falseimg")
     output_data_dir = "../output/MAMI"

@@ -12,7 +12,7 @@ from utils.clean_data import *
 
 
 def get_default_label(dataset_name):
-    """根据数据集类型获取默认label"""
+    """Get default label based on dataset type"""
     if dataset_name == "FHM":
         return 0
     elif dataset_name == "HarM" or dataset_name == "HarM-P":
@@ -62,7 +62,7 @@ class SolverStage:
                     },
                     "label": {
                         "type": "integer",
-                        "enum": [0, 1]  # 必须是 0 或 1
+                        "enum": [0, 1]  # Must be 0 or 1
                     }
                 },
                 "required": ["solution", "label"],
@@ -109,7 +109,7 @@ class SolverStage:
                         "type": "array",
                         "items": {
                             "type": "integer",
-                            "enum": [0, 1]  # 每个维度只能是 0 或 1
+                            "enum": [0, 1]  # Each dimension can only be 0 or 1
                         },
                         "minItems": 5,
                         "maxItems": 5
@@ -129,7 +129,7 @@ class SolverStage:
                     },
                     "label": {
                         "type": "integer",
-                        "enum": [0, 1]  # 必须是 0 或 1
+                        "enum": [0, 1]  # Must be 0 or 1
                     }
                 },
                 "required": ["solution", "label"],
@@ -141,9 +141,9 @@ class SolverStage:
 
 
     def _format_structured_input(self, premise_data, statement_data):
-        """格式化输入数据，清晰区分premise和statement"""
+        """Format input data, clearly distinguish premise and statement"""
 
-        # 格式化premise部分
+        # Format premise section
         premise_section = "=== DOMAIN DEFINITIONS ===\n"
         if "dataset_content" in premise_data:
             for i, content in enumerate(premise_data["dataset_content"], 1):
@@ -158,7 +158,7 @@ class SolverStage:
                     if isinstance(content, str):
                         premise_section += f"  {j}. {content}\n"
 
-        # 格式化statement部分
+        # Format statement section
         statement_section = ""
         if "query_meme" in statement_data:
             query_meme = statement_data["query_meme"]
@@ -186,7 +186,7 @@ class SolverStage:
         }
 
     def _build_solver_input_text(self, input_data: dict, dataset: str) -> str:
-        # 基于新的 Planner/Translator 输出构建输入文本
+        # Build input text based on new Planner/Translator output
         requirement_prompt = ""
         format_prompt = ""
 
@@ -273,13 +273,13 @@ class SolverStage:
                                      temperature: float = 0.2, max_tokens: int = 4096) -> dict:
         input_data = meme_input
         if self.use_api_model and self.api_model == "openai":
-            # OpenAI需要base64格式
+            # OpenAI needs base64 format
             user_content = [
                 {"type": "text",
                  "text": self._build_solver_input_text(input_data, dataset_config.dataset_name)},
             ]
         else:
-            # 本地模型直接传路径
+            # Local model passes path directly
             user_content = [
                 {"type": "text",
                  "text": self._build_solver_input_text(input_data, dataset_config.dataset_name)},
@@ -296,12 +296,12 @@ class SolverStage:
                             self.use_api_model and self.api_model == "openai") else None,
             )
 
-            # 根据模型类型处理结果
+            # Process results based on model type
             if self.use_api_model:
-                # API模型返回的已经是解析好的字典
+                # API model returns already parsed dictionary
                 return result
             else:
-                # 本地模型返回的是字符串，需要解析
+                # Local model returns string, needs parsing
                 parsed = json.loads(result)
                 return parsed
         except Exception as e:
@@ -316,13 +316,13 @@ class SolverStage:
     def call_meme_harmful_solver_vlm(self, meme_input, base64_img: str, dataset_config: str,
                                      temperature: float = 0.7, max_tokens: int = 4096) -> dict:
         """
-        VLM版本的meme有害性判断，允许模型直接参考图片做出最终判断
-        保持与LLM版本相同的输入输出格式
+        VLM version of meme harmfulness judgment, allowing the model to directly reference images for final judgment
+        Maintains the same input/output format as the LLM version
         """
         input_data = meme_input
 
         if self.use_api_model and self.api_model == "openai":
-            # OpenAI需要base64格式
+            # OpenAI needs base64 format
             image_url = f"data:image/png;base64,{base64_img}"
             user_content = [
                 {"type": "text",
@@ -351,13 +351,13 @@ class SolverStage:
 
             print(f"result:{result}")
 
-            # 根据模型类型处理结果
+            # Process results based on model type
             if self.use_api_model:
-                # API模型返回的已经是解析好的字典，但仍需要fix_model_output处理
+                # API model returns already parsed dictionary, but still needs fix_model_output processing
                 result = fix_model_output(result)
                 return result
             else:
-                # 本地模型返回的是字符串，需要解析
+                # Local model returns string, needs parsing
                 result = fix_model_output(result)
                 parsed = json.loads(json.dumps(result, ensure_ascii=False))
                 return parsed
@@ -373,7 +373,7 @@ class SolverStage:
     def call_meme_harmful_solver_with_retry(self, schema, meme_input, base64_img, dataset_config,
                                             temperature: float = 0.2, max_tokens: int = 4096,
                                             max_retries: int = 3) -> dict:
-        """带重试机制的meme有害性判断"""
+        """Meme harmfulness judgment with retry mechanism"""
         for attempt in range(max_retries):
             try:
                 if self.use_vlm:
@@ -387,19 +387,19 @@ class SolverStage:
             except Exception as e:
                 print(f"Attempt {attempt + 1} failed: {e}")
                 if attempt == max_retries - 1:
-                    # 最后一次尝试失败，返回默认结果
+                    # Last attempt failed, return default result
                     return {
                         "reasoning": f"All {max_retries} attempts failed: {str(e)}",
                         "label": get_default_label(dataset_config.dataset_name),
                         "confidence": 0.0,
-                        "solution": [f"API调用失败，已重试{max_retries}次"]
+                        "solution": [f"API call failed, retried {max_retries} times"]
                     }
                 print(f"Retrying in 2 seconds...")
                 import time
-                time.sleep(2)  # 等待2秒后重试
+                time.sleep(2)  # Wait 2 seconds before retry
 
     def run(self, dataset_config):
-        """执行解决阶段，逐条处理并支持断点续跑"""
+        """Execute solving stage, process item by item and support resuming from breakpoint"""
         print("--- Running Solver Stage ---")
         print(f"Dataset: {dataset_config.dataset_name}")
         if self.use_local_model and self.use_vlm:
@@ -412,13 +412,13 @@ class SolverStage:
         print(f"Output: {dataset_config.solved_output}")
         print(f"Mode: {'VLM' if self.use_vlm else 'LLM'}")
 
-        # 确保输出目录存在
+        # Ensure output directory exists
         os.makedirs(os.path.dirname(dataset_config.solved_output), exist_ok=True)
 
-        # 获取对应的 solver prompt
+        # Get corresponding solver prompt
         schema = self.get_schema(dataset_config.dataset_name)
 
-        # 读取已完成的id和已完成的output（支持断点续跑）
+        # Read completed ids and completed output (support resuming from breakpoint)
         finished_ids = set()
         output = []
         if os.path.exists(dataset_config.solved_output):
@@ -432,13 +432,13 @@ class SolverStage:
             except Exception as e:
                 print(f"Warning: Could not read existing output file: {e}")
 
-        # 读取规划结果数据
+        # Read planning result data
         with open(dataset_config.planned_output, "r", encoding="utf-8") as f:
             data = json.load(f)
 
         for idx, item in enumerate(data):
             if item["id"] in finished_ids:
-                print(f"跳过已完成: {item['id']}")
+                print(f"Skipping completed: {item['id']}")
                 continue
 
             img_filename = os.path.basename(item["img"])
@@ -450,10 +450,10 @@ class SolverStage:
             print(f"\nProcessing {idx + 1}/{len(data)} (id={item['id']}) - {'VLM' if self.use_vlm else 'LLM'} mode")
             base64_img = self.encode_image_to_base64(img_path)
 
-            # 根据模式选择不同的调用方法，使用重试机制
+            # Choose different calling methods based on mode, using retry mechanism
             result = self.call_meme_harmful_solver_with_retry(schema, item, base64_img, dataset_config)
 
-            # 构建最终输出
+            # Build final output
             output_item = {
                 "id": item["id"],
                 "img": item["img"],
@@ -462,7 +462,7 @@ class SolverStage:
             }
             output.append(output_item)
 
-            # 每处理一条就保存一次，防止崩溃丢失进度
+            # Save after each item to prevent progress loss from crashes
             with open(dataset_config.solved_output, "w", encoding="utf-8") as f:
                 json.dump(output, f, indent=2, ensure_ascii=False)
 
@@ -475,16 +475,16 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
-    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
-    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
-    parser.add_argument("--use_vlm", action="store_true", help="是否使用VLM模式（直接参考图片）")
-    parser.add_argument("--use_local_model", action="store_true", help="是否使用本地模型")
+    parser.add_argument("--dataset", type=str, default="FHM", help="Dataset name (FHM/HarM/HarM-P)")
+    parser.add_argument("--use_api_model", action="store_true", help="Whether to use API model")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="Choose API model type")
+    parser.add_argument("--use_vlm", action="store_true", help="Whether to use VLM mode (directly reference images)")
+    parser.add_argument("--use_local_model", action="store_true", help="Whether to use local model")
     args = parser.parse_args()
 
     config = DatasetConfig(args.dataset, mode="test")
 
-    # 初始化本地模型（如果需要）
+    # Initialize local model (if needed)
     local_vlm_model = None
     if args.use_local_model and args.use_vlm:
         local_vlm_model = LocalVLMModelCaller()

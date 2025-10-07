@@ -4,13 +4,11 @@ from typing import Dict, List, Union, Optional
 import requests
 from config import Config
 
-# from vllm import LLM, SamplingParams
-# from vllm.sampling_params import GuidedDecodingParams
 
 import base64
 """=====================================QWEN API===================================="""
 class QwenVLModelCaller:
-    """通用的 Qwen vision and language 模型调用类"""
+    """General Qwen vision and language model calling class"""
 
     def __init__(self):
         self.api_key = Config.QWEN_VL_API_KEY
@@ -22,7 +20,7 @@ class QwenVLModelCaller:
         }
 
     def _get_image_media_type(self, image_path: str) -> str:
-        """根据文件扩展名获取media type"""
+        """Get media type based on file extension"""
         ext = image_path.lower().split('.')[-1]
         if ext in ['jpg', 'jpeg']:
             return "image/jpeg"
@@ -33,10 +31,10 @@ class QwenVLModelCaller:
         elif ext == 'webp':
             return "image/webp"
         else:
-            return "image/jpeg"  # 默认
+            return "image/jpeg"  # Default
 
     def _encode_image(self, image_path: str) -> str:
-        """将图片编码为base64"""
+        """Encode image to base64"""
         with open(image_path, "rb") as image_file:
             return base64.b64encode(image_file.read()).decode('utf-8')
 
@@ -47,7 +45,7 @@ class QwenVLModelCaller:
         if isinstance(user_content, list):
             for item in user_content:
                 if item.get("type") == "image":
-                    # 处理本地图片文件
+                    # Handle local image files
                     image_path = item["image"]
                     if os.path.exists(image_path):
                         base64_image = self._encode_image(image_path)
@@ -59,13 +57,13 @@ class QwenVLModelCaller:
                             }
                         })
                     else:
-                        # 如果文件不存在，可以跳过或记录错误
+                        # If file doesn't exist, skip or log error
                         print(f"Warning: Image file not found at {image_path}, skipping.")
                 elif item.get("type") == "image_url":
-                    # 支持已经是URL格式的图片
+                    # Support images that are already in URL format
                     processed_user_content.append(item)
                 else:
-                    # 处理文本等其他类型
+                    # Handle text and other types
                     processed_user_content.append(item)
         elif isinstance(user_content, str):
             processed_user_content.append({"type": "text", "text": user_content})
@@ -112,7 +110,7 @@ class QwenVLModelCaller:
             response.raise_for_status()
             result = response.json()
 
-            # 检查响应内容是否为空
+            # Check if response content is empty
             if not result.get("choices") or not result["choices"][0].get("message") or not result["choices"][0][
                 "message"].get("content"):
                 raise Exception("API returned empty response content")
@@ -130,7 +128,7 @@ class QwenVLModelCaller:
 
 
 class QwenLLMModelCaller:
-    """通用的 Qwen LLM 模型调用类"""
+    """General Qwen LLM model calling class"""
 
     def __init__(self):
         self.api_key = Config.QWEN_LLM_API_KEY
@@ -170,7 +168,7 @@ class QwenLLMModelCaller:
             response.raise_for_status()
             result = response.json()
 
-            # 检查响应内容是否为空
+            # Check if response content is empty
             if not result.get("choices") or not result["choices"][0].get("message") or not result["choices"][0]["message"].get("content"):
                 raise Exception("API returned empty response content")
 
@@ -190,7 +188,7 @@ import torch
 import json
 from typing import Union, List, Dict, Optional
 from transformers import AutoTokenizer, AutoModel, AutoProcessor, GenerationConfig, AutoModelForCausalLM, AutoConfig, StoppingCriteria, StoppingCriteriaList
-from qwen_vl_utils import process_vision_info  # 你需要确保这个模块存在
+from qwen_vl_utils import process_vision_info  # You need to ensure this module exists
 
 class StopOnEndStr(StoppingCriteria):
     def __init__(self, tokenizer, stop_str="END"):
@@ -200,7 +198,7 @@ class StopOnEndStr(StoppingCriteria):
         self.stop_token_ids = tokenizer(stop_str, add_special_tokens=False).input_ids
 
     def __call__(self, input_ids, scores, **kwargs):
-        # 检查当前生成的token序列的末尾是否出现了停止字符串对应的token序列
+        # Check if the stop string corresponding token sequence appears at the end of the current generated token sequence
         if len(input_ids[0]) < len(self.stop_token_ids):
             return False
         if input_ids[0][-len(self.stop_token_ids):].tolist() == self.stop_token_ids:
@@ -209,7 +207,7 @@ class StopOnEndStr(StoppingCriteria):
 
 """============== normal ============"""
 class LocalVLMModelCaller:
-    """本地视觉语言模型调用类，兼容 Qwen2.5-VL / LLaVA 等"""
+    """Local vision-language model calling class, compatible with Qwen2.5-VL / LLaVA etc."""
 
     def __init__(self):
         self.model_path = Config.LOCAL_VLM_PATH
@@ -220,7 +218,7 @@ class LocalVLMModelCaller:
         self._load_model()
 
     def _load_model(self):
-        """自动加载视觉语言模型及其处理器"""
+        """Automatically load vision-language model and its processor"""
         try:
             print(f"Loading local VLM model from {self.model_path}...")
 
@@ -228,7 +226,7 @@ class LocalVLMModelCaller:
             self.tokenizer = AutoTokenizer.from_pretrained(self.model_path, trust_remote_code=True)
             self.processor = AutoProcessor.from_pretrained(self.model_path, trust_remote_code=True)
 
-            # 判断模型类型（适配 Qwen2.5-VL / LLaVA）
+            # Determine model type (adapt to Qwen2.5-VL / LLaVA)
             if config.model_type.startswith("qwen"):
                 from transformers import Qwen2_5_VLForConditionalGeneration
                 self.model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
@@ -251,17 +249,17 @@ class LocalVLMModelCaller:
 
     def call_model(self, system_prompt: str, user_content: Union[str, List[Dict]],
                    temperature: float = 1.0, max_tokens: int = 1024, response_format: Optional[Dict] = None, **kwargs) -> Dict:
-        """调用本地VLM模型，支持文本或图文混合输入"""
+        """Call local VLM model, supports text or text-image mixed input"""
 
         try:
             if isinstance(user_content, str):
-                # 文本-only 模式（可用于纯语言模型）
+                # Text-only mode (can be used for pure language models)
                 full_prompt = f"{system_prompt}\n\n{user_content}"
                 inputs = self.tokenizer(full_prompt, return_tensors="pt", truncation=True, max_length=2048)
                 inputs = inputs.to(self.device)
 
             elif isinstance(user_content, list):
-                # 图文多模态模式
+                # Text-image multimodal mode
                 messages = [
                     {
                         "role": "system",
@@ -287,7 +285,7 @@ class LocalVLMModelCaller:
             else:
                 raise ValueError("user_content must be str or list of multimodal dicts")
 
-            # 推理生成
+            # Inference generation
 
             generation_config = GenerationConfig(
                 max_new_tokens=max_tokens,
@@ -302,7 +300,7 @@ class LocalVLMModelCaller:
                     **inputs,
                     generation_config=generation_config
                 )
-            # 解码文本（跳过 prompt 部分）
+            # Decode text (skip prompt part)
             if hasattr(inputs, "input_ids"):
                 generated_ids_trimmed = [
                     out_ids[len(in_ids):] for in_ids, out_ids in zip(inputs.input_ids, outputs)
@@ -335,7 +333,7 @@ class LocalVLMModelCaller:
 
 
 class LocalLLMModelCaller:
-    """本地大语言模型调用类"""
+    """Local large language model calling class"""
 
     def __init__(self):
         self.model_path = Config.LOCAL_LLM_PATH
@@ -345,7 +343,7 @@ class LocalLLMModelCaller:
         self._load_model()
 
     def _load_model(self):
-        """加载本地模型"""
+        """Load local model"""
         try:
             print(f"Loading local LLM model from {self.model_path}...")
             self.tokenizer = AutoTokenizer.from_pretrained(self.model_path, trust_remote_code=True)
@@ -365,18 +363,18 @@ class LocalLLMModelCaller:
 
     def call_model(self, system_prompt: str, user_content: str,
                    temperature: float = 1.0, max_tokens: int = 4096, response_format: Optional[Dict] = None, **kwargs) -> Dict:
-        """调用本地LLM模型"""
+        """Call local LLM model"""
         try:
-            # 构建完整提示词
+            # Build complete prompt
             full_prompt = f"{system_prompt}\n\n{user_content}"
 
-            # 编码输入
+            # Encode input
             inputs = self.tokenizer(full_prompt, return_tensors="pt", truncation=True, max_length=2048)
             inputs = inputs.to(self.device)
 
             stopping_criteria = StoppingCriteriaList([StopOnEndStr(self.tokenizer, stop_str="END")])
 
-            # 生成配置
+            # Generation configuration
             generation_config = GenerationConfig(
                 max_new_tokens=max_tokens,
                 temperature=temperature,
@@ -386,7 +384,7 @@ class LocalLLMModelCaller:
                 **kwargs
             )
 
-            # 生成回复
+            # Generate response
             with torch.no_grad():
                 outputs = self.model.generate(
                     **inputs,
@@ -394,20 +392,20 @@ class LocalLLMModelCaller:
                     stopping_criteria = stopping_criteria
                 )
 
-            # 解码输出
+            # Decode output
             response_text = self.tokenizer.decode(outputs[0][inputs['input_ids'].shape[1]:], skip_special_tokens=True)
 
-            # 尝试解析JSON响应
+            # Try to parse JSON response
             try:
                 if response_format and response_format.get("type") == "json_object":
-                    # 尝试提取JSON部分
+                    # Try to extract JSON part
                     json_start = response_text.find('{')
                     json_end = response_text.rfind('}') + 1
                     if json_start != -1 and json_end != 0:
                         json_str = response_text[json_start:json_end]
                         return json.loads(json_str)
                     else:
-                        # 如果没有找到JSON，返回原始文本
+                        # If no JSON found, return original text
                         return {"content": response_text.strip()}
                 else:
                     return {"content": response_text.strip()}
@@ -418,8 +416,11 @@ class LocalLLMModelCaller:
             raise Exception(f"Local LLM model call failed: {str(e)}")
 
 """============== vllm ============"""
+
+from vllm import LLM, SamplingParams
+from vllm.sampling_params import GuidedDecodingParams
 class LocalLLMModelCaller_VLLM:
-    """本地大语言模型调用类"""
+    """Local large language model calling class"""
 
     def __init__(self):
         self.model_path = Config.LOCAL_LLM_PATH
@@ -429,7 +430,7 @@ class LocalLLMModelCaller_VLLM:
         self._load_model()
 
     def _load_model(self):
-        """加载本地模型"""
+        """Load local model"""
         os.environ["CUDA_VISIBLE_DEVICES"] = "2,3"
         try:
             print(f"Loading local LLM model from {self.model_path}...")
@@ -445,7 +446,7 @@ class LocalLLMModelCaller_VLLM:
 
     def call_model(self,schema, system_prompt: str, user_content: str,
                    temperature: float = 1.0, max_tokens: int = 5200, response_format: Optional[Dict] = None, **kwargs) -> Dict:
-        """调用本地LLM模型"""
+        """Call local LLM model"""
         try:
             full_prompt = f"{system_prompt}\n\n{user_content}"
             guided = GuidedDecodingParams(json=schema)

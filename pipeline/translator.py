@@ -8,7 +8,7 @@ from utils.modle_caller import QwenLLMModelCaller
 
 
 class TranslatorStage:
-    """翻译阶段：将 meme 内容翻译为符号逻辑表达式"""
+    """Translation stage: Translate meme content into symbolic logic expressions"""
 
     def __init__(self, use_api_model=False, api_model="openai", use_local_model=False, local_llm_model=None):
         self.use_api_model = use_api_model
@@ -35,13 +35,13 @@ class TranslatorStage:
                 max_tokens=max_tokens,
                 response_format={"type": "json_object"}
             )
-            # 根据模型类型处理结果
+            # Process results based on model type
             print("result", result)
             if self.use_api_model:
-                # API模型返回的已经是解析好的字典
+                # API model returns already parsed dictionary
                 return result
             else:
-                # 本地模型返回的是字符串，需要解析
+                # Local model returns string, needs parsing
                 parsed = json.loads(result)
                 return parsed
         except Exception as e:
@@ -84,31 +84,31 @@ class TranslatorStage:
         return schema
 
     def combine_nature_symbol(self, natural_text, symbolic_text):
-        """合并自然语言和符号语言文本，处理不同数据类型"""
+        """Combine natural language and symbolic language text, handle different data types"""
         print(f"=== combine_nature_symbol called ===")
         # print(f"natural_text type: {type(natural_text)}")
         # print(f"natural_text: {natural_text}")
         # print(f"symbolic_text type: {type(symbolic_text)}")
         # print(f"symbolic_text: {symbolic_text}")
 
-        # 如果输入有问题，直接报错
+        # If input has issues, raise error directly
         if natural_text is None and symbolic_text is None:
             raise ValueError("Both natural_text and symbolic_text are None")
 
-        # 处理字典类型的natural_text（related_img情况）
+        # Handle dict type natural_text (related_img case)
         if isinstance(natural_text, dict):
-            # 提取description字段作为自然语言内容
+            # Extract description field as natural language content
             natural_desc = natural_text.get('description', '')
             print(f"Extracted description from dict: {natural_desc}")
 
             if isinstance(symbolic_text, list):
-                # 如果symbolic_text是列表，返回列表格式
+                # If symbolic_text is a list, return list format
                 if natural_desc.strip():
                     result = [natural_desc] + symbolic_text
                 else:
                     result = symbolic_text
             else:
-                # 如果symbolic_text是字符串
+                # If symbolic_text is a string
                 symbolic_str = str(symbolic_text) if symbolic_text is not None else ""
                 if natural_desc.strip() and symbolic_str.strip():
                     result = natural_desc + "\n" + symbolic_str
@@ -119,16 +119,16 @@ class TranslatorStage:
                 else:
                     result = "No content available"
 
-        # 处理字符串类型的natural_text
+        # Handle string type natural_text
         elif isinstance(natural_text, str):
             if isinstance(symbolic_text, list):
-                # 如果symbolic_text是列表，返回列表格式
+                # If symbolic_text is a list, return list format
                 if natural_text.strip():
                     result = [natural_text] + symbolic_text
                 else:
                     result = symbolic_text
             else:
-                # 如果symbolic_text是字符串
+                # If symbolic_text is a string
                 symbolic_str = str(symbolic_text) if symbolic_text is not None else ""
                 if natural_text.strip() and symbolic_str.strip():
                     result = natural_text + "\n" + symbolic_str
@@ -139,13 +139,13 @@ class TranslatorStage:
                 else:
                     result = "No content available"
 
-        # 处理列表类型的natural_text
+        # Handle list type natural_text
         elif isinstance(natural_text, list):
             if isinstance(symbolic_text, list):
-                # 两个都是列表，直接合并
+                # Both are lists, merge directly
                 result = natural_text + symbolic_text
             else:
-                # symbolic_text是字符串
+                # symbolic_text is a string
                 natural_str = '\n'.join(str(item) for item in natural_text)
                 symbolic_str = str(symbolic_text) if symbolic_text is not None else ""
                 if natural_str.strip() and symbolic_str.strip():
@@ -155,7 +155,7 @@ class TranslatorStage:
                 else:
                     result = symbolic_str
 
-        # 其他情况
+        # Other cases
         else:
             natural_str = str(natural_text) if natural_text is not None else ""
             if isinstance(symbolic_text, list):
@@ -178,10 +178,10 @@ class TranslatorStage:
         return result
 
     def translate_premise_to_symbolic(self, premise_data) -> dict:
-        """将 Premise 翻译成符号语言"""
+        """Translate Premise into symbolic language"""
         schema = self.build_translate_premise_schema(related_num=3)
         try:
-            # 构建翻译提示词
+            # Build translation prompt
             prompt = f"""
             Please translate the following premise information into **First-Order Logic (FOL)** expressions, 
             in a structured and concise format suitable for automated reasoning.
@@ -271,7 +271,7 @@ class TranslatorStage:
             }
 
     def translate_statement_to_symbolic(self, statement_data) -> dict:
-        """将 Statement 翻译成符号语言"""
+        """Translate Statement into symbolic language"""
         schema = {
             "type": "object",
             "properties": {
@@ -302,7 +302,7 @@ class TranslatorStage:
         }
 
         try:
-            # 构建翻译提示词
+            # Build translation prompt
 
             prompt = f"""
             You are a semantic translator. Your job is to convert a natural language **statement** into symbolic First-Order Logic (FOL), capturing the deep conceptual structure of the meme described.
@@ -381,19 +381,19 @@ class TranslatorStage:
 
     def merge_symbolic_definitions(self, premise_sym_defs: list, statement_sym_defs: list) -> list:
         """
-        合并 Premise 和 Statement 的 symbolic_definitions，去重并保持顺序。
+        Merge symbolic_definitions from Premise and Statement, deduplicate and maintain order.
         """
         seen = set()
         merged = []
 
-        # 处理premise的symbolic definitions
+        # Process premise's symbolic definitions
         if premise_sym_defs:
             for d in premise_sym_defs:
                 if d not in seen and d != "ERROR: Could not generate symbolic definitions":
                     seen.add(d)
                     merged.append(d)
 
-        # 处理statement的symbolic definitions
+        # Process statement's symbolic definitions
         if statement_sym_defs:
             for d in statement_sym_defs:
                 if d not in seen and d != "ERROR: Could not generate symbolic definitions":
@@ -403,7 +403,7 @@ class TranslatorStage:
         return merged
 
     def run(self, dataset_config):
-        """执行翻译阶段"""
+        """Execute translation stage"""
         print("--- Running Translator Stage ---")
         print(f"Dataset: {dataset_config.dataset_name}")
         if self.use_local_model:
@@ -415,7 +415,7 @@ class TranslatorStage:
         print(f"Input: {dataset_config.extracted_output}")
         print(f"Output: {dataset_config.translated_output}")
 
-        # 确保输出目录存在
+        # Ensure output directory exists
         os.makedirs(os.path.dirname(dataset_config.translated_output), exist_ok=True)
 
         finished_ids = set()
@@ -431,93 +431,93 @@ class TranslatorStage:
             except Exception as e:
                 print(f"Warning: Could not read existing output file: {e}")
 
-        # 读取提取结果数据（包含 Premise 和 Statement）
+        # Read extraction result data (including Premise and Statement)
         with open(dataset_config.extracted_output, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        # 不再需要生成符号上下文，因为我们现在直接翻译 Premise 和 Statement
+        # No longer need to generate symbolic context, as we now directly translate Premise and Statement
         for idx, item in enumerate(data):
             if item["id"] in finished_ids:
-                print(f"跳过已完成: {item['id']}")
+                print(f"Skipping completed: {item['id']}")
                 continue
 
             print(f"\nProcessing {idx + 1}/{len(data)} (id={item['id']})")
 
             try:
-                # 获取 Premise 和 Statement 数据
+                # Get Premise and Statement data
                 premise_data = item.get("Premise", {})
                 statement_data = item.get("Statement", {})
 
-                # 翻译 Premise 为符号语言
+                # Translate Premise to symbolic language
                 translated_premise = self.translate_premise_to_symbolic(premise_data)
 
-                # 翻译 Statement 为符号语言
+                # Translate Statement to symbolic language
                 translated_statement = self.translate_statement_to_symbolic(statement_data)
 
-                # 合并符号定义（介绍形式语言）
+                # Merge symbolic definitions (introduce formal language)
                 all_symbolic_defs = self.merge_symbolic_definitions(
                     translated_premise.get("symbolic_definitions", []),
                     translated_statement.get("symbolic_definitions", [])
                 )
-                # 合并 dataset_content
+                # Merge dataset_content
                 natural_dataset_content = premise_data.get('dataset_content', '')
                 symbolic_dataset_content = translated_premise.get("translated_dataset_content",
                                                                   ["ERROR: Could not translate"])
                 item_dataset_content = self.combine_nature_symbol(natural_dataset_content, symbolic_dataset_content)
 
-                # 动态处理 related_imgs
+                # Dynamically process related_imgs
                 translated_related_imgs = translated_premise.get("translated_related_imgs", {})
                 item_related_imgs = {}
 
-                # 获取所有 related_img 键
+                # Get all related_img keys
                 related_img_keys = [key for key in premise_data.keys() if key.startswith('related_img')]
 
                 print(f"Found {len(related_img_keys)} related_img keys: {related_img_keys}")
 
                 for key in related_img_keys:
-                    natural_content = premise_data.get(key, {})  # 这是一个字典
+                    natural_content = premise_data.get(key, {})  # This is a dictionary
                     symbolic_content = translated_related_imgs.get(key, ["ERROR: Could not translate"])
 
                     print(f"Processing {key}:")
                     print(f"  natural_content type: {type(natural_content)}")
                     print(f"  symbolic_content type: {type(symbolic_content)}")
 
-                    # 调用合并方法
+                    # Call merge method
                     try:
                         combined_content = self.combine_nature_symbol(natural_content, symbolic_content)
                         item_related_imgs[key] = combined_content
                     except Exception as e:
                         print(f"Error combining {key}: {e}")
-                        # 如果合并失败，直接报错
+                        # If merge fails, raise error directly
                         raise
 
                 print(f"item_related_imgs: {item_related_imgs}\n")
 
-                # 处理 Statement 部分
+                # Process Statement part
                 query_meme = statement_data.get("query_meme", {})
                 translated_query_meme = translated_statement.get("translated_query_meme", {})
 
-                # 合并 text
+                # Merge text
                 natural_text = query_meme.get("text", '')
                 symbolic_text = translated_query_meme.get("text", "ERROR: Could not translate")
                 item_text = self.combine_nature_symbol(natural_text, symbolic_text)
 
-                # 合并 elements
+                # Merge elements
                 natural_elements = query_meme.get("elements", [])
                 symbolic_elements = translated_query_meme.get("elements", ["ERROR: Could not translate"])
                 item_elements = self.combine_nature_symbol(natural_elements, symbolic_elements)
 
-                # 合并 description
+                # Merge description
                 natural_description = query_meme.get("description", '')
                 symbolic_description = translated_query_meme.get("description", ["ERROR: Could not translate"])
                 item_description = self.combine_nature_symbol(natural_description, symbolic_description)
 
-                # 合并 question
+                # Merge question
                 natural_question = statement_data.get("question", '')
                 symbolic_question = translated_statement.get("translated_question", "ERROR: Could not translate")
                 item_question = self.combine_nature_symbol(natural_question, symbolic_question)
 
-                # 构建输出项
+                # Build output item
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
@@ -537,13 +537,13 @@ class TranslatorStage:
                 }
                 output.append(output_item)
 
-                # 每处理一条就保存一次，防止崩溃丢失进度
+                # Save after each item to prevent progress loss from crashes
                 with open(dataset_config.translated_output, "w", encoding="utf-8") as f:
                     json.dump(output, f, indent=2, ensure_ascii=False)
 
             except Exception as e:
                 print(f"Error processing item {item['id']}: {e}")
-                # 即使失败也要保存空结果，保持数据完整性
+                # Save empty result even if failed to maintain data integrity
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
@@ -565,7 +565,7 @@ class TranslatorStage:
                 }
                 output.append(output_item)
 
-                # 保存包含错误信息的结果
+                # Save result containing error information
                 with open(dataset_config.translated_output, "w", encoding="utf-8") as f:
                     json.dump(output, f, indent=2, ensure_ascii=False)
 
@@ -578,9 +578,9 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
-    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
-    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
+    parser.add_argument("--dataset", type=str, default="FHM", help="Dataset name (FHM/HarM/HarM-P)")
+    parser.add_argument("--use_api_model", action="store_true", help="Whether to use API model")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="Choose API model type")
     args = parser.parse_args()
 
     config = DatasetConfig(args.dataset, mode="test")

@@ -10,7 +10,7 @@ from PIL import Image
 from utils.clean_data import *
 
 class ParserStage:
-    """解析阶段：使用 Qwen 或 OpenAI 模型解析图片"""
+    """Parsing stage: Use Qwen or OpenAI models to parse images"""
 
     def __init__(self, use_api_model=False, api_model="openai", use_local_model=False, local_vlm_model=None):
         self.use_api_model = use_api_model
@@ -62,7 +62,7 @@ class ParserStage:
             user_content = [
                 {"type": "text","text": "Please analyze this meme carefully. Elements: extract relevant objects in the image, especially those that contribute to the theme. Description: explain the meaning of the meme and hidden intent clearly."},
                 {"type": "text","text": user_content_text},
-                {"type": "image", "image": img_input},  # ← 路径或 PIL.Image，绝对不要传 base64
+                {"type": "image", "image": img_input},  # ← Path or PIL.Image, never pass base64
                 {"type": "text", "text": img_text}
             ]
             try:
@@ -76,12 +76,12 @@ class ParserStage:
                 print("result:", result)
                 result = process_model_response_simple(result)
 
-                # 根据模型类型处理结果
+                # Process results based on model type
                 if self.use_api_model:
-                    # API模型返回的已经是解析好的字典
+                    # API model returns already parsed dictionary
                     processed_result = result
                 else:
-                    # 本地模型返回的是字符串，需要解析
+                    # Local model returns string, needs parsing
                     processed_result = json.loads(json.dumps(result, ensure_ascii=False))
 
                 return {
@@ -106,11 +106,11 @@ class ParserStage:
         print(f"Output: {dataset_config.parsed_output}")
         os.makedirs(os.path.dirname(dataset_config.parsed_output), exist_ok=True)
 
-        # 读取输入数据
+        # Read input data
         with open(dataset_config.input_path, "r", encoding="utf-8") as f:
             data = [json.loads(line) for line in f if line.strip()]
 
-        # 读取已处理的输出文件（如果存在）
+        # Read existing output file (if exists)
         finished_ids = set()
         output = []
         if os.path.exists(dataset_config.parsed_output):
@@ -123,7 +123,7 @@ class ParserStage:
                 print(f"Error reading existing output: {e}")
                 output = []
 
-        # 过滤出未处理的数据
+        # Filter out unprocessed data
         unprocessed_data = [item for item in data if item["id"] not in finished_ids]
         print(f"Total items: {len(data)}, Already processed: {len(finished_ids)}, To process: {len(unprocessed_data)}")
 
@@ -131,7 +131,7 @@ class ParserStage:
             print("All items already processed. Parser stage completed.")
             return
         count = 0
-        # 处理未处理的数据
+        # Process unprocessed data
         for i, item in enumerate(unprocessed_data):
             img_filename = os.path.basename(item["image"] if dataset_config.dataset_name == "HarM" or dataset_config.dataset_name == "HarM-P" else item["img"])
             img_path = os.path.join(dataset_config.image_dir, img_filename)
@@ -143,11 +143,11 @@ class ParserStage:
             base64_img = self.encode_image_to_base64(img_path)
             img_text = item["text"]
             if self.use_api_model and self.api_model == "openai":
-                base64_img = self.encode_image_to_base64(img_path)  # ✅ 只有 OpenAI 需要 base64
+                base64_img = self.encode_image_to_base64(img_path)  # ✅ Only OpenAI needs base64
                 img_input = base64_img
             else:
-                # ✅ Qwen/本地：直接传路径或 PIL.Image
-                # 如果你喜欢 PIL.Image，也可以改成：
+                # ✅ Qwen/Local: Pass path or PIL.Image directly
+                # If you prefer PIL.Image, you can also change to:
                 # img_input = Image.open(img_path).convert("RGB")
                 img_input = img_path
             result = self.generate_image_description(img_input, img_text, item["id"])
@@ -163,7 +163,7 @@ class ParserStage:
             }
             output.append(output_item)
 
-            # 实时保存，避免数据丢失
+            # Real-time save to avoid data loss
             with open(dataset_config.parsed_output, "w", encoding="utf-8") as f:
                 json.dump(output, f, indent=2, ensure_ascii=False)
             count += 1
@@ -176,14 +176,14 @@ class ParserStage:
         print("--- Parser Stage Finished ---\n")
 
 
-# CLI 使用a
+# CLI usage
 if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, required=True, help="数据集名称 (FHM/HarM/MAMI/MultiOff/HarM-P)")
-    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
-    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
+    parser.add_argument("--dataset", type=str, required=True, help="Dataset name (FHM/HarM/MAMI/MultiOff/HarM-P)")
+    parser.add_argument("--use_api_model", action="store_true", help="Whether to use API model")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="Choose API model type")
     args = parser.parse_args()
 
     dataset = args.dataset

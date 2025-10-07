@@ -94,7 +94,7 @@ class ExtractorStage:
             print(f"Error reading input file: {e}")
             return
 
-        # 读取已完成的id和已完成的output（支持断点续跑）
+        # Read the completed IDs and completed outputs (support resuming from breakpoints).
         finished_ids = set()
         output = []
         if os.path.exists(dataset_config.extracted_output):
