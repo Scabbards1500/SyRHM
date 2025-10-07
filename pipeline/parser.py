@@ -4,7 +4,7 @@ import base64
 import argparse
 from config import Config
 from utils.modle_caller import QwenVLModelCaller, OpenAIVLModelCaller, LocalVLMModelCaller, ClaudeVLModelCaller
-from prompts.parser.parser_prompt import system_prompt,user_content_text
+from prompts.parser_prompt import system_prompt,user_content_text
 from io import BytesIO
 from PIL import Image
 from utils.clean_data import *

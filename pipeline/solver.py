@@ -7,7 +7,7 @@ from utils.modle_caller import OpenAIVLModelCaller, QwenVLModelCaller, LocalVLMM
 import base64
 import json
 import os
-from prompts.solver.solver_prompt import HarM_prompt, FHM_prompt, MultiOff_prompt
+from prompts.solver_prompt import HarM_prompt, FHM_prompt, MultiOff_prompt
 from utils.clean_data import *
 
 
