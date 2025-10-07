@@ -1,7 +1,7 @@
 import json
 import os
 from config import Config
-from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, ClaudeLLMModelCaller
+from utils.modle_caller import QwenLLMModelCaller
 from prompts.planner_prompt import FHM_prompt,HarM_prompt,MultiOff_prompt
 
 
@@ -19,12 +19,8 @@ class PlannerStage:
         if self.use_local_model:
             self.model_caller = local_llm_model
         elif self.use_api_model:
-            if self.api_model == "openai":
-                self.model_caller = OpenAILLMModelCaller()
-            elif self.api_model == "qwen":
+            if self.api_model == "qwen":
                 self.model_caller = QwenLLMModelCaller()
-            elif self.api_model == "claude":
-                self.model_caller = ClaudeLLMModelCaller()
             else:
                 raise ValueError(f"Unsupported API model: {self.api_model}")
         else:
@@ -36,8 +32,6 @@ class PlannerStage:
             return FHM_prompt
         elif dataset_name == "HarM" or dataset_name == "HarM-P":
             return HarM_prompt
-        elif dataset_name == "MAMI":
-            return MAMI_prompt
         elif dataset_name == "MultiOff":
             return MultiOff_prompt
         else:

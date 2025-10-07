@@ -37,25 +37,13 @@ pip install -r requirements.txt
 1. Create a `.env` file and configure API keys:
 
 ```env
-# OpenAI Configuration
-OPENAI_VL_API_KEY=your_openai_vl_api_key
-OPENAI_VL_MODEL=gpt-4-vision-preview
-OPENAI_LLM_API_KEY=your_openai_llm_api_key
-OPENAI_LLM_MODEL=gpt-4
-
-# Qwen Configuration
+# Qwen/Remote Server Configuration
 QWEN_VL_API_KEY=your_qwen_vl_api_key
 QWEN_VL_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 QWEN_VL_MODEL=qwen-vl-plus
 QWEN_LLM_API_KEY=your_qwen_llm_api_key
 QWEN_LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 QWEN_LLM_MODEL=qwen-plus
-
-# Claude Configuration
-CLAUDE_VL_API_KEY=your_claude_vl_api_key
-CLAUDE_VL_MODEL=claude-3-opus-20240229
-CLAUDE_LLM_API_KEY=your_claude_llm_api_key
-CLAUDE_LLM_MODEL=claude-3-sonnet-20240229
 
 # Local Models (Optional)
 LOCAL_VLM_PATH=/path/to/your/local/vlm/model
@@ -120,8 +108,9 @@ python main.py --help
 MemOracle/
 ├── config.py                 # Project configuration
 ├── main.py                   # Main pipeline controller
-├── main_api.py              # API-based pipeline controller
+├── evaluation.py            # Result Evaluation
 ├── .env                     # Environment variables
+├── test_baseline.py         # Baseline test
 ├── dataset/                 # Dataset directory
 │   ├── FHM/                # FHM dataset
 │   ├── HarM/               # HarM dataset
@@ -140,17 +129,13 @@ MemOracle/
 │   ├── solver/             # Solver stage prompts
 │   └── translator/         # Translation stage prompts
 ├── embedding/               # Embedding processing
-│   ├── clip_embedding.py   # CLIP embedding implementation
-│   └── clip_embedding_test.py
+│   └── clip_embedding.py   # CLIP embedding implementation
 ├── rag/                     # Retrieval-augmented generation
 │   └── milvus_retrieval.py # Milvus vector retrieval
 ├── utils/                   # Utility functions
 │   ├── modle_caller.py     # Model calling utilities
 │   ├── clean_data.py       # Data cleaning utilities
 │   └── csv_to_json.py      # Data format conversion
-├── test/                    # Test files
-│   ├── api_test.py         # API testing
-│   └── milvus_test.py      # Milvus testing
 └── output/                  # Output results directory
     ├── FHM/                # FHM processing results
     ├── HarM/               # HarM processing results
@@ -165,16 +150,9 @@ The project supports four types of content detection:
 
 - **FHM**: Hate speech detection - Identifies attacks based on characteristics like race, religion, gender, etc.
 - **MAMI**: Misogyny detection - Identifies discrimination, objectification, or violence against women
-- **HarM**: Harmful content detection - Identifies multimodal content that may cause harm to individuals or society
+- **HarM**: Harmful content detection - Identifies multimodal content that may cause harm to individuals or society (covid)
+- **HarM-P**: Harmful content detection - Identifies multimodal content that may cause harm to individuals or society (politic)
 - **MultiOff**: Offensive content detection - Identifies content likely to offend based on various personal characteristics
-
-### API Configuration
-
-The project supports three types of large language model APIs:
-
-1. **OpenAI API**: Uses GPT-4 Vision for image understanding
-2. **Qwen API**: Uses Qwen-VL series models for multimodal processing
-3. **Claude API**: Uses Claude-3 series models for advanced reasoning
 
 ### Output Format
 
@@ -220,26 +198,11 @@ The project uses Milvus as a vector database, supporting:
 - Modular design supports parallel processing
 - Local model support for offline processing
 
-## 🧪 Testing
-
-```bash
-# Test API functionality
-python test/api_test.py
-
-# Test Milvus retrieval
-python test/milvus_test.py
-
-# Test CUDA availability
-python test/cudatest.py
-```
-
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🙏 Acknowledgments
-
-- OpenAI, Alibaba Cloud, and Anthropic for providing multimodal AI services
 - CLIP model for image embeddings
 - Milvus vector database
 - Contributors of the related datasets
