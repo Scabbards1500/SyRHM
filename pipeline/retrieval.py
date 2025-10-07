@@ -12,7 +12,7 @@ from config import Config
 
 
 class InsertionStage:
-    """数据插入阶段：将解析后的数据插入到 Milvus 向量数据库"""
+    """Data insertion stage: Insert parsed data into Milvus vector database"""
 
     def __init__(self):
         self.weight_elements = 2.0
@@ -22,10 +22,10 @@ class InsertionStage:
 
 
     def meme_exists(self, meme_id):
-        """判断 meme 是否已存在于 Milvus"""
+        """Check if meme already exists in Milvus"""
         print("meme_id", meme_id)
         try:
-            # 注意：字符串要加上引号
+            # Note: Strings need to be quoted
             result = self.client.query(
                 collection_name=COLLECTION_NAME,
                 filter=f'id == "{meme_id}"',
@@ -71,8 +71,8 @@ class InsertionStage:
                 print(f"[{idx + 1}] Inserting new meme ID: {meme_id}")
                 insert_from_json2(
                     client= self.client,
-                    json_path=None,  # 改为直接插入一条数据
-                    single_meme=meme,  # 你需要在 insert_from_json2 中支持这个参数
+                    json_path=None,  # Changed to directly insert one piece of data
+                    single_meme=meme,  # You need to support this parameter in insert_from_json2
                     # img_base_path=f"dataset/{dataset_config.dataset_name}/img",
                     img_base_path=dataset_config.image_dir,
                     weight_elements=self.weight_elements,
@@ -86,33 +86,33 @@ class InsertionStage:
 
 
 class RetrievalStage:
-    """检索阶段：基于 Milvus 向量数据库进行相似性检索"""
+    """Retrieval stage: Perform similarity search based on Milvus vector database"""
 
     def __init__(self):
-        self.top_k = 6  # 检索的相似项目数量
-        self.weight_elements = 2.0  # 元素权重
-        self.weight_description = 1.5  # 描述权重
+        self.top_k = 6  # Number of similar items to retrieve
+        self.weight_elements = 2.0  # Element weight
+        self.weight_description = 1.5  # Description weight
         self.client = None
 
     def _retrieve_similar_items(self, item, dataset_config):
-        """为单个项目检索相似项目"""
+        """Retrieve similar items for a single item"""
         img_filename = os.path.basename(item["img"])
         print("img_filename",img_filename)
 
         img_path = os.path.join(f"{dataset_config.image_dir}", img_filename)
         print("img_path",dataset_config.image_dir)
 
-        # 构建检索参数
+        # Build retrieval parameters
         text = item.get("text", "")
         elements = item.get("elements", [])
         description = item.get("description", "")
 
-        # 如果 elements 是字符串，转换为列表
+        # If elements is a string, convert to list
         if isinstance(elements, str):
             elements = [elem.strip() for elem in elements.split(",")]
 
         try:
-            # 使用图像+文本进行检索
+            # Use image + text for retrieval
             retrieved_items = query_by_image_text2(
                 client=self.client,
                 img_path=img_path,
@@ -137,24 +137,24 @@ class RetrievalStage:
         except Exception as e:
             print(f"⚠️ Failed to retrieve collection stats: {e}")
         """
-        执行检索阶段。
-        这个阶段应该使用测试数据的配置来运行。
+        Execute retrieval stage.
+        This stage should be run using test data configuration.
         """
         print("--- Running Retrieval Stage ---")
         print(f"Dataset: {dataset_config.dataset_name} (for retrieval)")
         print(f"Input: {dataset_config.parsed_output}")
         print(f"Output: {dataset_config.retrieved_output}")
 
-        # 确保输出目录存在
+        # Ensure output directory exists
         os.makedirs(os.path.dirname(dataset_config.retrieved_output), exist_ok=True)
 
-        # 检查 Milvus 集合是否存在
+        # Check if Milvus collection exists
         if not self.client.has_collection(COLLECTION_NAME):
             print(f"Error: Milvus collection '{COLLECTION_NAME}' not found.")
             print("Please run the Insertion Stage first to create and populate the collection.")
             return
 
-        # 读取解析的数据
+        # Read parsed data
         try:
             with open(dataset_config.parsed_output, 'r', encoding='utf-8') as f:
                 data = json.load(f)
@@ -167,15 +167,15 @@ class RetrievalStage:
 
         print(f"Processing {len(data)} items for retrieval...")
 
-        # 为每个项目进行检索
+        # Perform retrieval for each item
         output = []
         for idx, item in enumerate(data):
             print(f"\nProcessing {idx + 1}/{len(data)} (ID: {item.get('id', 'N/A')})")
 
-            # 检索相似项目
+            # Retrieve similar items
             similar_items = self._retrieve_similar_items(item, dataset_config)
 
-            # 构建结果项
+            # Build result item
             output_item = {
                 "id": item.get("id"),
                 "img": item.get("img"),
@@ -186,13 +186,13 @@ class RetrievalStage:
             }
             output.append(output_item)
 
-            # 显示检索结果摘要
+            # Display retrieval result summary
             print(f"Retrieved {len(similar_items)} similar items")
             if similar_items:
                 best_match = similar_items[0]
                 print(f"Best match: ID={best_match.get('id', 'N/A')}, Score={best_match.get('score', 'N/A')}")
 
-            # 实时保存结果，避免程序中断时丢失所有进度
+            # Real-time save results to avoid losing all progress when program is interrupted
             try:
                 with open(dataset_config.retrieved_output, 'w', encoding='utf-8') as f:
                     json.dump(output, f, ensure_ascii=False, indent=2)
@@ -201,7 +201,7 @@ class RetrievalStage:
 
         print(f"\nRetrieval stage completed. Results saved to: {dataset_config.retrieved_output}")
 
-        # 显示统计信息
+        # Display statistics
         total_retrieved = sum(len(item["retrieved"]) for item in output)
         avg_retrieved = total_retrieved / len(output) if output else 0
         print(f"Statistics: Total {total_retrieved} items retrieved, average {avg_retrieved:.1f} per item.")

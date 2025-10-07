@@ -6,10 +6,10 @@ from transformers import CLIPModel, CLIPImageProcessor, CLIPTokenizer
 from PIL import Image
 from config import Config
 
-# ✅ 用这个替代你之前的导入
+# ✅ Use this to replace your previous imports
 
 
-# 模型路径
+# Model path
 model = CLIPModel.from_pretrained(Config.LOCAL_CLIP_PATH)
 tokenizer = CLIPTokenizer.from_pretrained(Config.LOCAL_CLIP_PATH)
 image_processor = CLIPImageProcessor.from_pretrained(Config.LOCAL_CLIP_PATH)
@@ -22,7 +22,7 @@ model.eval()
 
 
 # clip encoder----------------------------------------------------------#
-# 编码图片
+# Encode images
 def encode_img(img_path):
     with torch.no_grad():
         raw_image = Image.open(img_path).convert('RGB')
@@ -33,7 +33,7 @@ def encode_img(img_path):
         return image_features.squeeze().tolist()
 
 
-# ✅ 新增：构造增强后的文本表示
+# ✅ New: Construct enhanced text representation
 def build_enhanced_text(item, weight_elements=1.0, weight_description=1.0):
     base_text = item.get("text", "")
     elements = item.get("elements", [])
@@ -42,14 +42,14 @@ def build_enhanced_text(item, weight_elements=1.0, weight_description=1.0):
     elements_text = "Elements: " + ", ".join(elements) if elements else ""
     description_text = "Description: " + description if description else ""
 
-    # 简单加权重复：例如元素权重为2，就把它重复两次
+    # Simple weighted repetition: for example, if element weight is 2, repeat it twice
     enhanced_text = base_text
     enhanced_text += (" " + elements_text) * int(weight_elements)
     enhanced_text += (" " + description_text) * int(weight_description)
     return enhanced_text.strip()
 
 
-# 编码文本
+# Encode text
 def encode_text(text_input):
     if isinstance(text_input, str):
         text_input = [text_input]
@@ -61,11 +61,11 @@ def encode_text(text_input):
 
 
 def encode_image_text(img_path, text_input, alpha=0.5):
-    """联合编码图像和文本"""
+    """Jointly encode image and text"""
     img_emb = torch.tensor(encode_img(img_path)).to(device)
     txt_emb = torch.tensor(encode_text(text_input)[0]).to(device)
 
-    # 简单平均融合（可以用加权、MLP等替代）
+    # Simple average fusion (can be replaced with weighted, MLP, etc.)
     combined = alpha * img_emb + (1 - alpha) * txt_emb
-    combined /= combined.norm()  # 归一化
+    combined /= combined.norm()  # Normalize
     return combined.cpu().numpy().tolist()

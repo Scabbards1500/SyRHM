@@ -5,11 +5,11 @@ from utils.modle_caller import QwenLLMModelCaller
 from prompts.planner_prompt import FHM_prompt,HarM_prompt,MultiOff_prompt
 
 
-# clean_input 不再需要，因为我们现在直接处理新的数据结构
+# clean_input is no longer needed as we now directly process the new data structure
 
 
 class PlannerStage:
-    """规划阶段：基于符号逻辑生成推理计划"""
+    """Planning stage: Generate reasoning plans based on symbolic logic"""
 
     def __init__(self, use_api_model=False, api_model="openai", use_local_model=False, local_llm_model=None, local_vlm_model=None):
         self.use_api_model = use_api_model
@@ -27,7 +27,7 @@ class PlannerStage:
             self.model_caller = QwenLLMModelCaller()
 
     def get_planner_prompt(self, dataset_name: str):
-        """根据数据集名称获取对应的 prompt"""
+        """Get corresponding prompt based on dataset name"""
         if dataset_name == "FHM":
             return FHM_prompt
         elif dataset_name == "HarM" or dataset_name == "HarM-P":
@@ -38,7 +38,7 @@ class PlannerStage:
             raise ValueError(f"Unsupported dataset: {dataset_name}")
 
     def generate_step_by_step_plan(self, item_data, planner_prompt, temperature=0.2, max_tokens=3200) -> dict:
-        """生成 step-by-step 计划，分析 query image 中的内容"""
+        """Generate step-by-step plan, analyze content in query image"""
         schema = {
             "type": "object",
             "properties": {
@@ -54,14 +54,14 @@ class PlannerStage:
         }
 
         try:
-            # 提取premise和statement数据
+            # Extract premise and statement data
             premise_data = item_data.get("Translated Premise", {})
             statement_data = item_data.get("Translated Statement", {})
 
-            # 构建结构化的输入格式
+            # Build structured input format
             structured_input = self._format_structured_input(premise_data, statement_data)
 
-            # 构建专门用于生成 step-by-step 计划的提示词
+            # Build prompt specifically for generating step-by-step plans
             prompt = f"""
             Please derive a detailed step-by-step plan using First-Order Logic rules to answer the question in the statement.
             INPUT DATA FORMAT REMINDER: In all lists (e.g., "dataset_content", "related_img*"), entries are ordered as (1) natural-language description, then (2) its symbolic/logical representation. Always respect this order.
@@ -111,16 +111,16 @@ class PlannerStage:
                 schema=schema,
                 system_prompt="You are an API that generates step-by-step analysis plans. You must respond ONLY with a valid JSON object in the exact format specified. Do not include any explanations, markdown, or additional text outside the JSON object.",
                 user_content=prompt,
-                temperature=temperature,  # 降低温度以获得更一致的输出
+                temperature=temperature,  # Lower temperature for more consistent output
                 max_tokens=max_tokens
             )
             
-            # 根据模型类型处理结果
+            # Process results based on model type
             if self.use_api_model:
-                # API模型返回的已经是解析好的字典
+                # API model returns already parsed dictionary
                 return result
             else:
-                # 本地模型返回的是字符串，需要解析
+                # Local model returns string, needs parsing
                 parsed = json.loads(result)
                 return parsed
         except Exception as e:
@@ -128,9 +128,9 @@ class PlannerStage:
             return {"step_by_step_plan": ["ERROR: Could not generate step-by-step plan"]}
 
     def _format_structured_input(self, premise_data, statement_data):
-        """格式化输入数据，清晰区分premise和statement"""
+        """Format input data, clearly distinguish premise and statement"""
 
-        # 格式化premise部分
+        # Format premise section
         premise_section = "=== DOMAIN DEFINITIONS ===\n"
         if "dataset_content" in premise_data:
             for i, content in enumerate(premise_data["dataset_content"], 1):
@@ -145,7 +145,7 @@ class PlannerStage:
                     if isinstance(content, str):
                         premise_section += f"  {j}. {content}\n"
 
-        # 格式化statement部分
+        # Format statement section
         statement_section = ""
         if "query_meme" in statement_data:
             query_meme = statement_data["query_meme"]
@@ -173,7 +173,7 @@ class PlannerStage:
         }
 
     def run(self, dataset_config):
-        """执行规划阶段，逐条处理并支持断点续跑"""
+        """Execute planning stage, process item by item and support resuming from breakpoint"""
         print("--- Running Planner Stage ---")
         print(f"Dataset: {dataset_config.dataset_name}")
         if self.use_local_model:
@@ -185,13 +185,13 @@ class PlannerStage:
         print(f"Input: {dataset_config.translated_output}")
         print(f"Output: {dataset_config.planned_output}")
 
-        # 确保输出目录存在
+        # Ensure output directory exists
         os.makedirs(os.path.dirname(dataset_config.planned_output), exist_ok=True)
 
-        # 获取对应的 planner prompt
+        # Get corresponding planner prompt
         planner_prompt = self.get_planner_prompt(dataset_config.dataset_name)
 
-        # 读取已完成的id（支持断点续跑）
+        # Read completed ids (support resuming from breakpoint)
         finished_ids = set()
         output = []
         if os.path.exists(dataset_config.planned_output):
@@ -205,19 +205,19 @@ class PlannerStage:
             except Exception as e:
                 print(f"Warning: Could not read existing output file: {e}")
 
-        # 读取翻译结果数据
+        # Read translation result data
         with open(dataset_config.translated_output, "r", encoding="utf-8") as f:
             data = json.load(f)
 
         for idx, item in enumerate(data):
             if item["id"] in finished_ids:
-                print(f"跳过已完成: {item['id']}")
+                print(f"Skipping completed: {item['id']}")
                 continue
 
             print(f"\nProcessing {idx + 1}/{len(data)} (id={item['id']})")
 
             try:
-                # 生成 step-by-step 计划
+                # Generate step-by-step plan
                 result = self.generate_step_by_step_plan(item, planner_prompt)
                 print("result",result)
                 output_item = {
@@ -230,13 +230,13 @@ class PlannerStage:
                 }
                 output.append(output_item)
 
-                # 每处理一条就保存一次，防止崩溃丢失进度
+                # Save after each item to prevent progress loss from crashes
                 with open(dataset_config.planned_output, "w", encoding="utf-8") as f:
                     json.dump(output, f, indent=2, ensure_ascii=False)
 
             except Exception as e:
                 print(f"Error processing item {item['id']}: {e}")
-                # 即使失败也要保存空结果，保持数据完整性
+                # Save empty result even if failed to maintain data integrity
                 output_item = {
                     "id": item["id"],
                     "img": item["img"],
@@ -247,7 +247,7 @@ class PlannerStage:
                 }
                 output.append(output_item)
 
-                # 保存包含错误信息的结果
+                # Save result containing error information
                 with open(dataset_config.planned_output, "w", encoding="utf-8") as f:
                     json.dump(output, f, indent=2, ensure_ascii=False)
 
@@ -260,9 +260,9 @@ if __name__ == "__main__":
     from config import DatasetConfig
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="FHM", help="数据集名称 (FHM/HarM/HarM-P)")
-    parser.add_argument("--use_api_model", action="store_true", help="是否使用API模型")
-    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="选择API模型类型")
+    parser.add_argument("--dataset", type=str, default="FHM", help="Dataset name (FHM/HarM/HarM-P)")
+    parser.add_argument("--use_api_model", action="store_true", help="Whether to use API model")
+    parser.add_argument("--api_model", choices=['openai', 'qwen', 'claude'], default='openai', help="Choose API model type")
     args = parser.parse_args()
 
     config = DatasetConfig(args.dataset, mode="test")

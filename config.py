@@ -42,8 +42,6 @@ class Config:
 
 
 class DatasetConfig:
-    """数据集配置类，统一管理不同数据集的路径和参数"""
-
     def __init__(self, dataset_name: str, mode: str):
         self.dataset_name = dataset_name
         self.mode = mode
@@ -51,14 +49,13 @@ class DatasetConfig:
         self._init_contexts()
 
     def _init_paths(self):
-        """初始化数据集相关的路径"""
         base_dataset_dir = "dataset"
         base_output_dir = "output"
         # self.input_path = f"./{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
         # self.image_dir = f"./{base_dataset_dir}/{self.dataset_name}/img"
         self.input_path = f"/mnt/sda/minyu/Dataset/full/{base_dataset_dir}/{self.dataset_name}/{self.mode}.jsonl"
         self.image_dir = f"/mnt/sda/minyu/Dataset/full/{base_dataset_dir}/{self.dataset_name}/img"
-        # 定义各阶段的输出路径
+        # output path of each stage
         self.parsed_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_parsered.json"
         self.retrieved_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_retrieved_results.json"
         self.extracted_output = f"{base_output_dir}/{self.dataset_name}/{self.dataset_name}_extracted_output.json"
