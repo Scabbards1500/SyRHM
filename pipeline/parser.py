@@ -3,7 +3,7 @@ import json
 import base64
 import argparse
 from config import Config
-from utils.modle_caller import QwenVLModelCaller, OpenAIVLModelCaller, LocalVLMModelCaller, ClaudeVLModelCaller
+from utils.modle_caller import QwenVLModelCaller, LocalVLMModelCaller
 from prompts.parser_prompt import system_prompt,user_content_text
 from io import BytesIO
 from PIL import Image
@@ -21,12 +21,8 @@ class ParserStage:
         if self.use_local_model:
             self.model_caller = local_vlm_model
         elif self.use_api_model:
-            if self.api_model == "openai":
-                self.model_caller = OpenAIVLModelCaller()
-            elif self.api_model == "qwen":
+            if self.api_model == "qwen":
                 self.model_caller = QwenVLModelCaller()
-            elif self.api_model == "claude":
-                self.model_caller = ClaudeVLModelCaller()
             else:
                 raise ValueError(f"Unsupported API model: {self.api_model}")
         else:

@@ -2,9 +2,9 @@
 import json
 import os
 import time
-from prompts.translator.translator_prompt import system_prompt
+from prompts.translator_prompt import system_prompt
 from config import Config
-from utils.modle_caller import OpenAILLMModelCaller, QwenLLMModelCaller, ClaudeLLMModelCaller
+from utils.modle_caller import QwenLLMModelCaller
 
 
 class TranslatorStage:
@@ -18,12 +18,8 @@ class TranslatorStage:
         if self.use_local_model:
             self.model_caller = local_llm_model
         elif self.use_api_model:
-            if self.api_model == "openai":
-                self.model_caller = OpenAILLMModelCaller()
-            elif self.api_model == "qwen":
+            if self.api_model == "qwen":
                 self.model_caller = QwenLLMModelCaller()
-            elif self.api_model == "claude":
-                self.model_caller = ClaudeLLMModelCaller()
             else:
                 raise ValueError(f"Unsupported API model: {self.api_model}")
         else:

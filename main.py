@@ -31,7 +31,7 @@ from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller, LocalLL
 
 class MemOraclePipeline:
     """MemOracle Main Controller"""
-    def __init__(self, dataset_name: str, mode: str, use_api_model: bool = True, api_model: str = "openai",
+    def __init__(self, dataset_name: str, mode: str, use_api_model: bool = True, api_model: str = "qwen",
                  use_local_model: bool = False, use_vllm = True):
         self.mode = mode
         self.dataset_config = DatasetConfig(dataset_name, mode)
@@ -180,20 +180,6 @@ def main():
     )
 
     arg_parser.add_argument(
-        '--use_openai_vl',
-        action='store_true',
-        default=False,
-        help='Use OpenAI model for VL tasks'
-    )
-
-    arg_parser.add_argument(
-        '--use_openai_llm',
-        action='store_true',
-        default=False,
-        help='Use OpenAI model for LLM tasks'
-    )
-
-    arg_parser.add_argument(
         '--use_local_model',
         action='store_true',
         default=True,
@@ -218,8 +204,7 @@ def main():
     args = arg_parser.parse_args()
 
     # Create and run pipeline
-    pipeline = MemOraclePipeline(args.dataset, args.mode, args.use_openai_vl, args.use_openai_llm,
-                                 args.use_local_model)
+    pipeline = MemOraclePipeline(args.dataset, args.mode, args.use_local_model)
     pipeline.run_pipeline(args.stages)
 
 

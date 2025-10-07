@@ -3,7 +3,7 @@ import re
 from astor.source_repr import statements
 
 from config import Config
-from utils.modle_caller import OpenAIVLModelCaller, QwenVLModelCaller, LocalVLMModelCaller, ClaudeVLModelCaller
+from utils.modle_caller import QwenVLModelCaller, LocalVLMModelCaller
 import base64
 import json
 import os
@@ -38,12 +38,8 @@ class SolverStage:
         elif self.use_local_model and self.use_vlm == False:
             self.model_caller = local_llm_model
         elif self.use_api_model:
-            if self.api_model == "openai":
-                self.model_caller = OpenAIVLModelCaller()
-            elif self.api_model == "qwen":
+            if self.api_model == "qwen":
                 self.model_caller = QwenVLModelCaller()
-            elif self.api_model == "claude":
-                self.model_caller = ClaudeVLModelCaller()
             else:
                 raise ValueError(f"Unsupported API model: {self.api_model}")
         else:
