@@ -29,7 +29,7 @@ from pipeline import (ParserStage,
 from utils.modle_caller import LocalLLMModelCaller, LocalVLMModelCaller, LocalLLMModelCaller_VLLM
 
 
-class MemOraclePipeline:
+class SyRHMPipeline:
     """MemOracle Main Controller"""
     def __init__(self, dataset_name: str, mode: str, use_api_model: bool = True, api_model: str = "qwen",
                  use_local_model: bool = False, use_vllm = True):
@@ -204,7 +204,7 @@ def main():
     args = arg_parser.parse_args()
 
     # Create and run pipeline
-    pipeline = MemOraclePipeline(args.dataset, args.mode, args.use_local_model)
+    pipeline = SyRHMPipeline(args.dataset, args.mode, args.use_local_model)
     pipeline.run_pipeline(args.stages)
 
 

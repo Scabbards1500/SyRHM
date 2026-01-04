@@ -1,6 +1,6 @@
-# MemOracle 🧠🔄
+# SyRHM 🧠🔄
 
-**MemOracle** is a multimodal meme analysis framework based on symbolic reasoning that automatically detects and analyzes harmful content, hate speech, and biased content in images through an automated pipeline processing system.
+**SyRHMe** is a multimodal meme analysis framework based on symbolic reasoning that automatically detects and analyzes harmful content, hate speech, and biased content in images through an automated pipeline processing system.
 
 ## ✨ Key Features
 
@@ -26,7 +26,7 @@
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd MemOracle
+cd SyRHM
 
 # Install dependencies
 pip install -r requirements.txt
@@ -105,7 +105,7 @@ python main.py --help
 ## 📁 Project Structure
 
 ```
-MemOracle/
+SyRHM/
 ├── config.py                 # Project configuration
 ├── main.py                   # Main pipeline controller
 ├── evaluation.py            # Result Evaluation
